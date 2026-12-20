@@ -40,15 +40,25 @@ Mockup CSS `docs/mockups/unique.html` (`:root`) and Java `src/main/java/dev/uniq
 - Icon + module name, then 40 px rows: label dim, value white. Number = 4 px track, on/off = small orange switch. The rows fade up when another module is selected.
 ### Icons
 - 20 grid, 1.8 stroke, round caps and joins. Sidebar: home, combat (sword), world (globe), movement (runner), hud (screen), streamer mode (eye crossed out), settings (gear). Modules have their own glyph.
-### HUD (14 elements, all optional)
-- Corners hold everything, the center stays clear except the ring and the lock. Top left: world card (XYZ, biome, day and time), round minimap, effect pills (an ending effect pulses). Top center: compass tape with waypoint dots and the next waypoint name. Top right: watermark (fps, ping, server, session, pulsing LIVE in streamer mode) and the module list (names fade in one by one). Center: cooldown ring, red lock brackets, target card (name, distance, HP line, combo), damage numbers that rise and fade. Bottom left: held item with durability, armor with icons (low piece turns red). Bottom right: now playing card and keystrokes with CPS (pressed keys turn light).
+### HUD (13 elements, all optional)
+- Approved and kept: world card (XYZ, biome, day and time), compass tape with waypoints, now playing card, hotbar.
+- Real Minecraft item sprites (8x8 pixel art, crisp) sit in 32 px slots with a count and a durability line. This is what keeps the HUD from feeling sterile.
+- Watermark: orange "u" badge, fps, ping as signal bars, server, red LIVE pill in streamer mode.
+- Module list: small dark pills, name plus the module glyph in orange, they slide in from the right.
+- Minimap: round map with block colors inside a dark bezel with N (orange), E, S, W.
+- Effects: potion sprite inside a ring that drains with the time left; the last 10 seconds pulse.
+- Target card: the player's head on the left (pixel face), name, HP as "9.2 / 20", an HP bar with a white trail that shows the last hit, and their armor as sprites. No distance, no combo. The head flashes red and shakes 2 px on a hit.
+- Damage number: rises and fades above the target.
+- Held item: sprite slot, name, durability bar. Armor: four sprite slots with durability lines; a piece under 10% gets a pulsing red outline.
+- Inventory: 9x3 grid of sprite slots, bottom right.
+- Removed: cooldown ring, keystrokes.
 ### HUD page in the menu
 - Same charge tiles in a 4-column grid, one per element, "Move elements" opens the free editor. The pane shows the selected element: switches, opacity, scale.
 ### Main menu
 - Logo, four words. Hover slides a word 6 px right and turns it white. One small glass card with the latest change.
 
 ## Signature ledger
-- Cooldown ring: the crosshair fills as the attack recharges (HUD).
+- Item sprites in glass slots (HUD).
 - Charge tiles: a module fills with orange from the bottom when it turns on (overlay).
 - Key map: a mini keyboard on Home shows which keys do something (overlay Home).
 
@@ -58,7 +68,8 @@ Mockup CSS `docs/mockups/unique.html` (`:root`) and Java `src/main/java/dev/uniq
 - 2026-12-20, rejected: Mona Sans width-axis words, square rune icons, live seam: too busy.
 - 2026-12-20, rejected: quartz pills, icon rail, search, solid Play card: still too many elements for the user, who wants few elements, transparency and light motion.
 - 2026-12-20, rejected: the 400 px list-only overlay with text tabs, because it was too small and had no icons.
+- 2026-12-20, rejected: cooldown ring and keystrokes (user removed them); the first full HUD was too clean, so items became real sprites.
 - 2026-12-20, rejected: SF Pro, because its license forbids shipping it; Rubik is the user's pick.
 
 ## Sources
-- docs/mockups/unique.html | 00a893f0ae39
+- docs/mockups/unique.html | ed524e0ac754

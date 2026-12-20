@@ -71,7 +71,7 @@ The jar lands in `build/libs/`. Put it in `.minecraft/mods` next to Fabric API. 
 
 - [x] Visual direction and visual base
 - [x] Module system with automatic overlay entries, binds and profiles
-- [ ] Render layer: rounded panels, blur, Rubik, the cooldown ring
+- [ ] Render layer: rounded panels, blur, Rubik, charge tiles
 - [ ] HUD elements and the free layout editor
 - [ ] Styled overlay matching the mockup
 - [ ] Main menu: logo intro, shader backgrounds, changelog

@@ -19,7 +19,7 @@ The feeling to aim for is a fantasy and cyberpunk modpack running on shaders, wi
 - A dense, precise overlay in the grammar of CS cheat menus: tab rail, grouped settings, small sharp type, one accent line.
 - Our own render, not the vanilla pixel GUI: smooth type, light rounding, light blur.
 - Serious but not grey. The base is blue-black ink, never neutral grey.
-- One idea that is clearly ours: the cooldown ring (section 3).
+- One idea that is clearly ours: charge tiles (section 3).
 
 ### Anti-goals (the client fails if any of these happen, even when everything works)
 
@@ -40,9 +40,9 @@ Very simple: few elements, transparency, light motion. The exact tokens and comp
 - Motion: panels fade up 6 px when they appear, settings slide open under a module, the tab highlight slides. Everything is 180 to 320 ms and turns off with reduced motion.
 - If a word is clear, no icon.
 
-## 3. The signature: cooldown ring
+## 3. The signature: charge tiles
 
-The crosshair is a thin ring that fills clockwise as the attack recharges, so you see when a hit lands at full strength without looking away from the target. Settings slide open under the module, so the list never jumps to another pane.
+A module tile fills with orange from the bottom when it turns on, so what is on is visible at a glance. On the HUD, items are real sprites in glass slots.
 
 ## 4. Components
 
@@ -52,23 +52,22 @@ Built from the catalog in [DESIGN.md](../DESIGN.md): module pill, settings card,
 
 ### Elements
 
-Fourteen elements, each a tile on the HUD page of the menu. Everything sits in the corners; the center only has the ring and the lock.
+Thirteen elements, each a tile on the HUD page of the menu. Everything sits in the corners; the center only has the lock. Items are drawn as real Minecraft sprites in glass slots.
 
 | Group | Element | Shows | Place |
 | --- | --- | --- | --- |
-| System | Watermark | `unique`, fps, ping, server, session time, pulsing LIVE in streamer mode | top right |
-| System | Module list | Enabled modules as plain text, they fade in one by one | under the watermark |
+| System | Watermark | Orange badge, fps, ping as signal bars, server, red LIVE pill in streamer mode | top right |
+| System | Module list | Pills with name and module glyph, they slide in one by one | under the watermark |
 | World | Compass | Direction tape with waypoint dots and the next waypoint's name and distance | top center |
 | World | Coordinates | XYZ, biome, day and time | top left |
-| World | Minimap | Round, north up, waypoints and the last target as dots | under coordinates |
-| Combat | Effects | Pills with color, name, time; the last 10 seconds pulse | left, under the map |
-| Combat | Cooldown ring | Crosshair ring that fills as the attack recharges | center |
-| Combat | Target card | Name, distance, HP line, combo; red lock brackets on the player | beside the target |
+| World | Minimap | Round map in a bezel with N E S W, waypoints and the last target as dots | under coordinates |
+| Combat | Effects | Potion sprite in a ring that drains with time; the last 10 seconds pulse | left, under the map |
+| Combat | Target card | Player head on the left, name, HP / 20, HP bar with a trail, armor sprites; red lock brackets | beside the target |
 | Combat | Damage numbers | The damage of your hit rises and fades above the target | above the target |
-| Combat | Armor | Piece icon and durability; a piece under 10% turns red | bottom left |
+| Combat | Armor | Four sprite slots with durability lines; under 10% pulses red | bottom left |
 | Combat | Held item | Name and durability of the item in hand | above armor |
-| Input | Keystrokes | W A S D, LMB and RMB with clicks per second, Space; pressed keys turn light | bottom right |
-| Stream | Now playing | Track and artist from the system media session, progress line | left of keystrokes |
+| Inventory | Inventory | 9x3 slots with sprites and counts | bottom right |
+| Stream | Now playing | Track and artist from the system media session, progress line | above the inventory |
 | Other | Scoreboard | The server scoreboard restyled on glass | right, off by default |
 
 The vanilla hotbar, hearts and hunger stay as they are, drawn with our render where possible.
