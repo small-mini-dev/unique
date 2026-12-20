@@ -30,14 +30,16 @@ Mockup CSS `docs/mockups/unique.html` (`:root`) and Java `src/main/java/dev/uniq
 ## Component catalog
 ### Overlay window
 - 960×528 glass window in three columns: categories (200 px) | module tiles | settings pane (272 px). Hairline dividers at 6% white.
-### Category list
-- Icon + label + module count. One glass-hi highlight slides to the selected category (220 ms). Settings pinned to the bottom.
+### Sidebar
+- Top: Home, a hairline, then module categories (Combat, World, Movement) with icon + count. Bottom group after a gap: HUD, Streamer mode, Settings. One glass-hi highlight slides to the selected item (220 ms); the view fades up.
+### Home
+- Head + name + server and ping. Profile switch (PvP / SMP / Stream) with a sliding pill. Pinned modules as small charge tiles. Key map: a mini keyboard where bound keys are tinted orange and show the module on hover, with a bind list under it. Session numbers: played, hits, accuracy, best combo.
 ### Module tile (charge tile)
 - 112 px tile in a 3-column grid: round icon top left, name bottom left, key top right. Turning on charges the tile: an orange tint fills it from the bottom up (280 ms) and the icon circle turns solid orange. Off: plain glass, dim text. Hover lifts 2 px. Click toggles, right click selects it and opens its settings.
 ### Settings pane
 - Icon + module name, then 40 px rows: label dim, value white. Number = 4 px track, on/off = small orange switch. The rows fade up when another module is selected.
 ### Icons
-- 20 grid, 1.8 stroke, round caps and joins. Categories: hud, world, combat (sword), stream, gear. Modules have their own glyph.
+- 20 grid, 1.8 stroke, round caps and joins. Sidebar: home, combat (sword), world (globe), movement (runner), hud (screen), streamer mode (eye crossed out), settings (gear). Modules have their own glyph.
 ### HUD
 - Four things: watermark pill, text list of modules on, target card with an HP line, armor numbers. Crosshair = cooldown ring.
 ### Main menu
@@ -46,6 +48,7 @@ Mockup CSS `docs/mockups/unique.html` (`:root`) and Java `src/main/java/dev/uniq
 ## Signature ledger
 - Cooldown ring: the crosshair fills as the attack recharges (HUD).
 - Charge tiles: a module fills with orange from the bottom when it turns on (overlay).
+- Key map: a mini keyboard on Home shows which keys do something (overlay Home).
 
 ## Decisions and rejections
 - 2026-12-20, rejected: Inter, because it is the stock AI font.
@@ -56,4 +59,4 @@ Mockup CSS `docs/mockups/unique.html` (`:root`) and Java `src/main/java/dev/uniq
 - 2026-12-20, rejected: SF Pro, because its license forbids shipping it; Rubik is the user's pick.
 
 ## Sources
-- docs/mockups/unique.html | 5db9e2508f46
+- docs/mockups/unique.html | 4f03e2625b62
