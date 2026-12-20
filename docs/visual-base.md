@@ -31,18 +31,18 @@ The feeling to aim for is a fantasy and cyberpunk modpack running on shaders, wi
 
 ## 2. Style
 
-Minimal and strongly rounded. The exact tokens, components and rejected ideas live in [DESIGN.md](../DESIGN.md); this section is the short version.
+Very simple: few elements, transparency, light motion. The exact tokens and components are in [DESIGN.md](../DESIGN.md).
 
-- Colors: obsidian base, translucent panels with 16 px blur, quartz for anything that is on, ash for off, lava only for switches, the slider fill and focus, blood only for damage.
-- Font: Rubik (OFL), a bold sans with softly rounded corners. 800 logo, 700 titles and on states, 500 labels, 400 body. It ships inside the mod.
-- Shape: radii 24 / 16 / 8 and pills. No borders, no shadows, no glow.
-- State: a module that is on is a filled quartz pill with dark bold text. There are no checkboxes, side bars or dots.
-- Icons: one set on a 20 grid, 2 px stroke, round caps and joins.
-- Motion: one 120 ms curve. Only fills, the switch knob and the overlay opening move.
+- One surface: frosted glass (8% white, blur 20). No borders, shadows or glow.
+- Text in two levels: white for on and values, 62% white for off and labels. Orange only for the "on" dot, red only for damage.
+- Font: Rubik (OFL), 700 and 500. It ships inside the mod.
+- Radii 20 / 12 / pill.
+- Motion: panels fade up 6 px when they appear, settings slide open under a module, the tab highlight slides. Everything is 180 to 320 ms and turns off with reduced motion.
+- If a word is clear, no icon.
 
 ## 3. The signature: cooldown ring
 
-The crosshair is a thin ring that fills clockwise as the attack recharges, so you see when a hit lands at full strength without looking away from the target. Settings open under the module as one rounded card, so the list never jumps to another pane.
+The crosshair is a thin ring that fills clockwise as the attack recharges, so you see when a hit lands at full strength without looking away from the target. Settings slide open under the module, so the list never jumps to another pane.
 
 ## 4. Components
 

@@ -5,258 +5,160 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Unique mockups</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400..800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400..700&display=swap" rel="stylesheet">
 <style>
 /* Tokens: keep in sync with DESIGN.md */
 :root{
-  --obsidian:#110d17;
-  --panel:rgba(24,18,31,.82);
-  --panel-solid:#18121f;
-  --raised:#241c30;
-  --quartz:#ede7ef;
-  --ash:#9a90a6;
-  --lava:#ff8f4a;
-  --blood:#ff4d6a;
-  --r-win:24px; --r-card:16px; --r-chip:8px; --pill:999px; /* the only radii */
+  --glass:rgba(255,255,255,.08);
+  --glass-hi:rgba(255,255,255,.14);
+  --text:#f4f1f6;
+  --dim:rgba(244,241,246,.62);
+  --accent:#ff8f4a;
+  --hurt:#ff4d6a;
+  --r:20px; --r-s:12px; --pill:999px;
   --font:"Rubik","Segoe UI",system-ui,sans-serif;
-  --fast:120ms cubic-bezier(.2,.8,.2,1);
+  --ease:cubic-bezier(.2,.8,.2,1);
+  --t:180ms var(--ease);
 }
 *{box-sizing:border-box;margin:0;padding:0}
-button,input{font-family:inherit;color:inherit}
-body{background:#08060c;color:var(--quartz);font:500 12px/16px var(--font);padding:32px 0 64px;display:grid;gap:16px;justify-items:center}
-h2{font:600 12px/16px var(--font);color:var(--ash);width:min(1280px,96vw)}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+body{background:#060409;color:var(--text);font:500 13px/18px var(--font);padding:32px 0 64px;display:grid;gap:16px;justify-items:center}
+h2{font-weight:500;color:var(--dim);width:min(1280px,96vw)}
 .fit{width:min(1280px,96vw);aspect-ratio:16/9;position:relative}
-.frame{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;overflow:hidden;border-radius:var(--r-win)}
+.frame{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;overflow:hidden;border-radius:var(--r)}
 .scene{position:absolute;inset:0;width:100%;height:100%}
-.n{font-weight:600;font-variant-numeric:tabular-nums}
-.u{color:var(--ash);font-weight:500}
-.card{position:absolute;background:var(--panel);border-radius:var(--r-card)}
-@supports (backdrop-filter:blur(1px)){.card,.mitem:not(.q),.dim{backdrop-filter:blur(16px)}}
-@supports not (backdrop-filter:blur(1px)){.card{background:var(--panel-solid)}}
-.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.n{font-variant-numeric:tabular-nums}
+.d{color:var(--dim)}
+/* The one surface: frosted glass, no border, no shadow */
+.glass{position:absolute;background:var(--glass);border-radius:var(--r);backdrop-filter:blur(20px) saturate(1.2)}
+@supports not (backdrop-filter:blur(1px)){.glass{background:rgba(24,18,31,.86)}}
+/* The one motion: fade up 6 px */
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+.in{animation:in 320ms var(--ease) both}
 
-/* HUD */
-.wm{right:20px;top:20px;height:36px;border-radius:var(--pill);display:flex;align-items:center;gap:16px;padding:0 16px}
-.wm b{font-weight:800;font-size:13px}
-.mods{position:absolute;right:20px;top:68px;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
-.mods span{background:var(--panel);border-radius:var(--pill);padding:4px 12px;font-weight:600}
-.coords{left:20px;top:20px;padding:12px 16px;display:grid;grid-template-columns:auto auto;gap:4px 16px}
-.coords dt{color:var(--ash)}
-.armor{left:20px;bottom:96px;padding:12px 16px;display:grid;gap:8px;width:176px}
-.arow{display:grid;grid-template-columns:20px 1fr 32px;gap:8px;align-items:center;color:var(--ash)}
-.arow .n{text-align:right;color:var(--quartz)}
-.bar{height:4px;border-radius:var(--pill);background:rgba(255,255,255,.1);position:relative;overflow:hidden}
-.bar i{position:absolute;left:0;top:0;bottom:0;width:var(--v);border-radius:var(--pill);background:var(--quartz)}
-.arow.low,.arow.low .n{color:var(--blood)}.arow.low .bar i{background:var(--blood)}
-.fx{position:absolute;left:208px;bottom:96px;display:flex;gap:8px}
-.fx span{position:static;height:32px;padding:0 12px;border-radius:var(--pill);display:flex;align-items:center;gap:8px}
-.hotbar{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);display:flex;gap:4px;padding:4px;background:rgba(0,0,0,.4);border-radius:var(--r-card)}
-.hotbar i{width:40px;height:40px;border-radius:var(--r-chip);background:rgba(255,255,255,.06)}
-.hotbar i.cur{background:rgba(255,255,255,.24)}
-/* Signature: the crosshair ring fills with attack cooldown */
+/* HUD: four things */
+.wm{right:24px;top:24px;padding:8px 16px;border-radius:var(--pill);display:flex;gap:12px}
+.wm b{font-weight:700}
+.mods{position:absolute;right:28px;top:68px;text-align:right;display:grid;gap:2px;color:var(--dim)}
 .ring{position:absolute;left:624px;top:344px;width:32px;height:32px}
-.lock{position:absolute;left:752px;top:296px;width:80px;height:196px}
-.lock b{position:absolute;width:20px;height:20px;border:2px solid var(--blood)}
-.lock b:nth-child(1){left:0;top:0;border-right:0;border-bottom:0;border-top-left-radius:var(--r-chip)}
-.lock b:nth-child(2){right:0;top:0;border-left:0;border-bottom:0;border-top-right-radius:var(--r-chip)}
-.lock b:nth-child(3){left:0;bottom:0;border-right:0;border-top:0;border-bottom-left-radius:var(--r-chip)}
-.lock b:nth-child(4){right:0;bottom:0;border-left:0;border-top:0;border-bottom-right-radius:var(--r-chip)}
-.tcard{left:844px;top:296px;width:168px;padding:12px 16px;display:grid;gap:8px}
-.tcard .r{display:flex;justify-content:space-between}
-.tcard .bar i{background:var(--blood)}
+.ring .arc{transition:stroke-dasharray 120ms linear}
+.target{left:840px;top:300px;padding:12px 16px;width:156px;display:grid;gap:8px}
+.target .r{display:flex;justify-content:space-between}
+.hp{height:4px;border-radius:var(--pill);background:var(--glass-hi);overflow:hidden}
+.hp i{display:block;height:100%;width:46%;background:var(--hurt);border-radius:inherit;transition:width 240ms var(--ease)}
+.armor{left:24px;bottom:24px;padding:8px 16px;border-radius:var(--pill);display:flex;gap:16px}
+.armor .low{color:var(--hurt)}
 
-/* Overlay */
-.dim{position:absolute;inset:0;background:rgba(10,7,14,.5)}
+/* Overlay: one panel, text tabs, a list */
+.veil{position:absolute;inset:0;background:rgba(6,4,9,.35);backdrop-filter:blur(6px)}
+.ov{left:440px;top:140px;width:400px;padding:8px}
+.tabs{display:flex;gap:4px;padding:4px;margin-bottom:8px;position:relative}
+.tabs button{flex:1;height:32px;border-radius:var(--pill);color:var(--dim);position:relative;z-index:1;transition:color var(--t)}
+.tabs button[aria-selected=true]{color:var(--text)}
+.tabs .pill{position:absolute;top:4px;height:32px;border-radius:var(--pill);background:var(--glass-hi);transition:left var(--t),width var(--t)}
+.row{width:100%;height:44px;border-radius:var(--r-s);display:flex;align-items:center;justify-content:space-between;padding:0 16px;color:var(--dim);transition:background var(--t),color var(--t)}
+.row:hover{background:var(--glass)}
+.row[aria-pressed=true]{color:var(--text)}
+/* On = a small dot that grows into a filled circle; off = an empty ring */
+.dot{width:10px;height:10px;border-radius:50%;box-shadow:inset 0 0 0 1.5px currentColor;transition:box-shadow var(--t),background var(--t),transform var(--t)}
+.row[aria-pressed=true] .dot{background:var(--accent);box-shadow:inset 0 0 0 0 var(--accent);transform:scale(1.2)}
+.more{display:grid;grid-template-rows:0fr;transition:grid-template-rows 240ms var(--ease)}
+.more.open{grid-template-rows:1fr}
+.more>div{overflow:hidden}
+.set{padding:4px 16px 8px 28px;display:grid;gap:2px}
+.s{display:flex;justify-content:space-between;align-items:center;height:32px;color:var(--dim)}
+.s b{font-weight:500;color:var(--text)}
+.slide{height:4px;width:120px;border-radius:var(--pill);background:var(--glass-hi);position:relative}
+.slide i{position:absolute;left:0;top:0;bottom:0;width:60%;border-radius:inherit;background:var(--text)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
-.ov{left:340px;top:96px;width:600px;height:528px;border-radius:var(--r-win);display:grid;grid-template-columns:72px 1fr;padding:12px 12px 12px 0}
-.rail{display:flex;flex-direction:column;align-items:center;gap:8px;padding-top:4px}
-.tab{width:44px;height:44px;border-radius:var(--r-card);display:grid;place-items:center;color:var(--ash);cursor:pointer;border:0;background:none;transition:background var(--fast),color var(--fast)}
-.tab:hover{color:var(--quartz)}
-.tab[aria-selected=true]{background:var(--quartz);color:var(--obsidian)}
-.tab.last{margin-top:auto}
-:focus-visible{outline:2px solid var(--lava);outline-offset:2px}
-.main{display:flex;flex-direction:column;gap:12px;min-height:0}
-.head{display:flex;align-items:center;gap:12px;height:44px;padding-left:4px}
-.head .title{font:700 20px/24px var(--font)}
-.search{margin-left:auto;width:180px;height:36px;border-radius:var(--pill);border:0;background:var(--raised);font-size:13px;padding:0 16px}
-.search::placeholder{color:var(--ash)}
-.list{display:flex;flex-direction:column;gap:4px;overflow:auto;padding-right:4px}
-.list>*{flex-shrink:0}
-/* Module pill: primary action, the largest control on the overlay */
-.mod{display:flex;align-items:center;justify-content:space-between;height:48px;padding:0 20px;border-radius:var(--pill);border:0;background:none;font-size:15px;font-weight:500;color:var(--ash);cursor:pointer;text-align:left;width:100%;transition:background var(--fast),color var(--fast)}
-.mod:hover{background:var(--raised);color:var(--quartz)}
-.mod[aria-pressed=true]{background:var(--quartz);color:var(--obsidian);font-weight:700}
-.mod .k{font-size:12px;font-weight:600;opacity:.6}
-.set{background:var(--raised);border-radius:var(--r-win);padding:8px 16px 12px;margin:0 0 4px;display:grid;gap:4px}
-.srow{display:flex;align-items:center;justify-content:space-between;min-height:36px;font-size:13px}
-.srow .l{color:var(--ash)}
-.key{font-weight:600;background:var(--obsidian);border-radius:var(--r-chip);padding:4px 8px}
-.seg{display:flex;background:var(--obsidian);border-radius:var(--pill);padding:3px}
-.seg button{border:0;background:none;border-radius:var(--pill);padding:4px 12px;font-size:12px;font-weight:500;color:var(--ash);cursor:pointer}
-.seg button[aria-pressed=true]{background:var(--quartz);color:var(--obsidian);font-weight:700}
-.sw{width:24px;height:24px;border-radius:var(--pill)}
-.tog{width:40px;height:24px;border-radius:var(--pill);background:var(--obsidian);border:0;position:relative;cursor:pointer;transition:background var(--fast)}
-.tog::after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:var(--pill);background:var(--ash);transition:transform var(--fast),background var(--fast)}
-.tog[aria-checked=true]{background:var(--lava)}
-.tog[aria-checked=true]::after{transform:translateX(16px);background:var(--quartz)}
-.tune{position:relative;height:36px;border-radius:var(--pill);background:var(--obsidian);overflow:hidden;cursor:ew-resize;touch-action:none;margin:4px 0}
-.tune .fill{position:absolute;left:0;top:0;bottom:0;width:var(--v);background:rgba(255,143,74,.28);border-radius:var(--pill)}
-.tune .txt{position:relative;display:flex;justify-content:space-between;align-items:center;height:100%;padding:0 16px;font-size:13px}
-.foot{margin-top:auto;display:flex;justify-content:flex-end}
-.quiet{display:flex;align-items:center;gap:8px;height:36px;padding:0 16px;border-radius:var(--pill);border:0;background:var(--raised);color:var(--ash);font-size:13px;font-weight:500;cursor:pointer}
-.quiet:hover{color:var(--quartz)}
-
-/* Main menu */
-.logo{position:absolute;left:808px;top:120px;width:320px;text-align:left}
-.logo b{display:block;font:800 64px/64px var(--font);letter-spacing:-.02em}
-.logo small{color:var(--ash);font-size:12px}
-.menu{position:absolute;left:808px;top:268px;width:320px;display:flex;flex-direction:column;gap:8px}
-.play{height:88px;border-radius:var(--r-win);border:0;background:var(--quartz);color:var(--obsidian);display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:0 28px;cursor:pointer;text-align:left}
-.play b{font:700 24px/28px var(--font)}
-.play span{font-size:13px;font-weight:500;opacity:.6}
-.mitem{height:48px;border-radius:var(--pill);border:0;background:var(--panel);font-size:15px;font-weight:500;text-align:left;padding:0 24px;cursor:pointer;transition:background var(--fast)}
-
-.mitem:hover{background:var(--raised)}
-.mitem.q{background:none;color:var(--ash)}
-.news{left:40px;top:40px;width:520px;max-height:640px;border-radius:var(--r-win);padding:24px;display:flex;flex-direction:column;gap:16px}
-.news h3{font:700 20px/24px var(--font)}
-.ver{display:grid;gap:8px}
-.ver .vh{display:flex;gap:8px;align-items:baseline}
-.ver .vh b{font:700 15px/20px var(--font)}
-.ver .vh span{color:var(--ash)}
-.ver ul{list-style:none;display:grid;gap:4px}
-.ver li{display:grid;grid-template-columns:72px 1fr;gap:12px;line-height:20px;font-size:13px;font-weight:400}
-.ver li em{font-style:normal;color:var(--ash)}
-.bgs{position:absolute;right:24px;bottom:24px;display:flex;gap:8px;padding:6px;border-radius:var(--r-win);background:var(--panel)}
-.bg{width:64px;height:40px;border-radius:var(--r-card);cursor:pointer;border:0;padding:0;overflow:hidden;opacity:.5;transition:opacity var(--fast),transform var(--fast)}
-.bg[aria-pressed=true]{opacity:1;transform:scale(1.08)}
-.vers{position:absolute;left:40px;bottom:24px;color:var(--ash)}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* Main menu: logo, four words, a quiet changelog */
+.logo{position:absolute;left:120px;top:200px;font:700 72px/72px var(--font);letter-spacing:-.03em}
+.menu{position:absolute;left:120px;top:312px;display:grid;gap:4px;justify-items:start}
+.menu button{font-size:22px;line-height:40px;font-weight:500;color:var(--dim);transition:color var(--t),transform var(--t)}
+.menu button:hover,.menu button.cur{color:var(--text);transform:translateX(6px)}
+.news{right:40px;bottom:40px;width:320px;padding:16px 20px;display:grid;gap:8px}
+.news b{font-weight:700}
+.news p{color:var(--dim)}
+.vers{position:absolute;left:120px;bottom:40px;color:var(--dim)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
-    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d0a16"/><stop offset=".55" stop-color="#22182e"/><stop offset=".82" stop-color="#5a2a22"/><stop offset="1" stop-color="#b5521f"/></linearGradient>
-    <linearGradient id="sky2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#07090f"/><stop offset=".6" stop-color="#0d1f24"/><stop offset="1" stop-color="#1f4a47"/></linearGradient>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#151027"/><stop offset=".6" stop-color="#3a2340"/><stop offset=".85" stop-color="#8a3f2e"/><stop offset="1" stop-color="#d0703a"/></linearGradient>
+    <linearGradient id="sky2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a1020"/><stop offset=".6" stop-color="#173040"/><stop offset="1" stop-color="#2f6a66"/></linearGradient>
     <symbol id="world" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice">
       <rect width="1280" height="720" fill="url(#sky)"/>
-      <rect x="956" y="404" width="56" height="56" fill="#ffb066" opacity=".9"/>
-      <path d="M0 470h80v-40h60v-30h90v50h70v-20h110v40h90v-60h80v30h120v-40h70v50h90v-20h100v40h80v-30h90v50h50V720H0z" fill="#1c1524"/>
-      <path d="M0 540h120v-30h140v20h120v-40h160v30h110v-20h150v40h130v-30h140v20h110v-10h80V720H0z" fill="#140f1a"/>
-      <path d="M0 610h200v-20h180v30h240v-20h200v20h220v-30h240V720H0z" fill="#0c0911"/>
-      <rect x="250" y="452" width="8" height="68" fill="#0c0911"/><rect x="240" y="436" width="28" height="20" fill="#ff8f4a" opacity=".85"/>
-      <g fill="#0f0b14"><rect x="774" y="300" width="32" height="32"/><rect x="770" y="332" width="40" height="64"/><rect x="776" y="396" width="14" height="96"/><rect x="792" y="396" width="14" height="96"/></g>
+      <path d="M0 470h80v-40h60v-30h90v50h70v-20h110v40h90v-60h80v30h120v-40h70v50h90v-20h100v40h80v-30h90v50h50V720H0z" fill="#2a1d33"/>
+      <path d="M0 540h120v-30h140v20h120v-40h160v30h110v-20h150v40h130v-30h140v20h110v-10h80V720H0z" fill="#1d1426"/>
+      <path d="M0 610h200v-20h180v30h240v-20h200v20h220v-30h240V720H0z" fill="#120c18"/>
+      <g fill="#140e1a"><rect x="774" y="300" width="32" height="32"/><rect x="770" y="332" width="40" height="64"/><rect x="776" y="396" width="14" height="96"/><rect x="792" y="396" width="14" height="96"/></g>
     </symbol>
     <symbol id="world2" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice">
       <rect width="1280" height="720" fill="url(#sky2)"/>
-      <path d="M0 500h140v-60h100v40h160v-90h120v70h140v-40h180v60h130v-30h120v50h190V720H0z" fill="#0b161b"/>
-      <path d="M0 590h260v-30h220v20h300v-40h260v30h240V720H0z" fill="#060d0f"/>
-      <rect x="600" y="360" width="80" height="140" fill="#0b161b"/><rect x="616" y="380" width="16" height="24" fill="#5fe0d8" opacity=".6"/><rect x="648" y="420" width="16" height="24" fill="#5fe0d8" opacity=".4"/>
+      <path d="M0 500h140v-60h100v40h160v-90h120v70h140v-40h180v60h130v-30h120v50h190V720H0z" fill="#10222a"/>
+      <path d="M0 590h260v-30h220v20h300v-40h260v30h240V720H0z" fill="#08141a"/>
     </symbol>
-    <!-- Icon set: 20 grid, 2 px stroke, round caps and joins, built from rounded shapes -->
-    <symbol id="i-hud" viewBox="0 0 20 20"><rect x="2.5" y="4" width="15" height="12" rx="4"/><path d="M6.5 8.5h4M6.5 11.5h7"/></symbol>
-    <symbol id="i-world" viewBox="0 0 20 20"><path d="M2.5 15.5c2-5 4-7 6-7s3 3 4.5 3 2-1.5 4.5-1.5M2.5 15.5h15"/><circle cx="14" cy="5.5" r="1.5"/></symbol>
-    <symbol id="i-combat" viewBox="0 0 20 20"><path d="M3 7V5.5A2.5 2.5 0 0 1 5.5 3H7M13 3h1.5A2.5 2.5 0 0 1 17 5.5V7M17 13v1.5a2.5 2.5 0 0 1-2.5 2.5H13M7 17H5.5A2.5 2.5 0 0 1 3 14.5V13"/><circle cx="10" cy="10" r="1.5"/></symbol>
-    <symbol id="i-stream" viewBox="0 0 20 20"><circle cx="10" cy="10" r="2"/><path d="M5.5 5.5a6.4 6.4 0 0 0 0 9M14.5 5.5a6.4 6.4 0 0 1 0 9"/></symbol>
-    <symbol id="i-gear" viewBox="0 0 20 20"><circle cx="10" cy="10" r="2.5"/><path d="M10 2.5v2M10 15.5v2M2.5 10h2M15.5 10h2M4.7 4.7l1.4 1.4M13.9 13.9l1.4 1.4M4.7 15.3l1.4-1.4M13.9 6.1l1.4-1.4"/></symbol>
-    <symbol id="i-head" viewBox="0 0 20 20"><path d="M4 15V10a6 6 0 0 1 12 0v5M7 12h6"/></symbol>
-    <symbol id="i-chest" viewBox="0 0 20 20"><path d="M7 3.5 3 6l1.5 3.5H6V16.5h8V9.5h1.5L17 6l-4-2.5c-.5 1.5-1.5 2-3 2s-2.5-.5-3-2z"/></symbol>
-    <symbol id="i-legs" viewBox="0 0 20 20"><path d="M5 3.5h10l-1 13h-3l-1-8-1 8H6z"/></symbol>
-    <symbol id="i-feet" viewBox="0 0 20 20"><path d="M4 5h3.5v8.5l1 1.5H3.5zM11.5 5H15v8.5l1 1.5h-5"/></symbol>
   </defs>
 </svg>
 
 <h2>HUD</h2>
 <div class="fit"><section class="frame" aria-label="HUD">
   <svg class="scene"><use href="#world"/></svg>
-  <div class="card wm"><b>unique</b><span><span class="n">238</span> <span class="u">fps</span></span><span><span class="n">21</span> <span class="u">ms</span></span><span class="n">1:42:10</span></div>
-  <div class="mods" aria-label="Modules on"><span>Lock</span><span>Outline</span><span>Mark</span><span>Zoom</span></div>
-  <dl class="card coords">
-    <dt>XYZ</dt><dd class="n">-1204 71 388</dd>
-    <dt>Facing</dt><dd>North-west</dd>
-    <dt>Biome</dt><dd>Cherry Grove</dd>
-    <dt>Day</dt><dd><span class="n">412</span> <span class="u">·</span> <span class="n">18:40</span></dd>
-  </dl>
-  <div class="card armor">
-    <div class="arow"><svg class="ic"><use href="#i-head"/></svg><div class="bar"><i style="--v:82%"></i></div><span class="n">331</span></div>
-    <div class="arow"><svg class="ic"><use href="#i-chest"/></svg><div class="bar"><i style="--v:64%"></i></div><span class="n">472</span></div>
-    <div class="arow low"><svg class="ic"><use href="#i-legs"/></svg><div class="bar"><i style="--v:9%"></i></div><span class="n">44</span></div>
-    <div class="arow"><svg class="ic"><use href="#i-feet"/></svg><div class="bar"><i style="--v:100%"></i></div><span class="n">429</span></div>
+  <div class="glass wm in"><b>unique</b><span class="n">238 <span class="d">fps</span></span><span class="n">21 <span class="d">ms</span></span></div>
+  <div class="mods in" style="animation-delay:60ms"><span>Lock</span><span>Zoom</span><span>Outline</span></div>
+  <svg class="ring" viewBox="0 0 32 32" aria-label="Attack cooldown"><circle cx="16" cy="16" r="12" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="2"/><circle class="arc" cx="16" cy="16" r="12" fill="none" stroke="#f4f1f6" stroke-width="2" stroke-linecap="round" stroke-dasharray="52.8 75.4" transform="rotate(-90 16 16)"/></svg>
+  <div class="glass target in" style="animation-delay:120ms">
+    <div class="r"><b style="font-weight:700">Mirelle_</b><span class="n d">3.1 m</span></div>
+    <div class="hp"><i></i></div>
+    <span class="n">9.2 <span class="d">HP</span></span>
   </div>
-  <div class="fx"><span class="card">Speed II <span class="n">1:12</span></span><span class="card">Strength <span class="n">0:38</span></span><span class="card">Fire Resistance <span class="n">6:59</span></span></div>
-  <svg class="ring" viewBox="0 0 32 32" aria-label="Attack cooldown 70%"><circle cx="16" cy="16" r="12" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="2.5"/><circle cx="16" cy="16" r="12" fill="none" stroke="#ede7ef" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="52.8 75.4" transform="rotate(-90 16 16)"/><circle cx="16" cy="16" r="1.5" fill="#ede7ef"/></svg>
-  <div class="lock"><b></b><b></b><b></b><b></b></div>
-  <div class="card tcard">
-    <div class="r"><b style="font-weight:700">Mirelle_</b><span><span class="n">3.1</span> <span class="u">m</span></span></div>
-    <div class="bar"><i style="--v:46%"></i></div>
-    <div class="r"><span><span class="n">9.2</span> <span class="u">HP</span></span><span class="u">3 hits</span></div>
-  </div>
-  <div class="hotbar"><i></i><i class="cur"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="glass armor in n" style="animation-delay:180ms"><span>331</span><span>472</span><span class="low">44</span><span>429</span></div>
 </section></div>
 
 <h2>Overlay</h2>
 <div class="fit"><section class="frame" aria-label="Overlay">
   <svg class="scene"><use href="#world"/></svg>
-  <div class="dim"></div>
-  <div class="card ov" role="dialog" aria-label="Unique">
-    <nav class="rail" role="tablist">
-      <button class="tab" role="tab" aria-selected="false" aria-label="HUD" data-c="HUD"><svg class="ic"><use href="#i-hud"/></svg></button>
-      <button class="tab" role="tab" aria-selected="false" aria-label="World" data-c="World"><svg class="ic"><use href="#i-world"/></svg></button>
-      <button class="tab" role="tab" aria-selected="true" aria-label="Combat" data-c="Combat"><svg class="ic"><use href="#i-combat"/></svg></button>
-      <button class="tab" role="tab" aria-selected="false" aria-label="Stream" data-c="Stream"><svg class="ic"><use href="#i-stream"/></svg></button>
-      <button class="tab last" role="tab" aria-selected="false" aria-label="Settings" data-c="Settings"><svg class="ic"><use href="#i-gear"/></svg></button>
-    </nav>
-    <div class="main">
-      <div class="head"><span class="title" id="cat">Combat</span><input class="search" placeholder="Search" aria-label="Search"></div>
-      <div class="list">
-        <button class="mod" aria-pressed="true">Lock<span class="k">R</span></button>
-        <div class="set">
-          <div class="srow"><span class="l">Bind</span><span class="key">R</span></div>
-          <div class="srow"><span class="l">Style</span><span class="seg"><button aria-pressed="true">Corners</button><button aria-pressed="false">Box</button></span></div>
-          <div class="srow"><span class="l">Color</span><span class="sw" style="background:var(--blood)"></span></div>
-          <div class="tune" role="slider" tabindex="0" aria-label="Snap speed" aria-valuemin="0" aria-valuemax="100" aria-valuenow="60" style="--v:60%"><div class="fill"></div><div class="txt"><span>Snap speed</span><span class="n v">60</span></div></div>
-          <div class="srow"><span>Show distance</span><button class="tog" role="switch" aria-checked="true" aria-label="Show distance"></button></div>
-          <div class="srow"><span>Show HP</span><button class="tog" role="switch" aria-checked="false" aria-label="Show HP"></button></div>
-        </div>
-        <button class="mod" aria-pressed="true">Flash hits</button>
-        <button class="mod" aria-pressed="false">Count hits</button>
-        <button class="mod" aria-pressed="false">Warn low armor</button>
-      </div>
-      <div class="foot"><button class="quiet"><svg class="ic"><use href="#i-hud"/></svg>Move HUD</button></div>
+  <div class="veil"></div>
+  <div class="glass ov in" role="dialog" aria-label="Unique">
+    <div class="tabs" role="tablist"><span class="pill"></span>
+      <button role="tab" aria-selected="false">HUD</button>
+      <button role="tab" aria-selected="false">World</button>
+      <button role="tab" aria-selected="true">Combat</button>
+      <button role="tab" aria-selected="false">Stream</button>
     </div>
+    <button class="row" aria-pressed="true" aria-expanded="true">Lock<span class="dot"></span></button>
+    <div class="more open"><div><div class="set">
+      <div class="s">Key<b>R</b></div>
+      <div class="s">Style<b>Corners</b></div>
+      <div class="s">Speed<span class="slide"><i></i></span></div>
+    </div></div></div>
+    <button class="row" aria-pressed="true" aria-expanded="false">Flash hits<span class="dot"></span></button>
+    <div class="more"><div><div class="set"><div class="s">Color<b>Red</b></div></div></div></div>
+    <button class="row" aria-pressed="false" aria-expanded="false">Count hits<span class="dot"></span></button>
+    <div class="more"><div><div class="set"><div class="s">Reset after<b>3 s</b></div></div></div></div>
+    <button class="row" aria-pressed="false" aria-expanded="false">Warn low armor<span class="dot"></span></button>
+    <div class="more"><div><div class="set"><div class="s">Below<b>10%</b></div></div></div></div>
   </div>
 </section></div>
 
 <h2>Main menu</h2>
 <div class="fit"><section class="frame" aria-label="Main menu">
-  <svg class="scene"><use id="mm" href="#world2"/></svg>
-  <div class="card news">
-    <h3>What changed</h3>
-    <div class="ver"><div class="vh"><b>0.3</b><span>Dec 20</span></div><ul>
-      <li><em>HUD</em>Crosshair ring shows attack cooldown</li>
-      <li><em>Overlay</em>Settings open under the module</li>
-      <li><em>Menu</em>Two new backgrounds</li></ul></div>
-    <div class="ver"><div class="vh"><b>0.2</b><span>Dec 12</span></div><ul>
-      <li><em>HUD</em>Armor turns red under 10%</li>
-      <li><em>World</em>Item outlines</li></ul></div>
-    <div class="ver"><div class="vh"><b>0.1</b><span>Dec 3</span></div><ul>
-      <li><em>HUD</em>Watermark, coordinates, armor and effects</li>
-      <li><em>Overlay</em>Right Shift opens it over the game</li></ul></div>
-  </div>
-  <div class="logo"><b>unique</b><small>Blender intro goes here</small></div>
-  <nav class="menu">
-    <button class="play"><b>Play online</b><span>Hypixel · 38 ms</span></button>
-    <button class="mitem">Play offline</button>
-    <button class="mitem">Open Unique</button>
-    <button class="mitem">Settings</button>
-    <button class="mitem q">Quit</button>
+  <svg class="scene"><use href="#world2"/></svg>
+  <div class="logo in">unique</div>
+  <nav class="menu in" style="animation-delay:80ms">
+    <button class="cur">Play</button>
+    <button>Singleplayer</button>
+    <button>Settings</button>
+    <button>Quit</button>
   </nav>
-  <div class="bgs" role="group" aria-label="Background">
-    <button class="bg" aria-pressed="true" data-s="#world2" aria-label="Soul valley"><svg width="64" height="40"><use href="#world2"/></svg></button>
-    <button class="bg" aria-pressed="false" data-s="#world" aria-label="Lava dusk"><svg width="64" height="40"><use href="#world"/></svg></button>
+  <div class="glass news in" style="animation-delay:160ms">
+    <b>0.3</b>
+    <p>Crosshair ring shows attack cooldown. Settings open under the module.</p>
   </div>
-  <div class="vers">0.3 alpha · 1.21.11</div>
+  <div class="vers n">0.3 alpha · 1.21.11</div>
 </section></div>
 
 <script>
@@ -264,24 +166,24 @@ const fitAll=()=>document.querySelectorAll('.fit').forEach(b=>{b.firstElementChi
 addEventListener('resize',fitAll);fitAll();
 const only=new URLSearchParams(location.search).get('f');
 if(only){document.querySelectorAll('h2').forEach(h=>h.remove());document.querySelectorAll('.fit').forEach((f,i)=>{if(i+1!=only)f.remove();else{f.style.width='1280px';f.firstElementChild.style.borderRadius='0'}});document.body.style.padding='0';fitAll()}
-document.querySelectorAll('.mod').forEach(m=>m.addEventListener('click',()=>m.setAttribute('aria-pressed',m.getAttribute('aria-pressed')!=='true')));
-document.querySelectorAll('.tog').forEach(t=>t.addEventListener('click',()=>t.setAttribute('aria-checked',t.getAttribute('aria-checked')!=='true')));
-document.querySelectorAll('.seg').forEach(s=>s.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{s.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true')})));
-document.querySelectorAll('.tune').forEach(s=>{
-  const set=v=>{v=Math.max(0,Math.min(100,Math.round(v)));s.style.setProperty('--v',v+'%');s.setAttribute('aria-valuenow',v);s.querySelector('.v').textContent=v};
-  const at=e=>{const r=s.getBoundingClientRect();set((e.clientX-r.left)/r.width*100)};
-  s.addEventListener('pointerdown',e=>{s.setPointerCapture(e.pointerId);at(e);s.onpointermove=at});
-  s.addEventListener('pointerup',()=>{s.onpointermove=null});
-  s.addEventListener('keydown',e=>{const v=+s.getAttribute('aria-valuenow');if(e.key==='ArrowRight')set(v+5);if(e.key==='ArrowLeft')set(v-5)});
+// Click toggles a module; right click (or Shift+Enter) opens its settings
+document.querySelectorAll('.row').forEach(r=>{
+  const more=r.nextElementSibling;
+  r.addEventListener('click',e=>{if(e.shiftKey)return;r.setAttribute('aria-pressed',r.getAttribute('aria-pressed')!=='true')});
+  const open=e=>{e.preventDefault();const o=more.classList.toggle('open');r.setAttribute('aria-expanded',o)};
+  r.addEventListener('contextmenu',open);
+  r.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.shiftKey)open(e)});
 });
-document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
-  document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected','false'));
-  t.setAttribute('aria-selected','true');document.getElementById('cat').textContent=t.dataset.c;
-}));
-document.querySelectorAll('.bg').forEach(b=>b.addEventListener('click',()=>{
-  document.querySelectorAll('.bg').forEach(x=>x.setAttribute('aria-pressed','false'));
-  b.setAttribute('aria-pressed','true');document.getElementById('mm').setAttribute('href',b.dataset.s);
-}));
+// Tabs: one sliding highlight
+document.querySelectorAll('.tabs').forEach(t=>{
+  const pill=t.querySelector('.pill');
+  const place=b=>{pill.style.left=b.offsetLeft+'px';pill.style.width=b.offsetWidth+'px'};
+  t.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{t.querySelectorAll('button').forEach(x=>x.setAttribute('aria-selected','false'));b.setAttribute('aria-selected','true');place(b)}));
+  place(t.querySelector('[aria-selected=true]'));
+});
+// Crosshair ring refills after each click, to show the motion
+const arc=document.querySelector('.ring .arc');let c=0;
+setInterval(()=>{c=(c+6)%100;arc.setAttribute('stroke-dasharray',(75.4*Math.max(c,1)/100).toFixed(1)+' 75.4')},60);
 </script>
 </body>
 </html>
