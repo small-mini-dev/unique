@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="450" viewBox="0 0 1200 450">
+  <rect width="1200" height="450" rx="18" fill="#111315"/>
+  <g fill="#1b1e21">
+    <rect x="0" y="390" width="1200" height="60"/>
+  </g>
+  <g fill="#23272b">
+    <rect x="96" y="96" width="24" height="24"/><rect x="120" y="120" width="24" height="24"/>
+    <rect x="1056" y="306" width="24" height="24"/><rect x="1080" y="282" width="24" height="24"/>
+  </g>
+  <text x="600" y="232" text-anchor="middle" font-family="Consolas, 'JetBrains Mono', Menlo, monospace" font-size="120" font-weight="700" letter-spacing="18" fill="#e9ecef">UNIQUE</text>
+  <text x="600" y="296" text-anchor="middle" font-family="Consolas, 'JetBrains Mono', Menlo, monospace" font-size="28" letter-spacing="4" fill="#8a9199">Fabric client for Minecraft Java 1.21</text>
+  <text x="600" y="428" text-anchor="middle" font-family="Consolas, 'JetBrains Mono', Menlo, monospace" font-size="22" letter-spacing="6" fill="#5c636a">ALPHA · IN DEVELOPMENT</text>
+</svg>
