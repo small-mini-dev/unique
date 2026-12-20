@@ -1,137 +1,136 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Unique mockups</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,200..900&family=Hubot+Sans:wdth,wght@75..125,200..900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400..800&display=swap" rel="stylesheet">
 <style>
 /* Tokens: keep in sync with DESIGN.md */
 :root{
   --obsidian:#110d17;
-  --panel:rgba(22,17,30,.84);
+  --panel:rgba(24,18,31,.82);
   --panel-solid:#18121f;
-  --raised:#211a2c;
-  --line:#2f2640;
+  --raised:#241c30;
   --quartz:#ede7ef;
   --ash:#9a90a6;
   --lava:#ff8f4a;
-  --lava-soft:rgba(255,143,74,.16);
-  --soul:#5fe0d8;
   --blood:#ff4d6a;
-  --text:"Mona Sans","Segoe UI",system-ui,sans-serif;
-  --machine:"Hubot Sans","Mona Sans","Segoe UI",system-ui,sans-serif;
+  --r-win:24px; --r-card:16px; --r-chip:8px; --pill:999px; /* the only radii */
+  --font:"Rubik","Segoe UI",system-ui,sans-serif;
   --fast:120ms cubic-bezier(.2,.8,.2,1);
 }
 *{box-sizing:border-box;margin:0;padding:0}
 button,input{font-family:inherit;color:inherit}
-body{background:#08060c;color:var(--quartz);font:400 12px/16px var(--text);font-stretch:100%;padding:32px 0 64px;display:grid;gap:16px;justify-items:center}
-h2{font:600 12px/16px var(--text);color:var(--ash);width:min(1280px,96vw)}
+body{background:#08060c;color:var(--quartz);font:500 12px/16px var(--font);padding:32px 0 64px;display:grid;gap:16px;justify-items:center}
+h2{font:600 12px/16px var(--font);color:var(--ash);width:min(1280px,96vw)}
 .fit{width:min(1280px,96vw);aspect-ratio:16/9;position:relative}
-.frame{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;overflow:hidden;border-radius:8px}
+.frame{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;overflow:hidden;border-radius:var(--r-win)}
 .scene{position:absolute;inset:0;width:100%;height:100%}
-.num{font-stretch:110%;font-weight:560;color:var(--soul);font-variant-numeric:tabular-nums}
-
-/* The one rule: a word that is on stands wide and heavy; a word that is off is narrow and light */
-.w{font-stretch:78%;font-weight:420;color:var(--ash);transition:font-stretch var(--fast),font-weight var(--fast),color var(--fast)}
-.w.on{font-stretch:125%;font-weight:720;color:var(--quartz)}
-
-/* Window: panel + live seam */
-.win{position:absolute;background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden}
-@supports (backdrop-filter:blur(1px)){.win{backdrop-filter:blur(12px)}}
-@supports not (backdrop-filter:blur(1px)){.win{background:var(--panel-solid)}}
-.seam{height:2px;background:var(--line);position:relative}
-.seam i{position:absolute;left:0;top:0;bottom:0;width:var(--v);background:var(--lava)}
-
-/* Rune-grid icons: 16 grid, 0/45/90 deg only, square caps, one chamfer each */
-.ic{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:square;stroke-linejoin:miter}
+.n{font-weight:600;font-variant-numeric:tabular-nums}
+.u{color:var(--ash);font-weight:500}
+.card{position:absolute;background:var(--panel);border-radius:var(--r-card)}
+@supports (backdrop-filter:blur(1px)){.card,.mitem:not(.q),.dim{backdrop-filter:blur(16px)}}
+@supports not (backdrop-filter:blur(1px)){.card{background:var(--panel-solid)}}
+.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 
 /* HUD */
-.wm{right:20px;top:16px}
-.wm .row{display:flex;align-items:center;gap:16px;padding:8px 12px}
-.wordmark{font:800 13px/16px var(--machine);font-stretch:125%;letter-spacing:.02em}
-.mods{position:absolute;right:20px;top:60px;display:flex;flex-direction:column;align-items:flex-end;gap:0;font-size:13px;line-height:20px;text-shadow:0 1px 2px rgba(0,0,0,.6)}
-.coords{left:20px;top:16px;padding:8px 12px;display:grid;grid-template-columns:auto auto;gap:4px 16px}
+.wm{right:20px;top:20px;height:36px;border-radius:var(--pill);display:flex;align-items:center;gap:16px;padding:0 16px}
+.wm b{font-weight:800;font-size:13px}
+.mods{position:absolute;right:20px;top:68px;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.mods span{background:var(--panel);border-radius:var(--pill);padding:4px 12px;font-weight:600}
+.coords{left:20px;top:20px;padding:12px 16px;display:grid;grid-template-columns:auto auto;gap:4px 16px}
 .coords dt{color:var(--ash)}
-.armor{left:20px;bottom:92px;width:168px;padding:8px 12px;display:grid;gap:4px}
-.arow{display:grid;grid-template-columns:16px 1fr 32px;gap:8px;align-items:center;color:var(--ash)}
-.arow .num{text-align:right}
-.bar{height:4px;border-radius:2px;background:var(--line);position:relative;overflow:hidden}
-.bar i{position:absolute;left:0;top:0;bottom:0;width:var(--v);background:var(--quartz)}
-.arow.low{color:var(--blood)}.arow.low .bar i{background:var(--blood)}.arow.low .num{color:var(--blood)}
-.fx{position:absolute;left:200px;bottom:92px;display:flex;gap:4px}
-.fx .win{position:static;padding:8px 12px;display:flex;gap:8px}
-.hotbar{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:4px;padding:4px;background:rgba(0,0,0,.4);border-radius:8px}
-.hotbar i{width:40px;height:40px;border-radius:4px;background:rgba(255,255,255,.06)}
-.hotbar i.cur{background:rgba(255,255,255,.22)}
-.cross{position:absolute;left:632px;top:352px;width:16px;height:16px}
+.armor{left:20px;bottom:96px;padding:12px 16px;display:grid;gap:8px;width:176px}
+.arow{display:grid;grid-template-columns:20px 1fr 32px;gap:8px;align-items:center;color:var(--ash)}
+.arow .n{text-align:right;color:var(--quartz)}
+.bar{height:4px;border-radius:var(--pill);background:rgba(255,255,255,.1);position:relative;overflow:hidden}
+.bar i{position:absolute;left:0;top:0;bottom:0;width:var(--v);border-radius:var(--pill);background:var(--quartz)}
+.arow.low,.arow.low .n{color:var(--blood)}.arow.low .bar i{background:var(--blood)}
+.fx{position:absolute;left:208px;bottom:96px;display:flex;gap:8px}
+.fx span{position:static;height:32px;padding:0 12px;border-radius:var(--pill);display:flex;align-items:center;gap:8px}
+.hotbar{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);display:flex;gap:4px;padding:4px;background:rgba(0,0,0,.4);border-radius:var(--r-card)}
+.hotbar i{width:40px;height:40px;border-radius:var(--r-chip);background:rgba(255,255,255,.06)}
+.hotbar i.cur{background:rgba(255,255,255,.24)}
+/* Signature: the crosshair ring fills with attack cooldown */
+.ring{position:absolute;left:624px;top:344px;width:32px;height:32px}
 .lock{position:absolute;left:752px;top:296px;width:80px;height:196px}
 .lock b{position:absolute;width:20px;height:20px;border:2px solid var(--blood)}
-.lock b:nth-child(1){left:0;top:0;border-right:0;border-bottom:0}
-.lock b:nth-child(2){right:0;top:0;border-left:0;border-bottom:0}
-.lock b:nth-child(3){left:0;bottom:0;border-right:0;border-top:0}
-.lock b:nth-child(4){right:0;bottom:0;border-left:0;border-top:0}
-.tcard{left:844px;top:296px;width:160px;transform:translate(1px,-1px)}
-.tcard .row{display:flex;justify-content:space-between;padding:8px 12px 0}
-.tcard .row+.row{padding-bottom:8px;color:var(--ash)}
-.tname{font-weight:650;font-stretch:110%}
+.lock b:nth-child(1){left:0;top:0;border-right:0;border-bottom:0;border-top-left-radius:var(--r-chip)}
+.lock b:nth-child(2){right:0;top:0;border-left:0;border-bottom:0;border-top-right-radius:var(--r-chip)}
+.lock b:nth-child(3){left:0;bottom:0;border-right:0;border-top:0;border-bottom-left-radius:var(--r-chip)}
+.lock b:nth-child(4){right:0;bottom:0;border-left:0;border-top:0;border-bottom-right-radius:var(--r-chip)}
+.tcard{left:844px;top:296px;width:168px;padding:12px 16px;display:grid;gap:8px}
+.tcard .r{display:flex;justify-content:space-between}
+.tcard .bar i{background:var(--blood)}
 
 /* Overlay */
-.dim{position:absolute;inset:0;background:rgba(10,7,14,.55)}
-@supports (backdrop-filter:blur(1px)){.dim{backdrop-filter:blur(8px)}}
-.ov{left:248px;top:116px;width:784px;height:488px;display:grid;grid-template-columns:48px 196px 1fr;grid-template-rows:2px 48px 1fr}
-.ov .seam{grid-column:1/-1}
-.rail{grid-row:2/4;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:4px;padding:8px}
-.tab{width:32px;height:32px;border-radius:4px;display:grid;place-items:center;color:var(--ash);cursor:pointer;border:0;background:none;transition:background var(--fast),color var(--fast)}
+.dim{position:absolute;inset:0;background:rgba(10,7,14,.5)}
+
+.ov{left:340px;top:96px;width:600px;height:528px;border-radius:var(--r-win);display:grid;grid-template-columns:72px 1fr;padding:12px 12px 12px 0}
+.rail{display:flex;flex-direction:column;align-items:center;gap:8px;padding-top:4px}
+.tab{width:44px;height:44px;border-radius:var(--r-card);display:grid;place-items:center;color:var(--ash);cursor:pointer;border:0;background:none;transition:background var(--fast),color var(--fast)}
 .tab:hover{color:var(--quartz)}
-.tab[aria-selected=true]{background:var(--raised);color:var(--lava)}
-.tab:focus-visible,.mrow:focus-visible,.opt:focus-visible,.tune:focus-visible,.seg button:focus-visible{outline:2px solid var(--lava);outline-offset:-2px}
+.tab[aria-selected=true]{background:var(--quartz);color:var(--obsidian)}
 .tab.last{margin-top:auto}
-.head{grid-column:2/4;display:flex;align-items:center;gap:12px;padding:0 16px;border-bottom:1px solid var(--line)}
-.head .title{font:720 16px/20px var(--text);font-stretch:125%}
-.search{margin-left:auto;width:200px;height:28px;border-radius:4px;border:1px solid var(--line);background:var(--obsidian);color:var(--quartz);font:inherit;padding:0 8px}
+:focus-visible{outline:2px solid var(--lava);outline-offset:2px}
+.main{display:flex;flex-direction:column;gap:12px;min-height:0}
+.head{display:flex;align-items:center;gap:12px;height:44px;padding-left:4px}
+.head .title{font:700 20px/24px var(--font)}
+.search{margin-left:auto;width:180px;height:36px;border-radius:var(--pill);border:0;background:var(--raised);font-size:13px;padding:0 16px}
 .search::placeholder{color:var(--ash)}
-.mlist{border-right:1px solid var(--line);padding:8px;display:flex;flex-direction:column;gap:0;overflow:auto}
-.mrow{display:flex;align-items:center;justify-content:space-between;height:32px;padding:0 8px;border-radius:4px;cursor:pointer;font-size:13px}
-.mrow:hover .w:not(.on){color:var(--quartz)}
-.mrow[aria-current=true]{background:var(--raised)}
-.mrow .key{font:600 11px/16px var(--text);color:var(--ash)}
-.pane{padding:16px;display:flex;flex-direction:column;gap:8px;overflow:auto}
-.pane h3{font:720 13px/16px var(--text);font-stretch:125%;margin-bottom:4px}
-.opt{display:flex;align-items:center;justify-content:space-between;height:28px;cursor:pointer;background:none;border:0;color:inherit;font:inherit;font-size:12px;text-align:left;width:100%}
-.label{color:var(--ash)}
-.seg{display:flex;gap:12px}
-.seg button{background:none;border:0;font:inherit;cursor:pointer}
-.tune{position:relative;height:32px;border-radius:4px;background:var(--obsidian);border:1px solid var(--line);overflow:hidden;cursor:ew-resize;touch-action:none}
-.tune .fill{position:absolute;left:0;top:0;bottom:0;width:var(--v);background:var(--lava-soft);border-right:2px solid var(--lava)}
-.tune .txt{position:relative;display:flex;justify-content:space-between;align-items:center;height:100%;padding:0 8px}
-.sw{width:24px;height:12px;border-radius:2px}
-.bindrow .key{font:600 11px/16px var(--text);border:1px solid var(--line);border-radius:2px;padding:0 4px;color:var(--quartz)}
-.sep{height:1px;background:var(--line);margin:4px 0}
-.layout{margin-top:auto;align-self:flex-start;display:flex;align-items:center;gap:8px;background:none;border:1px solid var(--line);border-radius:4px;font:600 12px/16px var(--text);padding:8px 12px;cursor:pointer;color:var(--ash)}
-.layout:hover{color:var(--quartz);border-color:var(--ash)}
+.list{display:flex;flex-direction:column;gap:4px;overflow:auto;padding-right:4px}
+.list>*{flex-shrink:0}
+/* Module pill: primary action, the largest control on the overlay */
+.mod{display:flex;align-items:center;justify-content:space-between;height:48px;padding:0 20px;border-radius:var(--pill);border:0;background:none;font-size:15px;font-weight:500;color:var(--ash);cursor:pointer;text-align:left;width:100%;transition:background var(--fast),color var(--fast)}
+.mod:hover{background:var(--raised);color:var(--quartz)}
+.mod[aria-pressed=true]{background:var(--quartz);color:var(--obsidian);font-weight:700}
+.mod .k{font-size:12px;font-weight:600;opacity:.6}
+.set{background:var(--raised);border-radius:var(--r-win);padding:8px 16px 12px;margin:0 0 4px;display:grid;gap:4px}
+.srow{display:flex;align-items:center;justify-content:space-between;min-height:36px;font-size:13px}
+.srow .l{color:var(--ash)}
+.key{font-weight:600;background:var(--obsidian);border-radius:var(--r-chip);padding:4px 8px}
+.seg{display:flex;background:var(--obsidian);border-radius:var(--pill);padding:3px}
+.seg button{border:0;background:none;border-radius:var(--pill);padding:4px 12px;font-size:12px;font-weight:500;color:var(--ash);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--quartz);color:var(--obsidian);font-weight:700}
+.sw{width:24px;height:24px;border-radius:var(--pill)}
+.tog{width:40px;height:24px;border-radius:var(--pill);background:var(--obsidian);border:0;position:relative;cursor:pointer;transition:background var(--fast)}
+.tog::after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:var(--pill);background:var(--ash);transition:transform var(--fast),background var(--fast)}
+.tog[aria-checked=true]{background:var(--lava)}
+.tog[aria-checked=true]::after{transform:translateX(16px);background:var(--quartz)}
+.tune{position:relative;height:36px;border-radius:var(--pill);background:var(--obsidian);overflow:hidden;cursor:ew-resize;touch-action:none;margin:4px 0}
+.tune .fill{position:absolute;left:0;top:0;bottom:0;width:var(--v);background:rgba(255,143,74,.28);border-radius:var(--pill)}
+.tune .txt{position:relative;display:flex;justify-content:space-between;align-items:center;height:100%;padding:0 16px;font-size:13px}
+.foot{margin-top:auto;display:flex;justify-content:flex-end}
+.quiet{display:flex;align-items:center;gap:8px;height:36px;padding:0 16px;border-radius:var(--pill);border:0;background:var(--raised);color:var(--ash);font-size:13px;font-weight:500;cursor:pointer}
+.quiet:hover{color:var(--quartz)}
 
 /* Main menu */
-.logo{position:absolute;left:796px;top:96px;width:320px;height:200px;display:grid;place-items:center}
-.logo .mark{font:820 56px/56px var(--machine);font-stretch:125%;letter-spacing:-.01em}
-.logo small{position:absolute;bottom:0;color:var(--ash);font-size:11px}
-.menu{position:absolute;left:796px;top:336px;display:flex;flex-direction:column;align-items:flex-start;gap:0}
-.mbtn{background:none;border:0;font-size:24px;line-height:40px;cursor:pointer;text-align:left;text-shadow:0 2px 8px rgba(0,0,0,.5)}
-.mbtn small{font:500 12px/16px var(--text);color:var(--ash);margin-left:12px;font-stretch:100%}
-.news{left:40px;top:40px;width:560px;max-height:600px;display:flex;flex-direction:column}
-.news .h{padding:12px 16px;border-bottom:1px solid var(--line);font:720 14px/20px var(--text);font-stretch:125%}
-.news .scroll{overflow:auto;padding:4px 0 12px}
-.ver{display:flex;gap:12px;align-items:baseline;padding:12px 16px 4px}
-.ver b{font:800 16px/20px var(--text);font-stretch:125%}
-.ver span{color:var(--ash)}
-.news ul{list-style:none;padding:0 16px;display:grid;gap:4px}
-.news li{display:grid;grid-template-columns:72px 1fr;gap:12px;line-height:20px}
-.news li em{font-style:normal;color:var(--ash)}
-.bgs{position:absolute;right:24px;bottom:24px;display:flex;gap:8px}
-.bg{width:72px;height:44px;border-radius:4px;cursor:pointer;opacity:.55;transition:opacity var(--fast),transform var(--fast);border:1px solid var(--line);padding:0;background:none;overflow:hidden}
-.bg[aria-pressed=true]{opacity:1;transform:translateY(-4px)}
-.vers{position:absolute;left:40px;bottom:20px;color:var(--ash)}
+.logo{position:absolute;left:808px;top:120px;width:320px;text-align:left}
+.logo b{display:block;font:800 64px/64px var(--font);letter-spacing:-.02em}
+.logo small{color:var(--ash);font-size:12px}
+.menu{position:absolute;left:808px;top:268px;width:320px;display:flex;flex-direction:column;gap:8px}
+.play{height:88px;border-radius:var(--r-win);border:0;background:var(--quartz);color:var(--obsidian);display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:0 28px;cursor:pointer;text-align:left}
+.play b{font:700 24px/28px var(--font)}
+.play span{font-size:13px;font-weight:500;opacity:.6}
+.mitem{height:48px;border-radius:var(--pill);border:0;background:var(--panel);font-size:15px;font-weight:500;text-align:left;padding:0 24px;cursor:pointer;transition:background var(--fast)}
+
+.mitem:hover{background:var(--raised)}
+.mitem.q{background:none;color:var(--ash)}
+.news{left:40px;top:40px;width:520px;max-height:640px;border-radius:var(--r-win);padding:24px;display:flex;flex-direction:column;gap:16px}
+.news h3{font:700 20px/24px var(--font)}
+.ver{display:grid;gap:8px}
+.ver .vh{display:flex;gap:8px;align-items:baseline}
+.ver .vh b{font:700 15px/20px var(--font)}
+.ver .vh span{color:var(--ash)}
+.ver ul{list-style:none;display:grid;gap:4px}
+.ver li{display:grid;grid-template-columns:72px 1fr;gap:12px;line-height:20px;font-size:13px;font-weight:400}
+.ver li em{font-style:normal;color:var(--ash)}
+.bgs{position:absolute;right:24px;bottom:24px;display:flex;gap:8px;padding:6px;border-radius:var(--r-win);background:var(--panel)}
+.bg{width:64px;height:40px;border-radius:var(--r-card);cursor:pointer;border:0;padding:0;overflow:hidden;opacity:.5;transition:opacity var(--fast),transform var(--fast)}
+.bg[aria-pressed=true]{opacity:1;transform:scale(1.08)}
+.vers{position:absolute;left:40px;bottom:24px;color:var(--ash)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -155,47 +154,43 @@ h2{font:600 12px/16px var(--text);color:var(--ash);width:min(1280px,96vw)}
       <path d="M0 590h260v-30h220v20h300v-40h260v30h240V720H0z" fill="#060d0f"/>
       <rect x="600" y="360" width="80" height="140" fill="#0b161b"/><rect x="616" y="380" width="16" height="24" fill="#5fe0d8" opacity=".6"/><rect x="648" y="420" width="16" height="24" fill="#5fe0d8" opacity=".4"/>
     </symbol>
-    <!-- Icon set: 16 grid, strokes on whole/half units, 0/45/90 only, one chamfered corner each -->
-    <symbol id="i-hud" viewBox="0 0 16 16"><path d="M2 3h9l3 3v7H2z M5 7h4 M5 10h6"/></symbol>
-    <symbol id="i-world" viewBox="0 0 16 16"><path d="M1 13l4-6 3 3 3-5 4 8z"/></symbol>
-    <symbol id="i-combat" viewBox="0 0 16 16"><path d="M2 6V2h4 M10 2h4v4 M14 10v4h-4 M6 14H2v-4 M8 7l1 1-1 1-1-1z"/></symbol>
-    <symbol id="i-stream" viewBox="0 0 16 16"><path d="M8 6l2 2-2 2-2-2z M4 4L1 8l3 4 M12 4l3 4-3 4"/></symbol>
-    <symbol id="i-gear" viewBox="0 0 16 16"><path d="M5 2h6l3 3v6l-3 3H5l-3-3V5z M7 7h2v2H7z"/></symbol>
-    <symbol id="i-head" viewBox="0 0 16 16"><path d="M3 12V6l2-3h6l2 3v6 M6 9h4"/></symbol>
-    <symbol id="i-chest" viewBox="0 0 16 16"><path d="M2 5l3-2h6l3 2-1 3h-2v6H5V8H3z"/></symbol>
-    <symbol id="i-legs" viewBox="0 0 16 16"><path d="M4 2h8v4l-1 8H9V7H7v7H5L4 6z"/></symbol>
-    <symbol id="i-feet" viewBox="0 0 16 16"><path d="M3 4h3v6l1 2v2H2v-4z M10 4h3v6l1 2v2H9z"/></symbol>
-    <symbol id="i-cross" viewBox="0 0 16 16"><path d="M8 1v5 M8 10v5 M1 8h5 M10 8h5"/></symbol>
+    <!-- Icon set: 20 grid, 2 px stroke, round caps and joins, built from rounded shapes -->
+    <symbol id="i-hud" viewBox="0 0 20 20"><rect x="2.5" y="4" width="15" height="12" rx="4"/><path d="M6.5 8.5h4M6.5 11.5h7"/></symbol>
+    <symbol id="i-world" viewBox="0 0 20 20"><path d="M2.5 15.5c2-5 4-7 6-7s3 3 4.5 3 2-1.5 4.5-1.5M2.5 15.5h15"/><circle cx="14" cy="5.5" r="1.5"/></symbol>
+    <symbol id="i-combat" viewBox="0 0 20 20"><path d="M3 7V5.5A2.5 2.5 0 0 1 5.5 3H7M13 3h1.5A2.5 2.5 0 0 1 17 5.5V7M17 13v1.5a2.5 2.5 0 0 1-2.5 2.5H13M7 17H5.5A2.5 2.5 0 0 1 3 14.5V13"/><circle cx="10" cy="10" r="1.5"/></symbol>
+    <symbol id="i-stream" viewBox="0 0 20 20"><circle cx="10" cy="10" r="2"/><path d="M5.5 5.5a6.4 6.4 0 0 0 0 9M14.5 5.5a6.4 6.4 0 0 1 0 9"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 20 20"><circle cx="10" cy="10" r="2.5"/><path d="M10 2.5v2M10 15.5v2M2.5 10h2M15.5 10h2M4.7 4.7l1.4 1.4M13.9 13.9l1.4 1.4M4.7 15.3l1.4-1.4M13.9 6.1l1.4-1.4"/></symbol>
+    <symbol id="i-head" viewBox="0 0 20 20"><path d="M4 15V10a6 6 0 0 1 12 0v5M7 12h6"/></symbol>
+    <symbol id="i-chest" viewBox="0 0 20 20"><path d="M7 3.5 3 6l1.5 3.5H6V16.5h8V9.5h1.5L17 6l-4-2.5c-.5 1.5-1.5 2-3 2s-2.5-.5-3-2z"/></symbol>
+    <symbol id="i-legs" viewBox="0 0 20 20"><path d="M5 3.5h10l-1 13h-3l-1-8-1 8H6z"/></symbol>
+    <symbol id="i-feet" viewBox="0 0 20 20"><path d="M4 5h3.5v8.5l1 1.5H3.5zM11.5 5H15v8.5l1 1.5h-5"/></symbol>
   </defs>
 </svg>
 
 <h2>HUD</h2>
 <div class="fit"><section class="frame" aria-label="HUD">
   <svg class="scene"><use href="#world"/></svg>
-  <div class="win wm">
-    <div class="seam" style="--v:68%"><i></i></div>
-    <div class="row"><span class="wordmark">unique</span><span><span class="num">238</span> fps</span><span><span class="num">21</span> ms</span><span class="num">1:42:10</span></div>
-  </div>
-  <div class="mods" aria-label="Modules on"><span class="w on">Lock</span><span class="w on">Outline</span><span class="w on">Mark</span><span class="w on">Zoom</span></div>
-  <dl class="win coords">
-    <dt>XYZ</dt><dd class="num">-1204 71 388</dd>
+  <div class="card wm"><b>unique</b><span><span class="n">238</span> <span class="u">fps</span></span><span><span class="n">21</span> <span class="u">ms</span></span><span class="n">1:42:10</span></div>
+  <div class="mods" aria-label="Modules on"><span>Lock</span><span>Outline</span><span>Mark</span><span>Zoom</span></div>
+  <dl class="card coords">
+    <dt>XYZ</dt><dd class="n">-1204 71 388</dd>
     <dt>Facing</dt><dd>North-west</dd>
     <dt>Biome</dt><dd>Cherry Grove</dd>
-    <dt>Day</dt><dd><span class="num">412</span> · <span class="num">18:40</span></dd>
+    <dt>Day</dt><dd><span class="n">412</span> <span class="u">·</span> <span class="n">18:40</span></dd>
   </dl>
-  <div class="win armor">
-    <div class="arow"><svg class="ic"><use href="#i-head"/></svg><div class="bar"><i style="--v:82%"></i></div><span class="num">331</span></div>
-    <div class="arow"><svg class="ic"><use href="#i-chest"/></svg><div class="bar"><i style="--v:64%"></i></div><span class="num">472</span></div>
-    <div class="arow low"><svg class="ic"><use href="#i-legs"/></svg><div class="bar"><i style="--v:9%"></i></div><span class="num">44</span></div>
-    <div class="arow"><svg class="ic"><use href="#i-feet"/></svg><div class="bar"><i style="--v:100%"></i></div><span class="num">429</span></div>
+  <div class="card armor">
+    <div class="arow"><svg class="ic"><use href="#i-head"/></svg><div class="bar"><i style="--v:82%"></i></div><span class="n">331</span></div>
+    <div class="arow"><svg class="ic"><use href="#i-chest"/></svg><div class="bar"><i style="--v:64%"></i></div><span class="n">472</span></div>
+    <div class="arow low"><svg class="ic"><use href="#i-legs"/></svg><div class="bar"><i style="--v:9%"></i></div><span class="n">44</span></div>
+    <div class="arow"><svg class="ic"><use href="#i-feet"/></svg><div class="bar"><i style="--v:100%"></i></div><span class="n">429</span></div>
   </div>
-  <div class="fx"><span class="win">Speed II <span class="num">1:12</span></span><span class="win">Strength <span class="num">0:38</span></span><span class="win">Fire Resistance <span class="num">6:59</span></span></div>
-  <svg class="cross ic" style="stroke:var(--quartz)"><use href="#i-cross"/></svg>
+  <div class="fx"><span class="card">Speed II <span class="n">1:12</span></span><span class="card">Strength <span class="n">0:38</span></span><span class="card">Fire Resistance <span class="n">6:59</span></span></div>
+  <svg class="ring" viewBox="0 0 32 32" aria-label="Attack cooldown 70%"><circle cx="16" cy="16" r="12" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="2.5"/><circle cx="16" cy="16" r="12" fill="none" stroke="#ede7ef" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="52.8 75.4" transform="rotate(-90 16 16)"/><circle cx="16" cy="16" r="1.5" fill="#ede7ef"/></svg>
   <div class="lock"><b></b><b></b><b></b><b></b></div>
-  <div class="win tcard">
-    <div class="seam" style="--v:46%"><i style="background:var(--blood)"></i></div>
-    <div class="row"><span class="tname">Mirelle_</span><span class="num">3.1 m</span></div>
-    <div class="row"><span><span class="num">9.2</span> HP</span><span>3 hits</span></div>
+  <div class="card tcard">
+    <div class="r"><b style="font-weight:700">Mirelle_</b><span><span class="n">3.1</span> <span class="u">m</span></span></div>
+    <div class="bar"><i style="--v:46%"></i></div>
+    <div class="r"><span><span class="n">9.2</span> <span class="u">HP</span></span><span class="u">3 hits</span></div>
   </div>
   <div class="hotbar"><i></i><i class="cur"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
 </section></div>
@@ -204,8 +199,7 @@ h2{font:600 12px/16px var(--text);color:var(--ash);width:min(1280px,96vw)}
 <div class="fit"><section class="frame" aria-label="Overlay">
   <svg class="scene"><use href="#world"/></svg>
   <div class="dim"></div>
-  <div class="win ov" role="dialog" aria-label="Unique">
-    <div class="seam" style="--v:77%"><i></i></div>
+  <div class="card ov" role="dialog" aria-label="Unique">
     <nav class="rail" role="tablist">
       <button class="tab" role="tab" aria-selected="false" aria-label="HUD" data-c="HUD"><svg class="ic"><use href="#i-hud"/></svg></button>
       <button class="tab" role="tab" aria-selected="false" aria-label="World" data-c="World"><svg class="ic"><use href="#i-world"/></svg></button>
@@ -213,26 +207,23 @@ h2{font:600 12px/16px var(--text);color:var(--ash);width:min(1280px,96vw)}
       <button class="tab" role="tab" aria-selected="false" aria-label="Stream" data-c="Stream"><svg class="ic"><use href="#i-stream"/></svg></button>
       <button class="tab last" role="tab" aria-selected="false" aria-label="Settings" data-c="Settings"><svg class="ic"><use href="#i-gear"/></svg></button>
     </nav>
-    <div class="head"><span class="title" id="cat">Combat</span><input class="search" placeholder="Search" aria-label="Search"></div>
-    <div class="mlist" role="list">
-      <div class="mrow" role="listitem" tabindex="0" aria-current="true"><span class="w on">Lock</span><span class="key">R</span></div>
-      <div class="mrow" role="listitem" tabindex="0"><span class="w on">Flash hits</span></div>
-      <div class="mrow" role="listitem" tabindex="0"><span class="w">Count hits</span></div>
-      <div class="mrow" role="listitem" tabindex="0"><span class="w">Draw crosshair</span></div>
-      <div class="mrow" role="listitem" tabindex="0"><span class="w">Warn low armor</span></div>
-      <div class="mrow" role="listitem" tabindex="0"><span class="w on">Track effects</span></div>
-    </div>
-    <div class="pane">
-      <h3>Lock</h3>
-      <div class="opt bindrow"><span class="label">Bind</span><span><span class="key">R</span> <span class="label">toggle</span></span></div>
-      <div class="opt"><span class="label">Style</span><span class="seg"><button class="w on">Corners</button><button class="w">Box</button></span></div>
-      <div class="opt"><span class="label">Color</span><span class="sw" style="background:var(--blood)"></span></div>
-      <div class="tune" role="slider" tabindex="0" aria-label="Snap speed" aria-valuemin="0" aria-valuemax="100" aria-valuenow="60" style="--v:60%"><div class="fill"></div><div class="txt"><span>Snap speed</span><span class="num v">60</span></div></div>
-      <div class="sep"></div>
-      <button class="opt" aria-pressed="true"><span class="w on">Show distance</span></button>
-      <button class="opt" aria-pressed="false"><span class="w">Show armor</span></button>
-      <button class="opt" aria-pressed="true"><span class="w on">Show HP</span></button>
-      <button class="layout"><svg class="ic"><use href="#i-hud"/></svg>Move HUD</button>
+    <div class="main">
+      <div class="head"><span class="title" id="cat">Combat</span><input class="search" placeholder="Search" aria-label="Search"></div>
+      <div class="list">
+        <button class="mod" aria-pressed="true">Lock<span class="k">R</span></button>
+        <div class="set">
+          <div class="srow"><span class="l">Bind</span><span class="key">R</span></div>
+          <div class="srow"><span class="l">Style</span><span class="seg"><button aria-pressed="true">Corners</button><button aria-pressed="false">Box</button></span></div>
+          <div class="srow"><span class="l">Color</span><span class="sw" style="background:var(--blood)"></span></div>
+          <div class="tune" role="slider" tabindex="0" aria-label="Snap speed" aria-valuemin="0" aria-valuemax="100" aria-valuenow="60" style="--v:60%"><div class="fill"></div><div class="txt"><span>Snap speed</span><span class="n v">60</span></div></div>
+          <div class="srow"><span>Show distance</span><button class="tog" role="switch" aria-checked="true" aria-label="Show distance"></button></div>
+          <div class="srow"><span>Show HP</span><button class="tog" role="switch" aria-checked="false" aria-label="Show HP"></button></div>
+        </div>
+        <button class="mod" aria-pressed="true">Flash hits</button>
+        <button class="mod" aria-pressed="false">Count hits</button>
+        <button class="mod" aria-pressed="false">Warn low armor</button>
+      </div>
+      <div class="foot"><button class="quiet"><svg class="ic"><use href="#i-hud"/></svg>Move HUD</button></div>
     </div>
   </div>
 </section></div>
@@ -240,58 +231,42 @@ h2{font:600 12px/16px var(--text);color:var(--ash);width:min(1280px,96vw)}
 <h2>Main menu</h2>
 <div class="fit"><section class="frame" aria-label="Main menu">
   <svg class="scene"><use id="mm" href="#world2"/></svg>
-  <div class="win news">
-    <div class="seam" style="--v:100%"><i></i></div>
-    <div class="h">What changed</div>
-    <div class="scroll">
-      <div class="ver"><b>0.3</b><span>Dec 20</span></div>
-      <ul>
-        <li><em>HUD</em>Target card nudges on a hit instead of shaking the screen</li>
-        <li><em>Overlay</em>Drag anywhere on a row to set a value</li>
-        <li><em>Menu</em>Two new backgrounds</li>
-      </ul>
-      <div class="ver"><b>0.2</b><span>Dec 12</span></div>
-      <ul>
-        <li><em>HUD</em>Armor turns red under 10%</li>
-        <li><em>World</em>Item outlines in lava orange</li>
-      </ul>
-      <div class="ver"><b>0.1</b><span>Dec 3</span></div>
-      <ul>
-        <li><em>HUD</em>Watermark, coordinates, armor and effects</li>
-        <li><em>Overlay</em>Right Shift opens it over the game</li>
-      </ul>
-    </div>
+  <div class="card news">
+    <h3>What changed</h3>
+    <div class="ver"><div class="vh"><b>0.3</b><span>Dec 20</span></div><ul>
+      <li><em>HUD</em>Crosshair ring shows attack cooldown</li>
+      <li><em>Overlay</em>Settings open under the module</li>
+      <li><em>Menu</em>Two new backgrounds</li></ul></div>
+    <div class="ver"><div class="vh"><b>0.2</b><span>Dec 12</span></div><ul>
+      <li><em>HUD</em>Armor turns red under 10%</li>
+      <li><em>World</em>Item outlines</li></ul></div>
+    <div class="ver"><div class="vh"><b>0.1</b><span>Dec 3</span></div><ul>
+      <li><em>HUD</em>Watermark, coordinates, armor and effects</li>
+      <li><em>Overlay</em>Right Shift opens it over the game</li></ul></div>
   </div>
-  <div class="logo"><span class="mark">unique</span><small>Blender intro goes here</small></div>
+  <div class="logo"><b>unique</b><small>Blender intro goes here</small></div>
   <nav class="menu">
-    <button class="mbtn w on">Play online<small>Hypixel</small></button>
-    <button class="mbtn w">Play offline</button>
-    <button class="mbtn w">Open Unique</button>
-    <button class="mbtn w">Change settings</button>
-    <button class="mbtn w">Quit</button>
+    <button class="play"><b>Play online</b><span>Hypixel · 38 ms</span></button>
+    <button class="mitem">Play offline</button>
+    <button class="mitem">Open Unique</button>
+    <button class="mitem">Settings</button>
+    <button class="mitem q">Quit</button>
   </nav>
   <div class="bgs" role="group" aria-label="Background">
-    <button class="bg" aria-pressed="true" data-s="#world2" aria-label="Soul valley"><svg width="72" height="44"><use href="#world2"/></svg></button>
-    <button class="bg" aria-pressed="false" data-s="#world" aria-label="Lava dusk"><svg width="72" height="44"><use href="#world"/></svg></button>
+    <button class="bg" aria-pressed="true" data-s="#world2" aria-label="Soul valley"><svg width="64" height="40"><use href="#world2"/></svg></button>
+    <button class="bg" aria-pressed="false" data-s="#world" aria-label="Lava dusk"><svg width="64" height="40"><use href="#world"/></svg></button>
   </div>
   <div class="vers">0.3 alpha · 1.21.11</div>
 </section></div>
 
 <script>
-// Scale each 1280x720 frame to its box
 const fitAll=()=>document.querySelectorAll('.fit').forEach(b=>{b.firstElementChild.style.transform=`scale(${b.clientWidth/1280})`});
 addEventListener('resize',fitAll);fitAll();
-// ?f=1..3 shows one frame alone, for screenshots
 const only=new URLSearchParams(location.search).get('f');
 if(only){document.querySelectorAll('h2').forEach(h=>h.remove());document.querySelectorAll('.fit').forEach((f,i)=>{if(i+1!=only)f.remove();else{f.style.width='1280px';f.firstElementChild.style.borderRadius='0'}});document.body.style.padding='0';fitAll()}
-
-// Module rows: click toggles, the word itself changes
-document.querySelectorAll('.mrow').forEach(r=>{
-  const flip=()=>r.querySelector('.w').classList.toggle('on');
-  r.addEventListener('click',flip);r.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();flip()}});
-});
-document.querySelectorAll('button.opt').forEach(b=>b.addEventListener('click',()=>{const on=b.querySelector('.w').classList.toggle('on');b.setAttribute('aria-pressed',on)}));
-document.querySelectorAll('.seg').forEach(s=>s.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{s.querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on')})));
+document.querySelectorAll('.mod').forEach(m=>m.addEventListener('click',()=>m.setAttribute('aria-pressed',m.getAttribute('aria-pressed')!=='true')));
+document.querySelectorAll('.tog').forEach(t=>t.addEventListener('click',()=>t.setAttribute('aria-checked',t.getAttribute('aria-checked')!=='true')));
+document.querySelectorAll('.seg').forEach(s=>s.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{s.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true')})));
 document.querySelectorAll('.tune').forEach(s=>{
   const set=v=>{v=Math.max(0,Math.min(100,Math.round(v)));s.style.setProperty('--v',v+'%');s.setAttribute('aria-valuenow',v);s.querySelector('.v').textContent=v};
   const at=e=>{const r=s.getBoundingClientRect();set((e.clientX-r.left)/r.width*100)};
@@ -303,7 +278,6 @@ document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
   document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected','false'));
   t.setAttribute('aria-selected','true');document.getElementById('cat').textContent=t.dataset.c;
 }));
-document.querySelectorAll('.menu .mbtn').forEach(b=>b.addEventListener('mouseenter',()=>{document.querySelectorAll('.menu .mbtn').forEach(x=>x.classList.remove('on'));b.classList.add('on')}));
 document.querySelectorAll('.bg').forEach(b=>b.addEventListener('click',()=>{
   document.querySelectorAll('.bg').forEach(x=>x.setAttribute('aria-pressed','false'));
   b.setAttribute('aria-pressed','true');document.getElementById('mm').setAttribute('href',b.dataset.s);

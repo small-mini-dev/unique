@@ -7,7 +7,9 @@ package dev.unique.gui;
 public final class Palette {
 	public static final int OBSIDIAN = 0xFF110D17;
 	public static final int PANEL = 0xD616111E;
-	public static final int RAISED = 0xFF211A2C;
+	/** Radii from DESIGN.md: windows 24, cards 16, chips 8, rows are pills. */
+	public static final int R_WIN = 24, R_CARD = 16, R_CHIP = 8;
+	public static final int RAISED = 0xFF241C30;
 	public static final int LINE = 0xFF2F2640;
 	public static final int QUARTZ = 0xFFEDE7EF;
 	public static final int ASH = 0xFF9A90A6;

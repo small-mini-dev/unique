@@ -12,7 +12,7 @@
 
 # Unique (alpha, in development)
 
-Unique is a Fabric client for Minecraft Java 1.21.11, for PvP and minigames, survival servers, and people who stream. It takes the look of a CS cheat menu (dense overlay, tab rail, one accent line) and puts it on a fantasy-cyberpunk palette with its own smooth render. It has no unfair features: everything it shows, the vanilla client already knows.
+Unique is a Fabric client for Minecraft Java 1.21.11, for PvP and minigames, survival servers, and people who stream. It keeps the layout of a CS cheat menu (tab rail, module list, settings under each module) but draws it minimal and strongly rounded, in Rubik, with its own smooth render. It has no unfair features: everything it shows, the vanilla client already knows.
 
 > **Alpha.** The module system and a first overlay work. The HUD, the styled render and the main menu are designed but not built yet.
 
@@ -71,7 +71,7 @@ The jar lands in `build/libs/`. Put it in `.minecraft/mods` next to Fabric API. 
 
 - [x] Visual direction and visual base
 - [x] Module system with automatic overlay entries, binds and profiles
-- [ ] Render layer: rounded panels, blur, Inter, the live seam
+- [ ] Render layer: rounded panels, blur, Rubik, the cooldown ring
 - [ ] HUD elements and the free layout editor
 - [ ] Styled overlay matching the mockup
 - [ ] Main menu: logo intro, shader backgrounds, changelog

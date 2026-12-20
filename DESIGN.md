@@ -4,66 +4,58 @@ Maintained by the original-design skill. Read before designing; update right aft
 
 ## Status
 - Last full scan: 2026-12-20
-- Tier of the last task: large (restyle after feedback on icons, fonts and on-state bars)
+- Tier of the last task: large (third restyle: minimal, strongly rounded, bold rounded font)
 
 ## Fingerprint
-- Palette: obsidian base, lava accent for what the player controls, soul-fire turquoise for numbers only, blood for damage only. Taken from the game world, not a neon template.
-- Type: Mona Sans (variable, wdth 75–125, wght 200–900) for everything; Hubot Sans only for the wordmark and the big logo. Tabular figures for numbers.
-- Shape and space: radii 8 (windows) / 4 (controls, tiles) / 2 (key chips, swatches). 4 px grid. 1 px `line` borders. No shadows except a soft text shadow on HUD words drawn straight over the world.
-- Motion: one curve, 120 ms. Only the on/off word change, the overlay opening, the target lock snap and the hit flash move.
-- Voice: plain verbs. "Lock", "Show HP", "Play online". No captions under anything.
-- System: accent rule below. One intensity level: flat panels with blur, one seam, no glow, no gradient on UI.
-- Vocabulary: CS cheat-menu grammar (tab rail, module column, settings pane, seam on top), rune-grid icons, live seam, words that stand wide when on.
-- Mood: precise, forged, nocturnal.
+- Palette: obsidian base, quartz for anything that is on or primary, ash for off, lava only for switches, the slider fill and focus, blood only for damage.
+- Type: Rubik (OFL, 400–800): a bold sans with softly rounded corners, close to SF Pro Bold. 800 for the logo, 700 for titles and on states, 500 for labels, 400 for body. Tabular figures for numbers.
+- Shape: strongly rounded. Radii 24 (windows, big buttons) / 16 (cards, tabs) / 8 (chips) / pill (rows, controls). No borders, no shadows.
+- Space: 4 px grid. Module rows 48 px.
+- Motion: one curve, 120 ms. Only fills, the toggle knob and the overlay opening move.
+- Voice: plain verbs. "Lock", "Show HP", "Play online". No captions.
+- System: one intensity level. Flat translucent fills with 16 px blur, nothing glows.
+- Vocabulary: CS cheat-menu grammar (tab rail, module list, settings under the module), pills, the cooldown ring.
+- Mood: calm, soft, confident.
 
 ## Tokens
 Mockup CSS `docs/mockups/unique.html` (`:root`) and Java `src/main/java/dev/unique/gui/Palette.java`.
 
 | Token | Value | Role |
 | --- | --- | --- |
-| obsidian | `#110D17` | base, inputs, slider track |
-| panel | `rgba(22,17,30,.84)` + blur 12 | windows and HUD cards |
+| obsidian | `#110D17` | base, inputs, tracks, text on quartz (15.8:1) |
+| panel | `rgba(24,18,31,.82)` + blur 16 | windows and HUD cards |
 | panel-solid | `#18121F` | panel when blur is off |
-| raised | `#211A2C` | selected row, selected tab tile |
-| line | `#2F2640` | borders, empty seam, separators |
-| quartz | `#EDE7EF` | text that is on or primary |
-| ash | `#9A90A6` | text that is off, labels (6.0:1 on panel) |
-| lava | `#FF8F4A` | accent |
-| soul | `#5FE0D8` | numbers only (11.5:1 on panel) |
-| blood | `#FF4D6A` | low durability, target HP, lock brackets, hit flash (5.7:1) |
-
-Accent rule: lava marks only the live seam, the selected tab glyph, the slider fill and needle, and focus outlines. It never marks an on module: words do that.
+| raised | `#241C30` | settings block, search, hover |
+| quartz | `#EDE7EF` | on states, primary text, the Play button |
+| ash | `#9A90A6` | off states, labels (6.0:1 on panel) |
+| lava | `#FF8F4A` | switch on, slider fill, focus outline |
+| blood | `#FF4D6A` | low durability, target HP, lock brackets (5.7:1) |
 
 ## Component catalog
-### Word state (the core rule)
-- Where: every module name, every on/off setting, every mode option, main menu buttons.
-- Anatomy: the label itself. Off = Mona Sans wdth 78, wght 420, ash. On = wdth 125, wght 720, quartz.
-- States: off, on, hover (off word turns quartz, stays narrow), focus (2 px lava outline on the row), selected row (raised fill under it).
-- Use when: anything that is on or off. Don't use when: a value has more than two states and needs a number (use a tuning row).
-### Window
-- Panel + 1 px line border, radius 8, 2 px live seam on top that measures something real or stays empty.
-### Tuning row
-- Whole row is the slider: label left, soul value right, lava-soft fill and 2 px lava needle. Drag anywhere, arrows ±5.
+### Module pill (state rule)
+- The whole row is a 48 px pill. Off: no fill, ash 500. On: quartz fill, obsidian 700. Hover: raised fill. The state is the item itself, no bar, dot or checkbox.
+### Settings block
+- Opens under the selected module as a raised card, radius 24. Rows 36 px: label ash, control right.
+### Switch, segment, tuning row
+- Switch: 40×24 pill, lava when on. Segment: pill track, the current option is a quartz pill. Tuning row: the whole 36 px pill is the slider, lava fill at 28%.
 ### Rail tab
-- 32 px tile with a rune-grid icon. Selected: the tile fills raised and the glyph turns lava. No side bar.
-### Rune-grid icons
-- 16-unit grid, 1.75 stroke, square caps, miter joins, only 0/45/90 degree lines, one chamfered corner each. Set: hud, world, combat, stream, gear, head, chest, legs, feet, cross.
-### Key chip
-- Mona Sans 600 11 px, 1 px line border, radius 2.
+- 44 px tile, radius 16. Selected: quartz fill, obsidian icon.
+### Icons
+- 20 grid, 2 px stroke, round caps and joins, built from rounded shapes. Set: hud, world, combat, stream, gear, helmet, chestplate, leggings, boots.
+### Main menu
+- One big quartz Play card (88 px, radius 24) is the hero, the other entries are 48 px pills, Quit is plain text.
 
 ## Signature ledger
-- Live seam: the top line of every window measures something (cooldown, HP, time of day) (all windows). System-level motif.
-- Words stand wide when on, via the width axis (overlay, HUD module list, main menu).
+- Cooldown ring: the crosshair is a ring that fills as the attack recharges (HUD).
+- Settings open under the module as one rounded card (overlay).
 
 ## Decisions and rejections
-- 2026-12-20, rejected: Inter everywhere, because it is the stock AI font and has no character.
-- 2026-12-20, rejected: lava side bar next to enabled modules and filled checkboxes, because they are added markers, not the item changing.
-- 2026-12-20, rejected: stock line icons and letter placeholders (H, C, L, B), because they look like any template. Replaced by the rune-grid set.
-- 2026-12-20, rejected: near-black with one neon accent. Replaced by world colors (obsidian, lava, soul fire).
-- 2026-12-20, rejected: filled lava "Edit layout" button, because it outshouted the module list. Now a quiet outlined "Move HUD".
-- 2026-12-20, rejected: Hubot Sans for numbers, because its zero reads like a theta at small sizes.
+- 2026-12-20, rejected: Inter, because it is the stock AI font.
+- 2026-12-20, rejected: lava side bar and checkboxes next to enabled modules, because they are added markers.
+- 2026-12-20, rejected: Mona Sans width-axis words, square rune icons and the 2 px live seam, because the user wanted something more minimal and strongly rounded.
+- 2026-12-20, rejected: SF Pro, because its license forbids shipping it in the mod; Rubik is the free look-alike the user picked.
+- 2026-12-20, rejected: Hubot Sans, because its zero reads like a theta.
 
 ## Sources
-- docs/mockups/unique.html | 2b8a30004011
-- src/main/java/dev/unique/gui/Palette.java | 519411d5d89c
-- src/main/java/dev/unique/gui/OverlayScreen.java | 43d962d63e65
+- docs/mockups/unique.html | 16fcacfbfb85
+- src/main/java/dev/unique/gui/Palette.java | e3ed1c181853

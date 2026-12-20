@@ -1,4 +1,4 @@
-﻿# Unique visual base
+# Unique visual base
 
 The look of Unique, and the list of every screen and HUD element the client needs. Code follows this file: when a color or a rule changes, change it here first.
 
@@ -19,7 +19,7 @@ The feeling to aim for is a fantasy and cyberpunk modpack running on shaders, wi
 - A dense, precise overlay in the grammar of CS cheat menus: tab rail, grouped settings, small sharp type, one accent line.
 - Our own render, not the vanilla pixel GUI: smooth type, light rounding, light blur.
 - Serious but not grey. The base is blue-black ink, never neutral grey.
-- One idea that is clearly ours: the live seam (section 3).
+- One idea that is clearly ours: the cooldown ring (section 3).
 
 ### Anti-goals (the client fails if any of these happen, even when everything works)
 
@@ -31,94 +31,22 @@ The feeling to aim for is a fantasy and cyberpunk modpack running on shaders, wi
 
 ## 2. Style
 
-### Palette
+Minimal and strongly rounded. The exact tokens, components and rejected ideas live in [DESIGN.md](../DESIGN.md); this section is the short version.
 
-The colors come from the game world: obsidian, lava, soul fire.
+- Colors: obsidian base, translucent panels with 16 px blur, quartz for anything that is on, ash for off, lava only for switches, the slider fill and focus, blood only for damage.
+- Font: Rubik (OFL), a bold sans with softly rounded corners. 800 logo, 700 titles and on states, 500 labels, 400 body. It ships inside the mod.
+- Shape: radii 24 / 16 / 8 and pills. No borders, no shadows, no glow.
+- State: a module that is on is a filled quartz pill with dark bold text. There are no checkboxes, side bars or dots.
+- Icons: one set on a 20 grid, 2 px stroke, round caps and joins.
+- Motion: one 120 ms curve. Only fills, the switch knob and the overlay opening move.
 
-| Token | Value | Use |
-| --- | --- | --- |
-| `obsidian` | `#110D17` | Base, inputs, slider tracks |
-| `panel` | `rgba(22,17,30,.84)` + blur 12 px | Every window and HUD card |
-| `panel-solid` | `#18121F` | Same, when blur is off or unsupported |
-| `raised` | `#211A2C` | Selected row, selected tab tile |
-| `line` | `#2F2640` | 1 px borders, empty seam, separators |
-| `quartz` | `#EDE7EF` | Text that is on or primary |
-| `ash` | `#9A90A6` | Text that is off, labels |
-| `lava` | `#FF8F4A` | The accent |
-| `soul` | `#5FE0D8` | Numbers only: fps, ping, coordinates, HP, distances, slider values |
-| `blood` | `#FF4D6A` | Low durability, target HP seam, lock brackets, hit flash. Nothing else |
+## 3. The signature: cooldown ring
 
-The accent rule: lava marks the live seam, the selected tab glyph, the slider fill and needle, and the focus outline. It never marks an on module. The word itself does that (section 4).
-
-The magic-tech split: lava is the rune side (warm, what you control), soul fire is the machine side (cold, read-only numbers). They never swap roles.
-
-All text pairs pass WCAG AA on `panel-solid`: ash 6.0:1, soul 11.5:1, blood 5.7:1, quartz 15.1:1.
-
-### Type
-
-- Mona Sans (OFL, variable: width 75–125, weight 200–900) for all text. Hubot Sans, its geometric sibling, only for the wordmark and the main menu logo.
-- The width axis carries state: off words are narrow and light, on words are wide and heavy (section 4).
-- Numbers use tabular figures in Mona Sans. Hubot Sans is kept away from numbers because its zero reads like a theta at small sizes.
-- Sizes at 1080p: 12 px text, 13 px module rows, 16 px overlay title, 24 px main menu, 56 px logo.
-- No uppercase micro-labels, no letter-spaced headings.
-- The fonts ship inside the mod (assets/unique/font), so nothing depends on the system or the network.
-
-### Icons
-
-One rune-grid set: 16-unit grid, 1.75 stroke, square caps, miter joins, only 0, 45 and 90 degree lines, one chamfered corner per icon. Current set: HUD, World, Combat, Stream, Settings, helmet, chestplate, leggings, boots, crosshair. No stock icon packs, no emoji, no Unicode glyphs, no letters standing in for icons.
-
-### Shape, space, blur
-
-- Radii: 8 px windows, 4 px controls and tiles, 2 px key chips and swatches. No other radii.
-- Spacing on a 4 px grid. Module rows 32 px, setting rows 28 px.
-- Borders are 1 px `line`. No shadows, except a soft text shadow on HUD words that sit straight on the world.
-- Blur is light (12 px) and only behind panels. The overlay also blurs and darkens the game behind it.
-
-### Motion
-
-Four things move, and nothing else:
-
-1. The overlay opens: the seam draws left to right in 80 ms, then the window fades in under it in 60 ms. Closing is instant.
-2. The target lock snaps from a wide bracket onto the target. Speed is a setting.
-3. A hit: brackets and the target card seam flash `blood` for 120 ms and the card shifts 1 px. No screen shake.
-
-4. A word switching on or off changes width and weight in 120 ms.
-
-Everything uses one curve (fast out, soft landing, 120 ms). With reduced motion on, all three become instant.
-
-## 3. The signature: live seam
-
-Every window has a 2 px line along its top edge, like the accent line of a CS cheat menu. In Unique the line is never decoration: it always measures something real.
-
-| Where | What the seam measures |
-| --- | --- |
-| Watermark | Attack cooldown (setting: cooldown, session hour, or nothing) |
-| Target card | Target HP, in `blood` |
-| Armor card | Lowest durability piece |
-| Overlay window | In-game time of day |
-| Main menu changelog | Full when there is something new since your last launch, empty once read |
-| Binds card | Empty: binds have nothing to measure |
-
-If a new window has nothing real to measure, its seam stays empty (`line` color). Never fill it for looks.
+The crosshair is a thin ring that fills clockwise as the attack recharges, so you see when a hit lands at full strength without looking away from the target. Settings open under the module as one rounded card, so the list never jumps to another pane.
 
 ## 4. Components
 
-Everything on screen is built from these. A new element reuses them before anything new is drawn.
-
-| Component | Anatomy | States |
-| --- | --- | --- |
-| Word state | The label itself. Off: width 78, weight 420, `ash`. On: width 125, weight 720, `quartz`. 120 ms between them | off, on, hover (off word turns `quartz`, stays narrow), focus (2 px lava outline on the row). No checkbox, no side bar, no dot |
-| Window | `panel` + 1 px `line` border + seam on top, radius 8 | normal; blur off → `panel-solid` |
-| Module row | Word state + bind key on the right in `ash` | selected (settings open): `raised` fill under the row |
-| Mode choice | All options in a row as words; the current one is on | same as word state |
-| Tuning row (slider) | The whole row is the slider: label left, value right in `soul`, fill in 16% lava with a 2 px lava needle | drag anywhere on the row; arrow keys ±5; focus outline |
-| Color swatch | 24×12 chip at the end of a row, radius 2 | click opens the picker window |
-| Key chip | Key name, 1 px border, radius 2 | listening: text turns lava and reads "press a key" |
-| Tab tile (rail) | 32 px tile with a rune-grid icon | off `ash`; hover `quartz`; selected: the tile fills `raised` and the glyph turns lava |
-| Menu entry | A 24 px verb on the background, no box | the hovered or last-used entry is on (word state) |
-| Quiet button | 1 px `line` border, icon + verb in `ash` | hover: `quartz`. There is no filled button: nothing should outshout the modules |
-
-Every label is a verb or a plain noun the player already knows: "Lock", "Show HP", "Play online", "Move HUD".
+Built from the catalog in [DESIGN.md](../DESIGN.md): module pill, settings card, switch, segment, tuning row (the whole pill is the slider), rail tab, key chip, menu pill and the big Play card. A new element reuses them before anything new is drawn.
 
 ## 5. HUD
 
@@ -136,7 +64,7 @@ Every label is a verb or a plain noun the player already knows: "Lock", "Show HP
 | Combat | Armor | Four rows: piece, durability bar, number; red under 10% | on, bottom left |
 | Combat | Effects | Chips with name and time left | on, next to armor |
 | Combat | Target lock | Corner brackets on the last player you hit | on |
-| Combat | Target card | Name, distance, HP, combo count; seam = HP | on, beside the brackets |
+| Combat | Target card | Name, distance, HP, combo count | on, beside the brackets |
 | Combat | Crosshair | Custom shape, size, gap, color | off (vanilla) |
 | Stream | Streamer mode | Hides player names and the server address on screen; shows "live" in the watermark | off |
 | Stream | Now playing | Current track from the system media session | off |
@@ -174,7 +102,7 @@ Nothing in the overlay is written by hand: categories, modules, binds and settin
 
 - Intro: the Unique logo animates in on launch, once. The logo and its animation come from a Blender file (to be supplied). Needs from it: under 1.5 s, exported as a frame sequence or video with alpha at 512×320, last frame usable as a still. Skippable with any key.
 - Background: a live shader scene behind everything. Several to pick from with thumbnails in the bottom right. A static image fallback when shaders are off or the GPU is weak.
-- Left half: "What changed", the visual changelog by version. Each line is area + one sentence. The seam fills when something is new since the last launch.
+- Left half: "What changed", the visual changelog by version. Each line is area + one sentence.
 - Right side: logo, then the entries as verbs: Play online (with the last server), Play offline, Open Unique, Change settings, Quit. No boxes: the hovered entry stands wide.
 - Bottom left: version line.
 
