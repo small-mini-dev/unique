@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "unique",
+  "version": "${version}",
+  "name": "Unique",
+  "description": "Fabric client for Minecraft Java (alpha, in development)",
+  "authors": ["small-mini-dev"],
+  "contact": { "sources": "https://github.com/small-mini-dev/unique" },
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["dev.unique.UniqueClient"]
+  },
+  "depends": {
+    "fabricloader": ">=0.18.0",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}

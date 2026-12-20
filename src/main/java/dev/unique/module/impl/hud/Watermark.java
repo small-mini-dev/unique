@@ -1,0 +1,16 @@
+package dev.unique.module.impl.hud;
+
+import dev.unique.module.Category;
+import dev.unique.module.Module;
+import dev.unique.module.ModuleInfo;
+import dev.unique.setting.BoolSetting;
+import dev.unique.setting.ModeSetting;
+import dev.unique.setting.NumberSetting;
+
+@ModuleInfo(name = "Watermark", category = Category.HUD, enabledByDefault = true, hiddenInList = true)
+public class Watermark extends Module {
+	final BoolSetting fpsAndPing = new BoolSetting("FPS and ping", true);
+	final BoolSetting sessionTime = new BoolSetting("Session time", true);
+	final ModeSetting seam = new ModeSetting("Seam shows", "Attack cooldown", "Attack cooldown", "Session hour", "Nothing");
+	final NumberSetting background = new NumberSetting("Background", 78, 0, 100, 1);
+}

@@ -4,7 +4,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/status-alpha-orange" alt="Status: alpha">
-  <img src="https://img.shields.io/badge/Minecraft-1.21.x-3c8527" alt="Minecraft 1.21.x">
+  <img src="https://img.shields.io/badge/Minecraft-1.21.11-3c8527" alt="Minecraft 1.21.11">
   <img src="https://img.shields.io/badge/loader-Fabric-dbd0b4" alt="Fabric">
   <img src="https://img.shields.io/github/license/small-mini-dev/unique" alt="License">
   <img src="https://img.shields.io/github/last-commit/small-mini-dev/unique" alt="Last commit">
@@ -12,38 +12,73 @@
 
 # Unique (alpha, in development)
 
-Unique is a Fabric client for Minecraft Java 1.21. It is meant for PvP and minigames, survival servers, and people who stream or record. Work starts with the look: this repository holds the visual base (style guide, HUD layout, menus) before any mod code is written.
+Unique is a Fabric client for Minecraft Java 1.21.11, for PvP and minigames, survival servers, and people who stream. It takes the look of a CS cheat menu (dense overlay, tab rail, one accent line) and puts it on a fantasy-cyberpunk palette with its own smooth render. It has no unfair features: everything it shows, the vanilla client already knows.
 
-> **Alpha.** Nothing here is playable yet. Names, colors and layouts will change.
+> **Alpha.** The module system and a first overlay work. The HUD, the styled render and the main menu are designed but not built yet.
+
+<p align="center">
+  <img src="docs/img/hud.png" width="32%" alt="HUD in a fight">
+  <img src="docs/img/overlay.png" width="32%" alt="In-game overlay">
+  <img src="docs/img/main-menu.png" width="32%" alt="Main menu">
+</p>
+<p align="center"><sub>Mockups. The real thing follows <a href="docs/visual-base.md">docs/visual-base.md</a>.</sub></p>
 
 ## Contents
 
+- [Adding a module](#adding-a-module)
+- [Building](#building)
 - [What's in the repo](#whats-in-the-repo)
 - [Roadmap](#roadmap)
 - [Feedback](#feedback)
 - [License](#license)
 
+## Adding a module
+
+Write one class in `dev.unique.module.impl`:
+
+```java
+@ModuleInfo(name = "Zoom", category = Category.WORLD, key = GLFW.GLFW_KEY_C)
+public class Zoom extends Module {
+    final NumberSetting factor = new NumberSetting("Factor", 4, 2, 10, 0.5);
+    final BoolSetting smooth = new BoolSetting("Smooth", true);
+}
+```
+
+That's all. On startup the module appears in the overlay under its category with its settings, gets a bind (toggle or hold), shows in the module list and is saved with the profile. A new category is one line in `Category.java`.
+
+## Building
+
+Needs JDK 21 or newer.
+
+```powershell
+.\gradlew.bat build
+```
+
+The jar lands in `build/libs/`. Put it in `.minecraft/mods` next to Fabric API. In game, Right Shift opens the overlay: left click a module to toggle it, right click to open its settings, click Bind and press a key (Esc clears it, right click switches toggle and hold).
+
 ## What's in the repo
 
 | Path | What it is |
 | --- | --- |
-| `docs/` | The visual base: style guide, HUD plan, menu plan |
-| `.github/` | Repository images |
-
-The docs folder fills up as each part of the design is agreed on.
+| `docs/visual-base.md` | The look and the plan: palette, type, components, HUD, overlay, main menu, fair-play rules |
+| `docs/mockups/unique.html` | Clickable mockups of the HUD, overlay and main menu |
+| `src/main/java/dev/unique/module` | Module system: `@ModuleInfo`, `Module`, `ModuleManager`, `Category` |
+| `src/main/java/dev/unique/setting` | Setting types |
+| `src/main/java/dev/unique/gui` | Overlay screen and palette |
+| `src/main/java/dev/unique/config` | Profiles |
 
 ## Roadmap
 
-- [ ] Visual direction: mood, palette, type, shapes, motion
-- [ ] Visual base: the list of every screen and HUD element the client needs
-- [ ] HUD plan: layouts for PvP, survival and streaming
-- [ ] Main menu and in-game menu plan
-- [ ] Fabric mod skeleton for 1.21
-- [ ] HUD editor (drag, snap, save layouts)
+- [x] Visual direction and visual base
+- [x] Module system with automatic overlay entries, binds and profiles
+- [ ] Render layer: rounded panels, blur, Inter, the live seam
+- [ ] HUD elements and the free layout editor
+- [ ] Styled overlay matching the mockup
+- [ ] Main menu: logo intro, shader backgrounds, changelog
 
 ## Feedback
 
-Ideas and bug reports go in [Issues](https://github.com/small-mini-dev/unique/issues). Screenshots of HUD layouts you like are welcome there too.
+Ideas and bug reports go in [Issues](https://github.com/small-mini-dev/unique/issues).
 
 ## License
 
