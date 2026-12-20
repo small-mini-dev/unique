@@ -8,7 +8,9 @@ public enum Category {
 	HUD("HUD", "hud"),
 	WORLD("World", "world"),
 	COMBAT("Combat", "combat"),
-	STREAM("Stream", "stream");
+	STREAM("Streamer mode", "stream"),
+	MOVEMENT("Movement", "movement"),
+	MISC("Misc", "misc");
 
 	private final String displayName;
 	private final String icon;

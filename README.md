@@ -14,7 +14,7 @@
 
 Unique is a Fabric client for Minecraft Java 1.21.11, for PvP and minigames, survival servers, and people who stream. It keeps the layout of a CS cheat menu (tab rail, module list, settings under each module) but keeps only a few elements on frosted glass, in Rubik, with light motion. It has no unfair features: everything it shows, the vanilla client already knows.
 
-> **Alpha.** The module system and a first overlay work. The HUD, the styled render and the main menu are designed but not built yet.
+> **Alpha.** The client includes a title screen, an in-game overlay, presets, local checkpoints, and HUD widgets. The HTML mockup also shows planned HUD elements.
 
 <p align="center">
   <img src="docs/img/hud.png" width="32%" alt="HUD in a fight">
@@ -55,6 +55,8 @@ Needs JDK 21 or newer.
 ```
 
 The jar lands in `build/libs/`. Put it in `.minecraft/mods` next to Fabric API. In game, Right Shift opens the overlay: left click a module to toggle it, right click to open its settings, click Bind and press a key (Esc clears it, right click switches toggle and hold).
+
+Use **Presets** to save and load named configurations. **Checkpoints** saves your current position for the current world and dimension. Click a checkpoint to track it on the compass and minimap. **Misc → Interface** contains the reduced-motion option.
 
 ## What's in the repo
 

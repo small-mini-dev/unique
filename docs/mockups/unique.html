@@ -45,7 +45,10 @@ h2{font-weight:500;color:var(--dim);width:min(1280px,96vw)}
 .slot .dur i{display:block;height:100%;width:var(--v);background:var(--c,#6cc04a)}
 /* Watermark: logo badge, then readouts; ping as signal bars */
 .wm{right:24px;top:24px;padding:4px 16px 4px 4px;border-radius:var(--pill);display:flex;gap:12px;align-items:center}
-.badge{width:28px;height:28px;border-radius:50%;background:var(--accent);color:#1a1020;display:grid;place-items:center;font-weight:700}
+.unique-mark{display:inline-block;width:var(--mark-size,20px);height:var(--mark-size,20px);flex:none;background:currentColor;
+  mask:url("assets/unique-mark.png") 48% 48%/174% no-repeat luminance}
+.badge{width:28px;height:28px;border-radius:50%;background:var(--accent);color:#1a1020;display:grid;place-items:center}
+.badge .unique-mark{--mark-size:16px}
 .wm b{font-weight:700}
 .sig{display:inline-flex;align-items:flex-end;gap:2px;height:12px;margin-right:4px}
 .sig i{width:3px;border-radius:var(--pill);background:#6cc04a}
@@ -69,11 +72,17 @@ h2{font-weight:500;color:var(--dim);width:min(1280px,96vw)}
 /* World card (kept) */
 .info{left:24px;top:24px;padding:12px 16px;display:grid;grid-template-columns:auto auto;gap:4px 16px}
 .info dt{color:var(--dim)}
-/* Minimap: map inside a bezel ring with cardinal marks */
-.map{position:absolute;left:24px;top:132px;width:128px;height:128px}
-.map .bezel{position:absolute;inset:0;border-radius:50%;background:rgba(20,14,26,.7)}
-.map .face{position:absolute;inset:10px;border-radius:50%;overflow:hidden}
-.map .cd{position:absolute;font-size:10px;font-weight:700;color:var(--dim)}
+/* Minimap */
+.map{position:absolute;left:24px;top:132px;width:128px;height:128px;border-radius:50%;overflow:hidden;
+  background:var(--glass);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.12)}
+.map .face{position:absolute;inset:15px;width:calc(100% - 30px);height:calc(100% - 30px);border-radius:50%;overflow:hidden}
+.map .cd{position:absolute;font-size:9px;font-weight:700;line-height:12px;color:var(--dim)}
+.map .north,.map .south{left:50%;transform:translateX(-50%)}
+.map .north{top:5px;color:var(--text)}
+.map .south{bottom:5px}
+.map .east,.map .west{top:50%;transform:translateY(-50%)}
+.map .east{right:6px}
+.map .west{left:6px}
 /* Effects: sprite tiles with a draining ring */
 .fx{position:absolute;left:24px;top:276px;display:flex;gap:8px}
 .ef{display:grid;justify-items:center;gap:4px;font-size:11px}
@@ -115,30 +124,86 @@ h2{font-weight:500;color:var(--dim);width:min(1280px,96vw)}
 .hotbar .slot{width:36px;height:36px;background:rgba(255,255,255,.05)}
 .hotbar .slot.cur{box-shadow:inset 0 0 0 2px rgba(255,255,255,.6)}
 /* Bottom right: now playing (kept) and inventory */
-.np{right:24px;bottom:148px;width:336px;padding:12px;display:flex;gap:12px;align-items:center}
+.np{right:24px;bottom:76px;width:336px;padding:12px;display:flex;gap:12px;align-items:center}
 .cover{width:40px;height:40px;border-radius:var(--r-s);background:rgba(255,143,74,.22);color:var(--accent);display:grid;place-items:center;flex:none}
 .np .t{min-width:0;flex:1}
 .np .t b,.np .t span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .np .bar{height:3px;border-radius:var(--pill);background:var(--glass-hi);margin-top:6px;overflow:hidden}
 .np .bar i{display:block;height:100%;width:38%;background:var(--text)}
-.inv{right:24px;bottom:24px;padding:8px;display:grid;grid-template-columns:repeat(9,32px);gap:4px}
+.inv{right:24px;bottom:24px;padding:3.2px;border-radius:var(--r-xs);display:grid;grid-template-columns:repeat(9,12.8px);gap:1.6px}
+.inv .slot{width:12.8px;height:12.8px;border-radius:3px}
+.inv .px{width:8px;height:8px}
+.inv .q{right:1px;font-size:6px;line-height:7px}
+.inv .dur{left:2px;right:2px;bottom:1px;height:1px}
+[hidden]{display:none!important}
 /* Overlay: one panel, text tabs, a list */
 .veil{position:absolute;inset:0;background:rgba(6,4,9,.35);backdrop-filter:blur(6px)}
 .ov{left:160px;top:96px;width:960px;height:528px;display:grid;grid-template-columns:200px 1fr;grid-template-rows:528px;overflow:hidden}
 .view{display:none;min-width:0;border-left:1px solid rgba(255,255,255,.06)}
 .view.on{display:grid;min-height:0;animation:in 260ms var(--ease) both}
 #v-mods{grid-template-columns:1fr 272px}
+.option-list{display:grid;align-content:start;gap:4px;max-width:480px;overflow:auto;padding:3px;margin:-3px}
+.option{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:16px;min-height:44px;padding:8px 12px;border-radius:var(--r-s);text-align:left;color:var(--text);transition:background var(--t)}
+.option:hover,.option[aria-pressed=true]{background:var(--glass-hi)}
+.option span:first-child{min-width:0;overflow-wrap:anywhere}
+.option span:last-child{font-size:12px;color:var(--dim)}
+.option[aria-pressed=true] span:first-child{color:var(--accent)}
+#v-presets,#v-checkpoints{padding:24px;grid-template-columns:224px minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:24px}
+#v-misc{padding:24px;grid-template-rows:auto minmax(0,1fr);align-content:start;gap:12px}
+#v-misc h3{font:700 20px/24px var(--font)}
+#v-misc .s{max-width:320px}
+.config-picker{display:grid;grid-template-rows:auto minmax(0,max-content) auto;align-content:start;gap:16px;min-height:0}
+.config-picker h3{font:700 20px/24px var(--font)}
+.config-picker .option-list{gap:4px;scrollbar-width:thin;scrollbar-color:var(--glass-hi) transparent}
+.config-picker .option{min-height:48px}
+.config-picker .option[aria-pressed=true] span:first-child{color:var(--text);font-weight:700}
+.config-picker .option[aria-pressed=true] span:last-child{color:var(--accent)}
+.config-form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.config-form input,.config-form button{min-width:0;min-height:40px;padding:8px 12px;border:0;border-radius:var(--r-xs);background:var(--glass);color:var(--text);font:inherit}
+.config-form input::placeholder{color:var(--dim)}
+.config-form button{background:var(--glass-hi);white-space:nowrap;transition:background var(--t)}
+.config-form button:hover{background:rgba(255,255,255,.22)}
+.config-form output{grid-column:1/-1;color:var(--dim)}
+.config-form output:empty{display:none}
+.config-preview{min-width:0;padding:16px;align-self:start;border-radius:var(--r);background:var(--glass)}
+.config-preview-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:12px}
+.config-preview-head h4{font:700 24px/28px var(--font);overflow-wrap:anywhere;min-width:0}
+.config-preview-head span{white-space:nowrap;color:var(--dim);font-size:12px}
+.config-hud{position:relative;overflow:hidden;isolation:isolate;aspect-ratio:16/9;border-radius:var(--r-s);background:#100c17}
+.config-hud .scene{opacity:.52}
+.config-hud .crosshair{position:absolute;inset:50% auto auto 50%;width:12px;height:12px;transform:translate(-50%,-50%);opacity:.55}
+.config-hud .crosshair::before,.config-hud .crosshair::after{content:"";position:absolute;background:var(--text)}
+.config-hud .crosshair::before{inset:5px 0 6px}
+.config-hud .crosshair::after{inset:0 6px 0 5px}
+.config-hud .preview-widget{position:absolute;top:var(--y);left:var(--x);padding:2px 6px;border-radius:var(--r-xs);background:rgba(255,255,255,.14);color:var(--text);font-size:10px;line-height:14px;white-space:nowrap}
+.config-hud .preview-widget.center{transform:translateX(-50%)}
+.config-hud .preview-widget.right{transform:translateX(-100%)}
+.config-hud .preview-widget.map-chip{display:grid;place-items:center;min-width:32px;min-height:32px;border-radius:50%;font-weight:700}
+.preview-hotbar{position:absolute;left:50%;bottom:8px;display:grid;grid-template-columns:repeat(9,8px);gap:2px;transform:translateX(-50%)}
+.preview-hotbar i{height:8px;border-radius:2px;background:var(--glass-hi)}
+.preview-hotbar i:first-child{background:var(--accent)}
+.preview-modules{display:flex;align-items:baseline;gap:12px;margin-top:12px}
+.preview-modules dt{color:var(--dim);white-space:nowrap}
+.preview-modules dd{min-width:0;overflow-wrap:anywhere}
+.checkpoint-view .scene{opacity:.68}
+.checkpoint-tape{position:absolute;inset:23% 10% auto;height:36px;border-radius:var(--pill);background:rgba(8,6,14,.62);display:grid;grid-template-columns:repeat(5,1fr);place-items:center;color:var(--dim)}
+.checkpoint-tape strong{color:var(--text)}
+.checkpoint-tape::after{content:"";position:absolute;left:50%;top:4px;width:2px;height:5px;border-radius:1px;background:var(--text)}
+.checkpoint-marker{position:absolute;top:calc(23% + 45px);left:50%;transform:translateX(-50%);display:grid;justify-items:center;gap:4px;color:#5fe0d8;white-space:nowrap;transition:left var(--t)}
+.checkpoint-marker .ic{width:24px;height:24px}
+.checkpoint-status{display:flex;justify-content:space-between;gap:12px;margin-top:12px;color:var(--dim)}
+.checkpoint-status .n{color:var(--text)}
 .sep{height:1px;margin:8px 12px;background:rgba(255,255,255,.08)}
 .grow{flex:1}
 .ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
 /* Left: categories with icons, one glass pill slides to the selected one */
 .side{padding:24px 12px;display:flex;flex-direction:column;gap:4px;position:relative}
-.side .brand{font:700 20px/24px var(--font);padding:0 12px 20px}
-.cat{height:44px;border-radius:var(--r-s);display:flex;align-items:center;gap:12px;padding:0 12px;color:var(--dim);position:relative;z-index:1;transition:color var(--t)}
+.side .brand{display:flex;align-items:center;gap:8px;font:700 20px/24px var(--font);padding:0 12px 20px}
+.cat{height:36px;flex-shrink:0;border-radius:var(--r-s);display:flex;align-items:center;gap:12px;padding:0 12px;color:var(--dim);position:relative;z-index:1;transition:color var(--t)}
 .cat:hover{color:var(--text)}
 .cat[aria-selected=true]{color:var(--text)}
 .cat .c{margin-left:auto;font-size:12px;color:var(--dim)}
-.side .hl{position:absolute;left:12px;right:12px;height:44px;border-radius:var(--r-s);background:var(--glass-hi);transition:top 220ms var(--ease)}
+.side .hl{position:absolute;left:12px;right:12px;height:36px;border-radius:var(--r-s);background:var(--glass-hi);transition:top 220ms var(--ease)}
 /* Home: who and where, profiles, pinned modules, key map, this session */
 #v-home{padding:24px;grid-template-columns:1fr 1fr;grid-template-rows:auto auto 1fr auto;gap:16px 24px;align-content:start}
 .me{grid-column:1/-1;display:flex;align-items:center;gap:12px}
@@ -199,23 +264,48 @@ h2{font-weight:500;color:var(--dim);width:min(1280px,96vw)}
 .sw[aria-checked=true]::after{transform:translateX(16px)}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
-/* Main menu: logo, four words, a quiet changelog */
-.logo{position:absolute;left:120px;top:200px;font:700 72px/72px var(--font);letter-spacing:-.03em}
-.menu{position:absolute;left:120px;top:312px;display:grid;gap:4px;justify-items:start}
-.menu button{font-size:22px;line-height:40px;font-weight:500;color:var(--dim);transition:color var(--t),transform var(--t)}
-.menu button:hover,.menu button.cur{color:var(--text);transform:translateX(6px)}
-.news{right:40px;bottom:40px;width:320px;padding:16px 20px;display:grid;gap:8px}
-.news b{font-weight:700}
-.news p{color:var(--dim)}
-.vers{position:absolute;left:120px;bottom:40px;color:var(--dim)}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* Main menu */
+.title-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,9,18,.84),rgba(8,9,18,.32) 42%,transparent 72%)}
+.title-stack{position:absolute;top:124px;left:88px;width:320px}
+.logo{display:flex;align-items:center;gap:16px;white-space:nowrap;font:700 80px/96px var(--font);letter-spacing:-.055em}
+.logo .unique-mark{--mark-size:56px}
+.menu{display:grid;gap:8px;width:288px;margin-top:32px}
+.menu button{border-radius:var(--r-s);font-size:18px;text-align:left;color:var(--text)}
+.button-glass{display:flex;align-items:center;gap:12px;min-height:48px;padding:0 16px;border-radius:inherit;pointer-events:none;
+  background:var(--glass);backdrop-filter:blur(16px);transition:transform 150ms var(--ease)}
+.menu button.play{font-size:22px;font-weight:700}
+.menu button.play .button-glass{min-height:60px;background:var(--glass-hi)}
+.menu button.play .ic{color:var(--accent)}
+.menu button.quit{color:var(--dim)}
+.menu button:is(:hover,:focus-visible) .button-glass{transform:scale(1.035)}
+.menu button:active .button-glass{transform:scale(.97)}
+@supports not (backdrop-filter:blur(1px)){
+  .map,.button-glass{background:var(--glass-hi)}
+  .menu button.play .button-glass{background:rgba(255,255,255,.2)}
+}
+.news{right:56px;bottom:52px;width:376px;max-height:520px;overflow:auto;padding:20px 24px;scrollbar-width:thin;scrollbar-color:var(--glass-hi) transparent}
+.news h3{font:700 20px/24px var(--font);margin-bottom:16px}
+.releases,.release-changes{list-style:none}
+.releases{display:grid;gap:12px}
+.release{display:grid;grid-template-columns:52px minmax(0,1fr);align-items:start;gap:8px}
+.release+.release{padding-top:12px;border-top:1px solid var(--glass)}
+.release h4{font:700 14px/20px var(--font);font-variant-numeric:tabular-nums}
+.release:first-child h4{color:var(--accent)}
+.release-changes{display:grid;gap:4px;color:var(--dim);line-height:20px}
+.vers{position:absolute;left:88px;bottom:52px;color:var(--dim)}
+.reduce-motion *{animation:none!important;transition:none!important}
+.reduce-motion .menu button .button-glass{transform:none!important}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+  .menu button .button-glass{transform:none!important}
+}
 </style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
     <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#151027"/><stop offset=".6" stop-color="#3a2340"/><stop offset=".85" stop-color="#8a3f2e"/><stop offset="1" stop-color="#d0703a"/></linearGradient>
-    <linearGradient id="sky2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a1020"/><stop offset=".6" stop-color="#173040"/><stop offset="1" stop-color="#2f6a66"/></linearGradient>
+    <linearGradient id="sky2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#101525"/><stop offset=".62" stop-color="#2c505c"/><stop offset="1" stop-color="#6c8c84"/></linearGradient>
     <symbol id="world" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice">
       <rect width="1280" height="720" fill="url(#sky)"/>
       <path d="M0 470h80v-40h60v-30h90v50h70v-20h110v40h90v-60h80v30h120v-40h70v50h90v-20h100v40h80v-30h90v50h50V720H0z" fill="#2a1d33"/>
@@ -225,8 +315,15 @@ h2{font-weight:500;color:var(--dim);width:min(1280px,96vw)}
     </symbol>
     <symbol id="world2" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice">
       <rect width="1280" height="720" fill="url(#sky2)"/>
-      <path d="M0 500h140v-60h100v40h160v-90h120v70h140v-40h180v60h130v-30h120v50h190V720H0z" fill="#10222a"/>
-      <path d="M0 590h260v-30h220v20h300v-40h260v30h240V720H0z" fill="#08141a"/>
+      <rect x="944" y="126" width="104" height="104" fill="#d0dfcf"/>
+      <path d="M944 126h104v16H944zm88 16h16v88h-16z" fill="#f2f1e0" opacity=".58"/>
+      <path d="M432 212h178v10H432zm350 52h166v8H782zm182 0h116v8H964zm86-84h160v8h-160z" fill="#d0dfcf" opacity=".16"/>
+      <path d="M0 504h196v-24h130v24h112v-30h96v-40h92v-42h74v-38h58v-44h86v38h75v36h92v40h108v-32h88v-32h73v360H0z" fill="#27444c"/>
+      <path d="M534 434h92v-42h74v-38h58v-44h86v38h-70v42h-84v42h-84v30h-72z" fill="#7f9d94" opacity=".52"/>
+      <path d="M0 466h170v34h150v28h168v-20h126v-24h104v24h84v30h106v-30h110v-40h96v-32h166V720H0z" fill="#172c35"/>
+      <path d="M0 592h184v-22h220v20h140v-22h124v-28h142v26h118v-20h116v-28h236v202H0z" fill="#0c1a21"/>
+      <path d="M635 548h26v-31h-12v-9h5v-10h5v-10h5v-11h5v11h5v10h5v10h5v9h-12v31h28v-49h-17v-10h8v-12h6v-12h6v-12h6v12h6v12h6v12h8v10h-17v49h30v17H635z" fill="#0c1a21"/>
+      <path d="M1118 523h32v-57h-18v-14h8v-14h7v-14h7v-14h7v14h7v14h7v14h8v14h-18v57h24v-34h-12v-10h6v-12h6v-12h6v-12h6v12h6v12h6v12h6v10h-12v34h73v40h-162z" fill="#0c1a21"/>
     </symbol>
     <symbol id="i-hud" viewBox="0 0 20 20"><rect x="2.5" y="3.5" width="15" height="13" rx="3"/><path d="M5.5 6.5h3M13 13.5h1.5M5.5 13.5h4"/></symbol>
     <symbol id="i-home" viewBox="0 0 20 20"><path d="M3 9.5 10 3.5l7 6V16a1 1 0 0 1-1 1h-3.5v-4.5h-5V17H4a1 1 0 0 1-1-1z"/></symbol>
@@ -282,11 +379,16 @@ h2{font-weight:500;color:var(--dim);width:min(1280px,96vw)}
     <dt>Biome</dt><dd>Cherry Grove</dd>
     <dt>Day</dt><dd>412 · 18:40</dd>
   </dl>
-  <div class="map in" style="animation-delay:40ms" aria-label="Minimap"><span class="bezel"></span>
-    <div class="face"><svg viewBox="0 0 108 108" width="108" height="108" shape-rendering="crispEdges">
-      <rect width="108" height="108" fill="#4f9a35"/><rect x="0" y="0" width="108" height="30" fill="#5fae3e"/><rect x="60" y="0" width="16" height="64" fill="#2f7fa8"/><rect x="0" y="72" width="108" height="36" fill="#8a7a5a"/><rect x="24" y="40" width="12" height="12" fill="#6b4329"/><rect x="80" y="20" width="8" height="8" fill="#e8a0c8"/><rect x="12" y="20" width="10" height="10" fill="#e8a0c8"/>
-      <circle cx="84" cy="18" r="3" fill="#5fe0d8"/><circle cx="70" cy="50" r="3" fill="#ff4d6a"/><path d="M54 48l5 12-5-3-5 3z" fill="#fff"/></svg></div>
-    <span class="cd" style="left:60px;top:-2px;color:var(--accent)">N</span><span class="cd" style="right:-2px;top:58px">E</span><span class="cd" style="left:61px;bottom:-4px">S</span><span class="cd" style="left:-2px;top:58px">W</span>
+  <div class="map in" style="animation-delay:40ms" role="img" aria-label="Minimap with the player, a waypoint and the last target">
+    <svg class="face" viewBox="0 0 96 96" aria-hidden="true">
+      <path d="M-4 60H20V47h17V35h16V11h25V-4H-4z" fill="#d0dfcf" fill-opacity=".09"/>
+      <path d="M-4 72H23V82h21V96h52V70H78V61H55v8H29v-7H-4z" fill="#d0dfcf" fill-opacity=".07"/>
+      <path d="M64-4v18l-8 9v20l8 8v17l11 11v21" fill="none" stroke="#8ac4c3" stroke-width="5" stroke-opacity=".22"/>
+      <circle cx="72" cy="25" r="3" fill="#5fe0d8"/>
+      <circle cx="61" cy="55" r="2" fill="#ff4d6a" opacity=".8"/>
+      <path d="m48 41 5 12-5-3-5 3z" fill="var(--text)"/>
+    </svg>
+    <span class="cd north">N</span><span class="cd east">E</span><span class="cd south">S</span><span class="cd west">W</span>
   </div>
   <div class="fx in" style="animation-delay:80ms">
     <div class="ef"><span class="t" style="--c:#7cc8ff;--v:72"><svg class="px"><use href="#px-potion"/></svg></span><span class="n">1:12</span></div>
@@ -299,7 +401,7 @@ h2{font-weight:500;color:var(--dim);width:min(1280px,96vw)}
     <span class="wp" style="left:300px"></span></div>
   <div class="wpname n">Base · 214 m</div>
 
-  <div class="glass wm in"><span class="badge">u</span><b>unique</b><span class="n">238 <span class="d">fps</span></span><span class="n"><span class="sig"><i></i><i></i><i></i><i></i></span>21 <span class="d">ms</span></span><span class="d">mc.hypixel.net</span><span class="live">LIVE</span></div>
+  <div class="glass wm in"><span class="badge" aria-hidden="true"><span class="unique-mark"></span></span><b>unique</b><span class="n">238 <span class="d">fps</span></span><span class="n"><span class="sig"><i></i><i></i><i></i><i></i></span>21 <span class="d">ms</span></span><span class="d">mc.hypixel.net</span><span class="live">LIVE</span></div>
   <div class="mods" aria-label="Modules on">
     <span style="animation-delay:80ms">Lock<svg class="ic"><use href="#i-lock"/></svg></span>
     <span style="animation-delay:120ms">Zoom<svg class="ic"><use href="#i-eye"/></svg></span>
@@ -332,15 +434,18 @@ h2{font-weight:500;color:var(--dim);width:min(1280px,96vw)}
   <div class="veil"></div>
   <div class="glass ov in" role="dialog" aria-label="Unique">
     <nav class="side" role="tablist" aria-label="Categories"><span class="hl"></span>
-      <div class="brand">unique</div>
+      <div class="brand"><span class="unique-mark" aria-hidden="true"></span>unique</div>
       <button class="cat" role="tab" aria-selected="true" data-v="home"><svg class="ic"><use href="#i-home"/></svg>Home</button>
       <div class="sep"></div>
       <button class="cat" role="tab" aria-selected="false" data-v="mods"><svg class="ic"><use href="#i-combat"/></svg>Combat<span class="c n">5</span></button>
       <button class="cat" role="tab" aria-selected="false" data-v="mods"><svg class="ic"><use href="#i-world"/></svg>World<span class="c n">5</span></button>
       <button class="cat" role="tab" aria-selected="false" data-v="mods"><svg class="ic"><use href="#i-move"/></svg>Movement<span class="c n">3</span></button>
+      <button class="cat" role="tab" aria-selected="false" aria-controls="v-misc" id="tab-misc" data-v="misc"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg>Misc</button>
       <span class="grow"></span>
       <button class="cat" role="tab" aria-selected="false" data-v="hud"><svg class="ic"><use href="#i-hud"/></svg>HUD<span class="c n">13</span></button>
       <button class="cat" role="tab" aria-selected="false" data-v="mods"><svg class="ic"><use href="#i-stream"/></svg>Streamer mode</button>
+      <button class="cat" role="tab" aria-selected="false" aria-controls="v-presets" id="tab-presets" data-v="presets"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg>Presets</button>
+      <button class="cat" role="tab" aria-selected="false" aria-controls="v-checkpoints" id="tab-checkpoints" data-v="checkpoints"><svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg>Checkpoints</button>
       <button class="cat" role="tab" aria-selected="false" data-v="mods"><svg class="ic"><use href="#i-gear"/></svg>Settings</button>
     </nav>
     <section class="view on" id="v-home" aria-label="Home">
@@ -395,7 +500,63 @@ h2{font-weight:500;color:var(--dim);width:min(1280px,96vw)}
         <div class="s">Scale<b>100%</b></div>
       </div>
     </aside>
-    </section>    <section class="view" id="v-mods">    <div class="mid">
+    </section>
+    <section class="view" id="v-presets" role="tabpanel" aria-labelledby="tab-presets">
+      <div class="config-picker">
+        <h3>Presets</h3>
+        <div class="option-list" id="config-list" aria-label="Saved configs"></div>
+        <form class="config-form">
+          <input name="configName" aria-label="Config name" placeholder="Config name" required maxlength="32">
+          <button type="submit">Save config</button>
+          <output></output>
+        </form>
+      </div>
+      <div class="config-preview">
+        <div class="config-preview-head"><h4 id="preview-config-name"></h4><span>HUD preview</span></div>
+        <div class="config-hud" role="img" aria-label="HUD layout">
+          <svg class="scene" aria-hidden="true"><use href="#world"/></svg>
+          <span class="crosshair" aria-hidden="true"></span>
+          <span class="preview-widget" data-hud="Coordinates" style="--x:4%;--y:8%">XYZ</span>
+          <span class="preview-widget map-chip" data-hud="Minimap" style="--x:4%;--y:24%">N</span>
+          <span class="preview-widget" data-hud="Effects" style="--x:4%;--y:46%">Effects</span>
+          <span class="preview-widget center" data-hud="Compass" style="--x:50%;--y:8%">W · N · E</span>
+          <span class="preview-widget right" data-hud="Watermark" style="--x:96%;--y:8%">unique</span>
+          <span class="preview-widget right" data-hud="Module list" style="--x:96%;--y:22%">Modules</span>
+          <span class="preview-widget" data-hud="Damage numbers" style="--x:60%;--y:35%">−2.5</span>
+          <span class="preview-widget" data-hud="Target card" style="--x:60%;--y:50%">Target HP</span>
+          <span class="preview-widget" data-hud="Held item" style="--x:4%;--y:73%">Held item</span>
+          <span class="preview-widget" data-hud="Armor" style="--x:4%;--y:86%">Armor</span>
+          <span class="preview-widget right" data-hud="Now playing" style="--x:96%;--y:73%">Now playing</span>
+          <span class="preview-widget right" data-hud="Inventory" style="--x:96%;--y:86%">Inventory</span>
+          <span class="preview-hotbar" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+        </div>
+        <dl class="preview-modules"><dt>Modules on</dt><dd id="preview-module-list"></dd></dl>
+      </div>
+    </section>
+    <section class="view" id="v-checkpoints" role="tabpanel" aria-labelledby="tab-checkpoints">
+      <div class="config-picker">
+        <h3>Checkpoints</h3>
+        <div class="option-list" id="checkpoint-list" aria-label="Checkpoints">
+          <button class="option" data-checkpoint="300" aria-pressed="true"><span>Base</span><span class="n">214 m</span></button>
+          <button class="option" data-checkpoint="188" aria-pressed="false"><span>Village</span><span class="n">386 m</span></button>
+          <button class="option" data-checkpoint="92" aria-pressed="false"><span>Mine</span><span class="n">128 m</span></button>
+        </div>
+      </div>
+      <div class="config-preview">
+        <div class="config-preview-head"><h4 id="preview-checkpoint-name">Base</h4><span>Compass preview</span></div>
+        <div class="config-hud checkpoint-view" aria-hidden="true">
+          <svg class="scene"><use href="#world2"/></svg>
+          <div class="checkpoint-tape"><span>W</span><span>NW</span><strong>N</strong><span>NE</span><span>E</span></div>
+          <div class="checkpoint-marker"><svg class="ic"><use href="#i-pin"/></svg><span>Base</span></div>
+        </div>
+        <div class="checkpoint-status"><span>Tracking</span><span class="n">214 m</span></div>
+      </div>
+    </section>
+    <section class="view" id="v-misc" role="tabpanel" aria-labelledby="tab-misc">
+      <h3>Misc</h3>
+      <div class="s">Reduced motion<button class="sw" id="reduce-motion" role="switch" aria-checked="false" aria-label="Reduced motion"></button></div>
+    </section>
+    <section class="view" id="v-mods">    <div class="mid">
       <h3 id="cat">Combat</h3>
       <div class="grid">
         <button class="tile sel" aria-pressed="true" data-m="Lock"><span class="ico"><svg class="ic"><use href="#i-lock"/></svg></span>Lock<span class="k">R</span></button>
@@ -420,18 +581,44 @@ h2{font-weight:500;color:var(--dim);width:min(1280px,96vw)}
 
 <h2>Main menu</h2>
 <div class="fit"><section class="frame" aria-label="Main menu">
-  <svg class="scene"><use href="#world2"/></svg>
-  <div class="logo in">unique</div>
-  <nav class="menu in" style="animation-delay:80ms">
-    <button class="cur">Play</button>
-    <button>Singleplayer</button>
-    <button>Settings</button>
-    <button>Quit</button>
-  </nav>
-  <div class="glass news in" style="animation-delay:160ms">
-    <b>0.3</b>
-    <p>Inventory on the HUD and a new target card. Settings open under the module.</p>
+  <svg class="scene" aria-hidden="true"><use href="#world2"/></svg>
+  <div class="title-shade" aria-hidden="true"></div>
+  <div class="title-stack">
+    <div class="logo in"><span class="unique-mark" aria-hidden="true"></span>unique</div>
+    <nav class="menu" aria-label="Game menu">
+      <button class="play"><span class="button-glass"><svg class="ic" aria-hidden="true" viewBox="0 0 20 20"><path d="M6 4l10 6-10 6z"/></svg>Play</span></button>
+      <button><span class="button-glass">Singleplayer</span></button>
+      <button><span class="button-glass">Settings</span></button>
+      <button class="quit"><span class="button-glass">Quit</span></button>
+    </nav>
   </div>
+  <aside class="glass news in" style="animation-delay:120ms" aria-labelledby="changelog-title">
+    <h3 id="changelog-title">Design changelog</h3>
+    <ol class="releases">
+      <li class="release">
+        <h4>0.3</h4>
+        <ul class="release-changes">
+          <li>Presets preview each config’s HUD.</li>
+          <li>Checkpoints show a compass preview.</li>
+          <li>Added the compact inventory and target card.</li>
+        </ul>
+      </li>
+      <li class="release">
+        <h4>0.2</h4>
+        <ul class="release-changes">
+          <li>Armor warns below 10% durability.</li>
+          <li>Added item outlines to the World concept.</li>
+        </ul>
+      </li>
+      <li class="release">
+        <h4>0.1</h4>
+        <ul class="release-changes">
+          <li>First HUD with watermark, coordinates, armor and effects.</li>
+          <li>Right Shift opens the in-game overlay.</li>
+        </ul>
+      </li>
+    </ol>
+  </aside>
   <div class="vers n">0.3 alpha · 1.21.11</div>
 </section></div>
 
@@ -450,7 +637,219 @@ document.querySelectorAll('.tile').forEach(t=>{
     const pn=document.getElementById('pn');pn.lastChild.textContent=t.dataset.m;pn.querySelector('use').setAttribute('href',t.querySelector('use').getAttribute('href'));
     const pb=document.getElementById('pb');pb.style.animation='none';pb.offsetHeight;pb.style.animation=''});
 });
-document.querySelectorAll('.sw').forEach(w=>w.addEventListener('click',()=>w.setAttribute('aria-checked',w.getAttribute('aria-checked')!=='true')));document.querySelectorAll('.prof').forEach(p=>{const hl=p.querySelector('.hl');const place=b=>{hl.style.left=b.offsetLeft+'px';hl.style.width=b.offsetWidth+'px'};p.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{p.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');place(b)}));place(p.querySelector('[aria-pressed=true]'))});
+document.querySelectorAll('.sw').forEach(w=>w.addEventListener('click',()=>w.setAttribute('aria-checked',w.getAttribute('aria-checked')!=='true')));
+const reduceMotion = document.getElementById('reduce-motion');
+function syncMotion() {
+  document.documentElement.classList.toggle('reduce-motion', reduceMotion?.getAttribute('aria-checked') === 'true');
+}
+reduceMotion?.addEventListener('click', syncMotion);
+const hud = document.querySelector('.frame[aria-label="HUD"]');
+const hudPanels = {
+  Watermark: '.wm', 'Module list': '.mods', Compass: '.compass, .wpname',
+  Coordinates: '.info', Minimap: '.map', Effects: '.fx', 'Target card': '.target, .lock',
+  'Damage numbers': '.dmg', Armor: '.armor', 'Held item': '.held',
+  Inventory: '.inv', 'Now playing': '.np',
+};
+const hudTiles = [...document.querySelectorAll('#v-hud .tile')].filter(tile => Object.hasOwn(hudPanels, tile.dataset.m));
+const checkpointButtons = document.querySelectorAll('[data-checkpoint]');
+const waypoint = hud?.querySelector('.wp');
+const waypointName = hud?.querySelector('.wpname');
+const trackedCheckpoint = () => [...checkpointButtons].find(button => button.getAttribute('aria-pressed') === 'true');
+
+function bindInspection(list, selector, render) {
+  let hovered = null;
+  const rowFor = target => target instanceof Element && list.contains(target) ? target.closest(selector) : null;
+  const refresh = () => render(hovered ?? rowFor(document.activeElement));
+  const hover = target => {
+    hovered = rowFor(target);
+    refresh();
+  };
+  list.addEventListener('pointerover', event => hover(event.target));
+  list.addEventListener('pointerout', event => hover(event.relatedTarget));
+  list.addEventListener('focusin', event => render(rowFor(event.target)));
+  list.addEventListener('focusout', event => render(rowFor(event.relatedTarget) ?? hovered));
+  return refresh;
+}
+
+function renderHud() {
+  const active = hudTiles.filter(tile => tile.getAttribute('aria-pressed') === 'true').map(tile => tile.dataset.m);
+  const checkpoint = trackedCheckpoint();
+  for (const [name, selector] of Object.entries(hudPanels)) {
+    hud?.querySelectorAll(selector).forEach(panel => panel.hidden = !active.includes(name));
+  }
+  if (!waypoint || !waypointName) return;
+  waypoint.hidden = !checkpoint;
+  waypointName.hidden = !checkpoint || !active.includes('Compass');
+  if (checkpoint) {
+    const offset = Number(checkpoint.dataset.checkpoint);
+    waypoint.style.left = `${offset}px`;
+    waypointName.style.left = `${440 + offset + 4}px`;
+    waypointName.textContent = `${checkpoint.firstElementChild.textContent} · ${checkpoint.lastElementChild.textContent}`;
+  }
+}
+
+hudTiles.forEach(tile => tile.addEventListener('click', renderHud));
+const checkpointList = document.getElementById('checkpoint-list');
+if (checkpointList) {
+  const previewName = document.getElementById('preview-checkpoint-name');
+  const marker = document.querySelector('.checkpoint-marker');
+  const status = document.querySelector('.checkpoint-status');
+  const refresh = bindInspection(checkpointList, '[data-checkpoint]', row => {
+    const tracked = trackedCheckpoint();
+    const checkpoint = row ?? tracked;
+    const name = checkpoint?.firstElementChild.textContent;
+    previewName.textContent = name ?? 'No checkpoint tracked';
+    marker.hidden = !checkpoint;
+    status.firstElementChild.textContent = checkpoint ? (checkpoint === tracked ? 'Tracking' : 'Not tracked') : '';
+    status.lastElementChild.textContent = checkpoint?.lastElementChild.textContent ?? '';
+    if (checkpoint) {
+      const offset = Number(checkpoint.dataset.checkpoint) + 4;
+      marker.style.left = `${10 + 80 * offset / 400}%`;
+      marker.lastElementChild.textContent = name;
+    }
+  });
+  checkpointButtons.forEach(button => button.addEventListener('click', () => {
+    const track = button.getAttribute('aria-pressed') !== 'true';
+    checkpointButtons.forEach(option => option.setAttribute('aria-pressed', track && option === button));
+    renderHud();
+    refresh();
+  }));
+  refresh();
+}
+
+const configList = document.getElementById('config-list');
+if (configList) {
+  const form = document.querySelector('.config-form');
+  const nameInput = form.elements.configName;
+  const status = form.querySelector('output');
+  const profile = document.querySelector('.prof');
+  const profileButtons = [...profile.querySelectorAll('button')];
+  const previewName = document.getElementById('preview-config-name');
+  const previewHud = document.querySelector('.config-hud');
+  const previewWidgets = [...previewHud.querySelectorAll('[data-hud]')];
+  const previewModules = document.getElementById('preview-module-list');
+  const controls = [...document.querySelectorAll('.view .tile, .view .sw')].map(button => ({
+    button,
+    attribute: button.classList.contains('sw') ? 'aria-checked' : 'aria-pressed',
+    key: button.closest('.view').id + '/' + (button.dataset.m || button.getAttribute('aria-label') || button.textContent.trim()),
+  }));
+  const storageKey = 'unique.mockup.configs';
+  const snapshot = () => Object.fromEntries(controls.map(({ button, attribute, key }) => [key, button.getAttribute(attribute) === 'true']));
+  const defaults = snapshot();
+  const configs = new Map([
+    ['PvP', defaults],
+    ['SMP', { ...defaults, 'v-mods/Lock': false, 'v-home/Lock': false, 'v-hud/Target card': false, 'v-hud/Damage numbers': false }],
+    ['Stream', { ...defaults, 'v-home/Hide names': true, 'v-hud/Coordinates': false, 'v-hud/Minimap': false, 'v-hud/Show server': false }],
+  ]);
+  const saved = new Map();
+  let activeConfig = 'PvP';
+
+  try {
+    const stored = JSON.parse(localStorage.getItem(storageKey) ?? '{}');
+    for (const [name, values] of Object.entries(stored)) {
+      if (!name.trim() || name.length > 32 || configs.has(name) || !values || typeof values !== 'object') continue;
+      const state = { ...defaults };
+      for (const key of Object.keys(defaults)) {
+        if (typeof values[key] === 'boolean') state[key] = values[key];
+      }
+      saved.set(name, state);
+      configs.set(name, state);
+    }
+  } catch {
+    status.textContent = 'Could not load saved configs.';
+  }
+
+  const refreshConfigPreview = bindInspection(configList, '[data-config]', row => {
+    const name = row?.dataset.config ?? activeConfig;
+    const state = configs.get(name);
+    const visibleWidgets = ['Hotbar'];
+    const enabledModules = new Set();
+    previewName.textContent = name;
+    for (const widget of previewWidgets) {
+      widget.hidden = !state['v-hud/' + widget.dataset.hud];
+      if (!widget.hidden) visibleWidgets.push(widget.dataset.hud);
+    }
+    for (const { button, key } of controls) {
+      if (!button.classList.contains('tile') || button.closest('#v-hud') || !state[key]) continue;
+      enabledModules.add(button.dataset.m || button.textContent.trim());
+    }
+    previewHud.setAttribute('aria-label', 'HUD layout: ' + visibleWidgets.join(', '));
+    previewModules.textContent = [...enabledModules].join(', ') || 'None';
+  });
+
+  function showActiveConfig() {
+    const state = configs.get(activeConfig);
+    const modified = controls.some(({ button, attribute, key }) => (button.getAttribute(attribute) === 'true') !== state[key]);
+    for (const row of configList.children) {
+      const selected = row.dataset.config === activeConfig;
+      row.setAttribute('aria-pressed', selected);
+      row.lastElementChild.textContent = selected ? (modified ? 'Modified' : 'Active') : '';
+    }
+    const highlight = profile.querySelector('.hl');
+    const selected = profileButtons.find(button => button.textContent === activeConfig);
+    profileButtons.forEach(button => button.setAttribute('aria-pressed', button === selected));
+    highlight.hidden = !selected;
+    if (selected) {
+      highlight.style.left = selected.offsetLeft + 'px';
+      highlight.style.width = selected.offsetWidth + 'px';
+    }
+    refreshConfigPreview();
+  }
+
+  function loadConfig(name) {
+    const state = configs.get(name);
+    for (const { button, attribute, key } of controls) button.setAttribute(attribute, state[key]);
+    activeConfig = name;
+    status.textContent = '';
+    showActiveConfig();
+    renderHud();
+    syncMotion();
+  }
+
+  function addConfigRow(name) {
+    const row = document.createElement('button');
+    row.type = 'button';
+    row.className = 'option';
+    row.dataset.config = name;
+    const label = document.createElement('span');
+    label.textContent = name;
+    row.append(label, document.createElement('span'));
+    row.addEventListener('click', () => loadConfig(name));
+    configList.append(row);
+    return row;
+  }
+
+  for (const name of configs.keys()) addConfigRow(name);
+  profileButtons.forEach(button => button.addEventListener('click', () => loadConfig(button.textContent)));
+  document.querySelector('[data-v="home"]').addEventListener('click', showActiveConfig);
+  controls.forEach(({ button }) => button.addEventListener('click', showActiveConfig));
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    const name = nameInput.value.trim();
+    if (!name || [...configs.keys()].some(existing => existing.toLowerCase() === name.toLowerCase())) {
+      status.textContent = name ? 'That name is already in use.' : 'Enter a config name.';
+      nameInput.focus();
+      return;
+    }
+    const state = snapshot();
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(Object.fromEntries([...saved, [name, state]])));
+    } catch {
+      status.textContent = 'Could not save this config.';
+      return;
+    }
+    saved.set(name, state);
+    configs.set(name, state);
+    activeConfig = name;
+    nameInput.value = '';
+    status.textContent = 'Config saved.';
+    const row = addConfigRow(name);
+    showActiveConfig();
+    row.focus();
+  });
+  showActiveConfig();
+}
+
 const pick=new URLSearchParams(location.search).get('cat');if(pick)[...document.querySelectorAll('.cat')].find(c=>c.textContent.trim().startsWith(pick))?.click();
 </script>
 </body>

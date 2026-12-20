@@ -13,4 +13,12 @@ public class Watermark extends Module {
 	final BoolSetting sessionTime = new BoolSetting("Session time", true);
 	final ModeSetting seam = new ModeSetting("Seam shows", "Attack cooldown", "Attack cooldown", "Session hour", "Nothing");
 	final NumberSetting background = new NumberSetting("Background", 78, 0, 100, 1);
+
+	public boolean showPerformance() { return fpsAndPing.on(); }
+
+	public boolean showSessionTime() { return sessionTime.on(); }
+
+	public double backgroundOpacity() { return background.get() / 100; }
+
+	public String seamMode() { return seam.get(); }
 }

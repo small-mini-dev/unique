@@ -31,7 +31,7 @@ Mockup CSS `docs/mockups/unique.html` (`:root`) and Java `src/main/java/dev/uniq
 ### Overlay window
 - 960×528 glass window in three columns: categories (200 px) | module tiles | settings pane (272 px). Hairline dividers at 6% white.
 ### Sidebar
-- Top: Home, a hairline, then module categories (Combat, World, Movement) with icon + count. Bottom group after a gap: HUD, Streamer mode, Settings. One glass-hi highlight slides to the selected item (220 ms); the view fades up.
+- Top: Home, a hairline, then Combat, World, Movement and Misc. Misc contains interface preferences such as reduced motion. Bottom group after a gap: HUD, Streamer mode, Presets, Checkpoints, Settings. The glass-hi highlight follows the selected 36 px row.
 ### Home
 - Head + name + server and ping. Profile switch (PvP / SMP / Stream) with a sliding pill. Pinned modules as small charge tiles. Key map: a mini keyboard where bound keys are tinted orange and show the module on hover, with a bind list under it. Session numbers: played, hits, accuracy, best combo.
 ### Module tile (charge tile)
@@ -43,24 +43,29 @@ Mockup CSS `docs/mockups/unique.html` (`:root`) and Java `src/main/java/dev/uniq
 ### HUD (13 elements, all optional)
 - Approved and kept: world card (XYZ, biome, day and time), compass tape with waypoints, now playing card, hotbar.
 - Real Minecraft item sprites (8x8 pixel art, crisp) sit in 32 px slots with a count and a durability line. This is what keeps the HUD from feeling sterile.
-- Watermark: orange "u" badge, fps, ping as signal bars, server, red LIVE pill in streamer mode.
+- Watermark: Unique's supplied mark in an orange badge, FPS, ping as signal bars, server, red LIVE pill in streamer mode.
 - Module list: small dark pills, name plus the module glyph in orange, they slide in from the right.
-- Minimap: round map with block colors inside a dark bezel with N (orange), E, S, W.
+- Minimap: a round frosted surface with faint terrain, cardinal labels, a player arrow, waypoint and last target.
 - Effects: potion sprite inside a ring that drains with the time left; the last 10 seconds pulse.
 - Target card: the player's head on the left (pixel face), name, HP as "9.2 / 20", an HP bar with a white trail that shows the last hit, and their armor as sprites. No distance, no combo. The head flashes red and shakes 2 px on a hit.
 - Damage number: rises and fades above the target.
 - Held item: sprite slot, name, durability bar. Armor: four sprite slots with durability lines; a piece under 10% gets a pulsing red outline.
-- Inventory: 9x3 grid of sprite slots, bottom right.
+- Inventory: 9x3 grid of sprite slots, bottom right. The 134.4 × 48 px panel is 40% of the original width and height.
 - Removed: cooldown ring, keystrokes.
 ### HUD page in the menu
 - Same charge tiles in a 4-column grid, one per element, "Move elements" opens the free editor. The pane shows the selected element: switches, opacity, scale.
+### Presets and Checkpoints
+- Presets pairs a scrollable config list and save form with a spatial HUD preview and enabled module names. Hovering or focusing a config inspects it; activating the row applies it. PvP, SMP and Stream are shared with Home. Named configs save module states, HUD visibility and switches in local storage.
+- Checkpoints sits directly above Settings. Its two-column layout shows saved points and a compass preview with a pin, distance and tracking state. Hovering or focusing inspects a sample point; activating its row tracks it or clears tracking.
 ### Main menu
-- Logo, four words. Hover slides a word 6 px right and turns it white. One small glass card with the latest change.
+- A moonlit block landscape spans the title screen. The supplied Unique mark sits beside the wordmark and also brands the overlay and HUD. The translucent buttons use a 16 px backdrop blur. Their surfaces grow 3.5% on hover and shrink 3% while pressed, with a fixed click target. The design changelog lists revisions on the right.
 
 ## Signature ledger
 - Item sprites in glass slots (HUD).
 - Charge tiles: a module fills with orange from the bottom when it turns on (overlay).
 - Key map: a mini keyboard on Home shows which keys do something (overlay Home).
+- Presets: each config can be identified by the arrangement of its HUD elements in a miniature viewfinder.
+- Checkpoints: the selected point shifts along a compass strip at the same relative position as its HUD marker.
 
 ## Decisions and rejections
 - 2026-12-20, rejected: Inter, because it is the stock AI font.
@@ -72,4 +77,5 @@ Mockup CSS `docs/mockups/unique.html` (`:root`) and Java `src/main/java/dev/uniq
 - 2026-12-20, rejected: SF Pro, because its license forbids shipping it; Rubik is the user's pick.
 
 ## Sources
-- docs/mockups/unique.html | ed524e0ac754
+- docs/mockups/unique.html | a1274f76713b
+- docs/mockups/assets/unique-mark.png | 07c7f1e381b9
