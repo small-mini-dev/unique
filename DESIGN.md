@@ -40,8 +40,10 @@ Mockup CSS `docs/mockups/unique.html` (`:root`) and Java `src/main/java/dev/uniq
 - Icon + module name, then 40 px rows: label dim, value white. Number = 4 px track, on/off = small orange switch. The rows fade up when another module is selected.
 ### Icons
 - 20 grid, 1.8 stroke, round caps and joins. Sidebar: home, combat (sword), world (globe), movement (runner), hud (screen), streamer mode (eye crossed out), settings (gear). Modules have their own glyph.
-### HUD
-- Four things: watermark pill, text list of modules on, target card with an HP line, armor numbers. Crosshair = cooldown ring.
+### HUD (14 elements, all optional)
+- Corners hold everything, the center stays clear except the ring and the lock. Top left: world card (XYZ, biome, day and time), round minimap, effect pills (an ending effect pulses). Top center: compass tape with waypoint dots and the next waypoint name. Top right: watermark (fps, ping, server, session, pulsing LIVE in streamer mode) and the module list (names fade in one by one). Center: cooldown ring, red lock brackets, target card (name, distance, HP line, combo), damage numbers that rise and fade. Bottom left: held item with durability, armor with icons (low piece turns red). Bottom right: now playing card and keystrokes with CPS (pressed keys turn light).
+### HUD page in the menu
+- Same charge tiles in a 4-column grid, one per element, "Move elements" opens the free editor. The pane shows the selected element: switches, opacity, scale.
 ### Main menu
 - Logo, four words. Hover slides a word 6 px right and turns it white. One small glass card with the latest change.
 
@@ -59,4 +61,4 @@ Mockup CSS `docs/mockups/unique.html` (`:root`) and Java `src/main/java/dev/uniq
 - 2026-12-20, rejected: SF Pro, because its license forbids shipping it; Rubik is the user's pick.
 
 ## Sources
-- docs/mockups/unique.html | 4f03e2625b62
+- docs/mockups/unique.html | 00a893f0ae39

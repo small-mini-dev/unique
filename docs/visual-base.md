@@ -52,22 +52,24 @@ Built from the catalog in [DESIGN.md](../DESIGN.md): module pill, settings card,
 
 ### Elements
 
-| Group | Element | Shows | Default |
+Fourteen elements, each a tile on the HUD page of the menu. Everything sits in the corners; the center only has the ring and the lock.
+
+| Group | Element | Shows | Place |
 | --- | --- | --- | --- |
-| System | Watermark | `unique`, fps, ping, session time, live marker in streamer mode | on, top right |
-| System | Module list | Enabled modules as wide words, right aligned, sorted by width. No bars, no rainbow | on, under the watermark |
-| System | Binds | Bound modules and their keys | off |
-| World | Coordinates | XYZ, facing, biome, day number and time | on, top left |
-| World | Waypoints | Name and distance on screen; list in the overlay | off |
-| World | Minimap | Square, rounded 8, north up or rotating | off |
-| World | Outlines | Dropped items and the block you look at, in lava | off |
-| Combat | Armor | Four rows: piece, durability bar, number; red under 10% | on, bottom left |
-| Combat | Effects | Chips with name and time left | on, next to armor |
-| Combat | Target lock | Corner brackets on the last player you hit | on |
-| Combat | Target card | Name, distance, HP, combo count | on, beside the brackets |
-| Combat | Crosshair | Custom shape, size, gap, color | off (vanilla) |
-| Stream | Streamer mode | Hides player names and the server address on screen; shows "live" in the watermark | off |
-| Stream | Now playing | Current track from the system media session | off |
+| System | Watermark | `unique`, fps, ping, server, session time, pulsing LIVE in streamer mode | top right |
+| System | Module list | Enabled modules as plain text, they fade in one by one | under the watermark |
+| World | Compass | Direction tape with waypoint dots and the next waypoint's name and distance | top center |
+| World | Coordinates | XYZ, biome, day and time | top left |
+| World | Minimap | Round, north up, waypoints and the last target as dots | under coordinates |
+| Combat | Effects | Pills with color, name, time; the last 10 seconds pulse | left, under the map |
+| Combat | Cooldown ring | Crosshair ring that fills as the attack recharges | center |
+| Combat | Target card | Name, distance, HP line, combo; red lock brackets on the player | beside the target |
+| Combat | Damage numbers | The damage of your hit rises and fades above the target | above the target |
+| Combat | Armor | Piece icon and durability; a piece under 10% turns red | bottom left |
+| Combat | Held item | Name and durability of the item in hand | above armor |
+| Input | Keystrokes | W A S D, LMB and RMB with clicks per second, Space; pressed keys turn light | bottom right |
+| Stream | Now playing | Track and artist from the system media session, progress line | left of keystrokes |
+| Other | Scoreboard | The server scoreboard restyled on glass | right, off by default |
 
 The vanilla hotbar, hearts and hunger stay as they are, drawn with our render where possible.
 
@@ -75,7 +77,7 @@ The vanilla hotbar, hearts and hunger stay as they are, drawn with our render wh
 
 Free placement: the player starts from the defaults above and moves anything.
 
-- Opened from the overlay (Edit layout). The game stays visible, every element gets a dashed outline.
+- Opened from the HUD page of the overlay (Move elements). The game stays visible, every element gets a dashed outline.
 - Drag to move. Elements snap to the 4 px grid, screen edges, the center lines and other elements; a thin lava guide shows while snapping.
 - Scroll over an element to scale it (50% to 200%). Right click for its settings.
 - Positions are stored as an anchor (nearest corner or center) plus an offset, so layouts survive a resolution change.
