@@ -1,17 +1,20 @@
 package dev.unique.gui;
 
-/** ARGB copies of the tokens in docs/visual-base.md. Change them there first, then here. */
+/**
+ * ARGB copies of the tokens in DESIGN.md. Colors come from the world:
+ * obsidian panels, lava for what the player controls, soul fire for numbers.
+ */
 public final class Palette {
-	public static final int INK = 0xFF0D0F16;
-	public static final int PANEL = 0xC8141721;
-	public static final int GROUP = 0xFF1B2030;
-	public static final int LINE = 0xFF272D3F;
-	public static final int TEXT = 0xFFE8EAF0;
-	public static final int MUTED = 0xFF8B91A4;
-	public static final int EMBER = 0xFFFF8F4A;
-	public static final int EMBER_SOFT = 0x29FF8F4A;
-	public static final int DATA = 0xFF9DB8FF;
-	public static final int DANGER = 0xFFFF5064;
+	public static final int OBSIDIAN = 0xFF110D17;
+	public static final int PANEL = 0xD616111E;
+	public static final int RAISED = 0xFF211A2C;
+	public static final int LINE = 0xFF2F2640;
+	public static final int QUARTZ = 0xFFEDE7EF;
+	public static final int ASH = 0xFF9A90A6;
+	public static final int LAVA = 0xFFFF8F4A;
+	public static final int LAVA_SOFT = 0x29FF8F4A;
+	public static final int SOUL = 0xFF5FE0D8;
+	public static final int BLOOD = 0xFFFF4D6A;
 
 	private Palette() {}
 }

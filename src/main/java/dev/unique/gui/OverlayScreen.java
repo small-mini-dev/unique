@@ -17,6 +17,7 @@ import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.input.KeyInput;
 import net.minecraft.client.util.InputUtil;
 import net.minecraft.text.Text;
+import net.minecraft.util.Formatting;
 import org.lwjgl.glfw.GLFW;
 
 /**
@@ -24,10 +25,12 @@ import org.lwjgl.glfw.GLFW;
  * the middle column is the modules of the selected category, the right column is the selected
  * module's bind and settings. Adding a module or a category needs no change here.
  *
- * Flat first pass: blur, the live seam and the window open motion come with the render layer.
+ * State rule (DESIGN.md): a word that is on stands heavy and bright, a word that is off is light
+ * and ash. No checkboxes, no side bars. With the vanilla font "heavy" is bold; the Mona Sans
+ * renderer will add the width axis (narrow off, wide on).
  */
 public class OverlayScreen extends Screen {
-	private static final int W = 460, H = 280, RAIL = 34, ROW = 16, MOD_COL = 150;
+	private static final int W = 460, H = 280, RAIL = 28, ROW = 16, MOD_COL = 140;
 
 	private Category category = Category.values()[0];
 	private Module selected;
@@ -46,74 +49,97 @@ public class OverlayScreen extends Screen {
 		return (height - H) / 2;
 	}
 
+	private int settingsX() {
+		return left() + RAIL + MOD_COL + 12;
+	}
+
+	private int settingsW() {
+		return W - (RAIL + MOD_COL + 20);
+	}
+
+	private static Text word(String s, boolean on) {
+		return on ? Text.literal(s).formatted(Formatting.BOLD) : Text.literal(s);
+	}
+
 	@Override
 	public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
 		super.render(ctx, mouseX, mouseY, delta);
 		int x = left(), y = top();
 		ctx.fill(x, y, x + W, y + H, Palette.PANEL);
-		ctx.fill(x, y, x + W, y + 2, Palette.EMBER);
+		ctx.fill(x, y, x + W, y + 2, Palette.LINE);
+		// Live seam: the overlay measures the in-game time of day
+		if (client != null && client.world != null) {
+			long t = client.world.getTimeOfDay() % 24000L;
+			ctx.fill(x, y, x + (int) (W * (t / 24000.0)), y + 2, Palette.LAVA);
+		}
 
-		// Rail: one tile per category. The selected tile itself fills and takes the accent.
+		// Rail: the selected tile itself fills and its glyph turns lava
 		Category[] cats = Category.values();
 		for (int i = 0; i < cats.length; i++) {
-			int ty = y + 8 + i * (RAIL - 4);
+			int ty = y + 8 + i * RAIL;
 			boolean on = cats[i] == category;
-			if (on) ctx.fill(x + 4, ty, x + RAIL - 4, ty + RAIL - 8, Palette.GROUP);
+			if (on) ctx.fill(x + 4, ty, x + RAIL - 4, ty + RAIL - 8, Palette.RAISED);
 			String letter = cats[i].displayName().substring(0, 1);
-			ctx.drawCenteredTextWithShadow(textRenderer, letter, x + RAIL / 2, ty + 9, on ? Palette.EMBER : Palette.MUTED);
+			ctx.drawCenteredTextWithShadow(textRenderer, letter, x + RAIL / 2, ty + 6, on ? Palette.LAVA : Palette.ASH);
 		}
 		ctx.fill(x + RAIL, y + 2, x + RAIL + 1, y + H, Palette.LINE);
+		ctx.drawTextWithShadow(textRenderer, word(category.displayName(), true), x + RAIL + 10, y + 10, Palette.QUARTZ);
 
-		// Header
-		ctx.drawTextWithShadow(textRenderer, category.displayName(), x + RAIL + 10, y + 10, Palette.TEXT);
-
-		// Modules of this category
+		// Modules: the word is the state
 		List<Module> mods = ModuleManager.in(category);
 		int my = y + 28;
 		for (Module m : mods) {
-			boolean hover = in(mouseX, mouseY, x + RAIL + 6, my, MOD_COL, ROW);
-			if (m == selected) ctx.fill(x + RAIL + 6, my, x + RAIL + 6 + MOD_COL, my + ROW, Palette.GROUP);
-			int box = m.isEnabled() ? Palette.EMBER : Palette.LINE;
-			ctx.fill(x + RAIL + 10, my + 4, x + RAIL + 18, my + 12, box);
-			ctx.drawTextWithShadow(textRenderer, m.name(), x + RAIL + 24, my + 4,
-				m.isEnabled() || hover ? Palette.TEXT : Palette.MUTED);
+			boolean hover = in(mouseX, mouseY, x + RAIL + 4, my, MOD_COL, ROW);
+			if (m == selected) ctx.fill(x + RAIL + 4, my, x + RAIL + 4 + MOD_COL, my + ROW, Palette.RAISED);
+			int color = m.isEnabled() || hover ? Palette.QUARTZ : Palette.ASH;
+			ctx.drawTextWithShadow(textRenderer, word(m.name(), m.isEnabled()), x + RAIL + 10, my + 4, color);
+			if (m.bind().isBound()) {
+				String k = keyName(m.bind().key());
+				ctx.drawTextWithShadow(textRenderer, k, x + RAIL + MOD_COL - textRenderer.getWidth(k), my + 4, Palette.ASH);
+			}
 			my += ROW;
 		}
-		if (mods.isEmpty()) ctx.drawTextWithShadow(textRenderer, "No modules", x + RAIL + 10, my + 4, Palette.MUTED);
+		ctx.fill(x + RAIL + MOD_COL + 6, y + 24, x + RAIL + MOD_COL + 7, y + H, Palette.LINE);
 
-		// Settings of the selected module
-		if (selected != null && selected.category() == category) {
-			int sx = x + RAIL + MOD_COL + 16, sw = W - (RAIL + MOD_COL + 24), sy = y + 28;
-			BindSetting bind = selected.bind();
-			String keyName = listeningForBind ? "press a key" : bind.isBound() ? keyName(bind.key()) : "none";
-			row(ctx, sx, sy, sw, "Bind", keyName + " · " + bind.mode().name().toLowerCase(Locale.ROOT), listeningForBind);
-			sy += ROW + 2;
-			for (Setting<?> s : selected.settings()) {
-				if (!s.isVisible()) continue;
-				if (s instanceof NumberSetting n) {
-					ctx.fill(sx, sy, sx + sw, sy + ROW, Palette.INK);
-					ctx.fill(sx, sy, sx + (int) (sw * n.fraction()), sy + ROW, Palette.EMBER_SOFT);
-					ctx.fill(sx + (int) (sw * n.fraction()) - 1, sy, sx + (int) (sw * n.fraction()) + 1, sy + ROW, Palette.EMBER);
-					ctx.drawTextWithShadow(textRenderer, n.name(), sx + 4, sy + 4, Palette.TEXT);
-					String v = String.format(Locale.ROOT, "%.1f", n.get());
-					ctx.drawTextWithShadow(textRenderer, v, sx + sw - 4 - textRenderer.getWidth(v), sy + 4, Palette.DATA);
-				} else if (s instanceof BoolSetting b) {
-					ctx.fill(sx, sy + 4, sx + 8, sy + 12, b.on() ? Palette.EMBER : Palette.LINE);
-					ctx.drawTextWithShadow(textRenderer, b.name(), sx + 14, sy + 4, b.on() ? Palette.TEXT : Palette.MUTED);
-				} else if (s instanceof ModeSetting m) {
-					row(ctx, sx, sy, sw, m.name(), m.get(), false);
-				} else if (s instanceof ColorSetting c) {
-					ctx.drawTextWithShadow(textRenderer, c.name(), sx + 4, sy + 4, Palette.TEXT);
-					ctx.fill(sx + sw - 22, sy + 4, sx + sw - 4, sy + 12, c.argb() | 0xFF000000);
+		if (selected == null || selected.category() != category) return;
+		int sx = settingsX(), sw = settingsW(), sy = y + 28;
+		BindSetting bind = selected.bind();
+		String keyName = listeningForBind ? "press a key" : bind.isBound() ? keyName(bind.key()) : "none";
+		pair(ctx, sx, sy, sw, "Bind", keyName + "  " + bind.mode().name().toLowerCase(Locale.ROOT), listeningForBind);
+		sy += ROW + 2;
+		for (Setting<?> s : selected.settings()) {
+			if (!s.isVisible()) continue;
+			if (s instanceof NumberSetting n) {
+				int fx = sx + (int) (sw * n.fraction());
+				ctx.fill(sx, sy, sx + sw, sy + ROW, Palette.OBSIDIAN);
+				ctx.fill(sx, sy, fx, sy + ROW, Palette.LAVA_SOFT);
+				ctx.fill(fx - 1, sy, fx + 1, sy + ROW, Palette.LAVA);
+				ctx.drawTextWithShadow(textRenderer, n.name(), sx + 4, sy + 4, Palette.QUARTZ);
+				String v = String.format(Locale.ROOT, "%.1f", n.get());
+				ctx.drawTextWithShadow(textRenderer, v, sx + sw - 4 - textRenderer.getWidth(v), sy + 4, Palette.SOUL);
+			} else if (s instanceof BoolSetting b) {
+				ctx.drawTextWithShadow(textRenderer, word(b.name(), b.on()), sx, sy + 4, b.on() ? Palette.QUARTZ : Palette.ASH);
+			} else if (s instanceof ModeSetting m) {
+				ctx.drawTextWithShadow(textRenderer, m.name(), sx, sy + 4, Palette.ASH);
+				int mx = sx + sw;
+				List<String> modes = m.modes();
+				for (int i = modes.size() - 1; i >= 0; i--) {
+					Text t = word(modes.get(i), m.is(modes.get(i)));
+					mx -= textRenderer.getWidth(t);
+					ctx.drawTextWithShadow(textRenderer, t, mx, sy + 4, m.is(modes.get(i)) ? Palette.QUARTZ : Palette.ASH);
+					mx -= 8;
 				}
-				sy += ROW + 2;
+			} else if (s instanceof ColorSetting c) {
+				ctx.drawTextWithShadow(textRenderer, c.name(), sx, sy + 4, Palette.ASH);
+				ctx.fill(sx + sw - 24, sy + 4, sx + sw, sy + 12, c.argb() | 0xFF000000);
 			}
+			sy += ROW + 2;
 		}
 	}
 
-	private void row(DrawContext ctx, int x, int y, int w, String label, String value, boolean hot) {
-		ctx.drawTextWithShadow(textRenderer, label, x + 4, y + 4, Palette.MUTED);
-		ctx.drawTextWithShadow(textRenderer, value, x + w - 4 - textRenderer.getWidth(value), y + 4, hot ? Palette.EMBER : Palette.TEXT);
+	private void pair(DrawContext ctx, int x, int y, int w, String label, String value, boolean hot) {
+		ctx.drawTextWithShadow(textRenderer, label, x, y + 4, Palette.ASH);
+		ctx.drawTextWithShadow(textRenderer, value, x + w - textRenderer.getWidth(value), y + 4, hot ? Palette.LAVA : Palette.QUARTZ);
 	}
 
 	@Override
@@ -124,7 +150,7 @@ public class OverlayScreen extends Screen {
 
 		Category[] cats = Category.values();
 		for (int i = 0; i < cats.length; i++) {
-			int ty = y + 8 + i * (RAIL - 4);
+			int ty = y + 8 + i * RAIL;
 			if (in(mx, my, x + 4, ty, RAIL - 8, RAIL - 8)) {
 				category = cats[i];
 				listeningForBind = false;
@@ -134,7 +160,7 @@ public class OverlayScreen extends Screen {
 
 		int rowY = y + 28;
 		for (Module m : ModuleManager.in(category)) {
-			if (in(mx, my, x + RAIL + 6, rowY, MOD_COL, ROW)) {
+			if (in(mx, my, x + RAIL + 4, rowY, MOD_COL, ROW)) {
 				if (button == GLFW.GLFW_MOUSE_BUTTON_LEFT) m.toggle();
 				else selected = m;
 				listeningForBind = false;
@@ -144,7 +170,7 @@ public class OverlayScreen extends Screen {
 		}
 
 		if (selected != null && selected.category() == category) {
-			int sx = x + RAIL + MOD_COL + 16, sw = W - (RAIL + MOD_COL + 24), sy = y + 28;
+			int sx = settingsX(), sw = settingsW(), sy = y + 28;
 			if (in(mx, my, sx, sy, sw, ROW)) {
 				if (button == GLFW.GLFW_MOUSE_BUTTON_LEFT) listeningForBind = true;
 				else selected.bind().setMode(selected.bind().mode() == BindSetting.Mode.TOGGLE ? BindSetting.Mode.HOLD : BindSetting.Mode.TOGGLE);
@@ -171,8 +197,7 @@ public class OverlayScreen extends Screen {
 	@Override
 	public boolean mouseDragged(Click click, double dx, double dy) {
 		if (dragging != null) {
-			int sx = left() + RAIL + MOD_COL + 16, sw = W - (RAIL + MOD_COL + 24);
-			dragging.setFraction((click.x() - sx) / sw);
+			dragging.setFraction((click.x() - settingsX()) / settingsW());
 			return true;
 		}
 		return super.mouseDragged(click, dx, dy);

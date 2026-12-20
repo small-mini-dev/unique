@@ -3,315 +3,295 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Unique: visual base mockups</title>
+<title>Unique mockups</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,200..900&family=Hubot+Sans:wdth,wght@75..125,200..900&display=swap" rel="stylesheet">
 <style>
-/* Unique tokens. Keep in sync with docs/visual-base.md */
+/* Tokens: keep in sync with DESIGN.md */
 :root{
-  --ink:#0d0f16;        /* base, blue-black, never neutral grey */
-  --panel:rgba(20,23,33,.78);
-  --panel-solid:#161a25;
-  --group:#1b2030;
-  --line:#272d3f;
-  --text:#e8eaf0;
-  --muted:#8b91a4;
-  --ember:#ff8f4a;      /* rune accent: on, selected, lock, seam */
-  --data:#9db8ff;       /* numbers only */
-  --danger:#ff5064;     /* low HP and hit flash only */
-  --r-win:8px; --r-ctl:4px;
-  --font:"Inter","SF Pro Text",-apple-system,"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;
-  --t:140ms cubic-bezier(.2,.8,.2,1);
+  --obsidian:#110d17;
+  --panel:rgba(22,17,30,.84);
+  --panel-solid:#18121f;
+  --raised:#211a2c;
+  --line:#2f2640;
+  --quartz:#ede7ef;
+  --ash:#9a90a6;
+  --lava:#ff8f4a;
+  --lava-soft:rgba(255,143,74,.16);
+  --soul:#5fe0d8;
+  --blood:#ff4d6a;
+  --text:"Mona Sans","Segoe UI",system-ui,sans-serif;
+  --machine:"Hubot Sans","Mona Sans","Segoe UI",system-ui,sans-serif;
+  --fast:120ms cubic-bezier(.2,.8,.2,1);
 }
-*{box-sizing:border-box;margin:0}
-body{background:#07080c;color:var(--text);font:500 12px/16px var(--font);font-feature-settings:"tnum";padding:32px 24px 64px;display:grid;gap:40px;justify-items:center}
-h2{font:600 13px/20px var(--font);color:var(--muted);width:min(1280px,100%)}
-.frame{position:relative;width:min(1280px,100%);aspect-ratio:16/9;border-radius:10px;overflow:hidden;container-type:inline-size}
+*{box-sizing:border-box;margin:0;padding:0}
+button,input{font-family:inherit;color:inherit}
+body{background:#08060c;color:var(--quartz);font:400 12px/16px var(--text);font-stretch:100%;padding:32px 0 64px;display:grid;gap:16px;justify-items:center}
+h2{font:600 12px/16px var(--text);color:var(--ash);width:min(1280px,96vw)}
+.fit{width:min(1280px,96vw);aspect-ratio:16/9;position:relative}
+.frame{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;overflow:hidden;border-radius:8px}
 .scene{position:absolute;inset:0;width:100%;height:100%}
-.ui{position:absolute;inset:0;font-size:max(9px,.94cqw)}
+.num{font-stretch:110%;font-weight:560;color:var(--soul);font-variant-numeric:tabular-nums}
 
-/* Window grammar: panel + live seam on top */
-.win{position:absolute;background:var(--panel);border:1px solid var(--line);border-radius:var(--r-win);overflow:hidden}
-@supports (backdrop-filter:blur(1px)){.win{backdrop-filter:blur(10px) saturate(1.2)}}
+/* The one rule: a word that is on stands wide and heavy; a word that is off is narrow and light */
+.w{font-stretch:78%;font-weight:420;color:var(--ash);transition:font-stretch var(--fast),font-weight var(--fast),color var(--fast)}
+.w.on{font-stretch:125%;font-weight:720;color:var(--quartz)}
+
+/* Window: panel + live seam */
+.win{position:absolute;background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+@supports (backdrop-filter:blur(1px)){.win{backdrop-filter:blur(12px)}}
 @supports not (backdrop-filter:blur(1px)){.win{background:var(--panel-solid)}}
 .seam{height:2px;background:var(--line);position:relative}
-.seam>i{position:absolute;inset:0 auto 0 0;background:var(--ember);width:var(--v,50%)}
-.num{color:var(--data);font-variant-numeric:tabular-nums}
+.seam i{position:absolute;left:0;top:0;bottom:0;width:var(--v);background:var(--lava)}
+
+/* Rune-grid icons: 16 grid, 0/45/90 deg only, square caps, one chamfer each */
+.ic{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:square;stroke-linejoin:miter}
 
 /* HUD */
-.wm{top:2.2%;right:1.6%;display:flex;flex-direction:column;min-width:22%}
-.wm .row{display:flex;gap:1.1em;align-items:center;padding:.55em .9em}
-.wm b{font-weight:700;letter-spacing:.02em}
-.wm .sep{width:1px;height:1em;background:var(--line)}
-.wm .stream{margin-left:auto;color:var(--ember)}
-.mods{position:absolute;top:10%;right:1.6%;display:flex;flex-direction:column;align-items:flex-end;gap:2px}
-.mods span{background:var(--panel);padding:.25em .7em;border-radius:var(--r-ctl);border-right:2px solid var(--ember)}
-.coords{top:2.2%;left:1.6%;padding:.6em .9em;display:grid;grid-template-columns:auto auto;gap:.15em 1.2em}
-.coords dt{color:var(--muted)}
-.binds{top:22%;left:1.6%;min-width:13%}
-.binds .h,.armor .h{padding:.45em .8em;color:var(--muted);font-weight:600}
-.binds .r{display:flex;justify-content:space-between;padding:.3em .8em}
-.key{color:var(--muted);border:1px solid var(--line);border-radius:3px;padding:0 .4em}
-.armor{left:1.6%;bottom:14%;width:12%}
-.armor .r{padding:.35em .8em .5em;display:grid;grid-template-columns:1.6em 1fr auto;gap:.6em;align-items:center}
-.ico{width:1.4em;height:1.4em;border-radius:3px;background:#2a3044;display:grid;place-items:center}
-.bar{height:3px;background:var(--line);border-radius:2px;position:relative}
-.bar>i{position:absolute;inset:0 auto 0 0;border-radius:2px;background:var(--text);width:var(--v)}
-.bar.low>i{background:var(--danger)}
-.fx{position:absolute;left:15%;bottom:14%;display:flex;gap:4px}
-.fx span{background:var(--panel);border:1px solid var(--line);border-radius:var(--r-ctl);padding:.35em .6em}
-.hotbar{position:absolute;left:50%;bottom:2.6%;transform:translateX(-50%);display:flex;gap:2px;padding:3px;background:rgba(0,0,0,.35);border-radius:6px}
-.hotbar i{width:3.2cqw;height:3.2cqw;border-radius:4px;background:rgba(255,255,255,.06)}
-.hotbar i.sel{background:rgba(255,255,255,.2)}
-.cross{position:absolute;left:50%;top:50%;width:14px;height:14px;transform:translate(-50%,-50%)}
-.cross::before,.cross::after{content:"";position:absolute;background:var(--text)}
-.cross::before{left:6px;top:0;width:2px;height:14px}.cross::after{top:6px;left:0;height:2px;width:14px}
-
-/* Target lock */
-.lock{position:absolute;left:58.6%;top:41%;width:6.4%;height:27%}
-.lock b{position:absolute;width:22%;height:12%;border:2px solid var(--ember)}
-.lock b:nth-child(1){left:0;top:0;border-right:0;border-bottom:0;border-top-left-radius:4px}
-.lock b:nth-child(2){right:0;top:0;border-left:0;border-bottom:0;border-top-right-radius:4px}
-.lock b:nth-child(3){left:0;bottom:0;border-right:0;border-top:0;border-bottom-left-radius:4px}
-.lock b:nth-child(4){right:0;bottom:0;border-left:0;border-top:0;border-bottom-right-radius:4px}
-.tcard{position:absolute;left:66.2%;top:41%;width:12%}
-.tcard .r{padding:.5em .8em;display:flex;justify-content:space-between;gap:.6em}
-.tcard .name{font-weight:600}
-.hit .lock b{border-color:var(--danger)}
-.hit .tcard{transform:translate(1px,-1px)}
+.wm{right:20px;top:16px}
+.wm .row{display:flex;align-items:center;gap:16px;padding:8px 12px}
+.wordmark{font:800 13px/16px var(--machine);font-stretch:125%;letter-spacing:.02em}
+.mods{position:absolute;right:20px;top:60px;display:flex;flex-direction:column;align-items:flex-end;gap:0;font-size:13px;line-height:20px;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.coords{left:20px;top:16px;padding:8px 12px;display:grid;grid-template-columns:auto auto;gap:4px 16px}
+.coords dt{color:var(--ash)}
+.armor{left:20px;bottom:92px;width:168px;padding:8px 12px;display:grid;gap:4px}
+.arow{display:grid;grid-template-columns:16px 1fr 32px;gap:8px;align-items:center;color:var(--ash)}
+.arow .num{text-align:right}
+.bar{height:4px;border-radius:2px;background:var(--line);position:relative;overflow:hidden}
+.bar i{position:absolute;left:0;top:0;bottom:0;width:var(--v);background:var(--quartz)}
+.arow.low{color:var(--blood)}.arow.low .bar i{background:var(--blood)}.arow.low .num{color:var(--blood)}
+.fx{position:absolute;left:200px;bottom:92px;display:flex;gap:4px}
+.fx .win{position:static;padding:8px 12px;display:flex;gap:8px}
+.hotbar{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:4px;padding:4px;background:rgba(0,0,0,.4);border-radius:8px}
+.hotbar i{width:40px;height:40px;border-radius:4px;background:rgba(255,255,255,.06)}
+.hotbar i.cur{background:rgba(255,255,255,.22)}
+.cross{position:absolute;left:632px;top:352px;width:16px;height:16px}
+.lock{position:absolute;left:752px;top:296px;width:80px;height:196px}
+.lock b{position:absolute;width:20px;height:20px;border:2px solid var(--blood)}
+.lock b:nth-child(1){left:0;top:0;border-right:0;border-bottom:0}
+.lock b:nth-child(2){right:0;top:0;border-left:0;border-bottom:0}
+.lock b:nth-child(3){left:0;bottom:0;border-right:0;border-top:0}
+.lock b:nth-child(4){right:0;bottom:0;border-left:0;border-top:0}
+.tcard{left:844px;top:296px;width:160px;transform:translate(1px,-1px)}
+.tcard .row{display:flex;justify-content:space-between;padding:8px 12px 0}
+.tcard .row+.row{padding-bottom:8px;color:var(--ash)}
+.tname{font-weight:650;font-stretch:110%}
 
 /* Overlay */
-.blurred{filter:blur(6px) brightness(.55)}
-.ov{left:50%;top:50%;transform:translate(-50%,-50%);width:60%;height:70%;display:grid;grid-template-columns:3.6em 1fr;grid-template-rows:2px auto 1fr auto}
+.dim{position:absolute;inset:0;background:rgba(10,7,14,.55)}
+@supports (backdrop-filter:blur(1px)){.dim{backdrop-filter:blur(8px)}}
+.ov{left:248px;top:116px;width:784px;height:488px;display:grid;grid-template-columns:48px 196px 1fr;grid-template-rows:2px 48px 1fr}
 .ov .seam{grid-column:1/-1}
-.rail{grid-row:2/5;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:4px;padding:8px 6px}
-.tab{width:100%;aspect-ratio:1;border-radius:6px;display:grid;place-items:center;color:var(--muted);cursor:pointer;transition:background var(--t),color var(--t)}
-.tab svg{width:52%;height:52%}
-.tab:hover{color:var(--text)}
-.tab[aria-selected=true]{background:var(--group);color:var(--ember)}
-.tab:focus-visible{outline:2px solid var(--ember);outline-offset:-2px}
-.head{display:flex;align-items:center;gap:1em;padding:.8em 1.1em;border-bottom:1px solid var(--line)}
-.head .title{font-weight:700;font-size:1.15em}
-.search{margin-left:auto;background:var(--group);border:1px solid var(--line);border-radius:var(--r-ctl);color:var(--text);font:inherit;padding:.35em .7em;width:30%}
-.search::placeholder{color:var(--muted)}
-.profile{border:1px solid var(--line);border-radius:var(--r-ctl);padding:.35em .7em}
-.cols{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px;overflow:auto;align-content:start}
-.grp{border:1px solid var(--line);border-radius:6px;background:rgba(27,32,48,.6);padding:.9em .9em .5em;position:relative}
-.grp>legend{position:absolute;top:-.7em;left:.8em;padding:0 .4em;background:var(--panel-solid);color:var(--muted);font-weight:600}
-.opt{display:flex;align-items:center;gap:.7em;padding:.38em 0;cursor:pointer}
-.box{width:11px;height:11px;border-radius:3px;border:1px solid #3a4157;background:var(--ink);transition:background var(--t),border-color var(--t);flex:none}
-.opt[aria-checked=true] .box{background:var(--ember);border-color:var(--ember)}
-.opt[aria-checked=false]{color:var(--muted)}
-.sw{margin-left:auto;width:1.6em;height:.9em;border-radius:3px;border:1px solid rgba(255,255,255,.15)}
-.dd{margin-left:auto;color:var(--text);border:1px solid var(--line);border-radius:var(--r-ctl);padding:.1em .6em;background:var(--ink)}
-.dd::after{content:"";display:inline-block;width:5px;height:5px;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);transform:rotate(45deg) translate(-2px,-2px);margin-left:.6em}
-/* Tuning row: the whole row is the slider */
-.tune{position:relative;margin:.4em 0;height:2.2em;border-radius:var(--r-ctl);background:var(--ink);border:1px solid var(--line);overflow:hidden;cursor:ew-resize;touch-action:none}
-.tune>i{position:absolute;inset:0 auto 0 0;width:var(--v);background:rgba(255,143,74,.16);border-right:2px solid var(--ember)}
-.tune>span{position:relative;display:flex;justify-content:space-between;align-items:center;height:100%;padding:0 .7em}
-.tune:focus-visible{outline:2px solid var(--ember)}
-.foot{grid-column:2;display:flex;align-items:center;gap:1em;padding:.7em 1.1em;border-top:1px solid var(--line);color:var(--muted)}
-.btn{margin-left:auto;background:var(--ember);color:#1a0e05;border:0;border-radius:var(--r-ctl);font:600 1em var(--font);padding:.45em 1em;cursor:pointer}
-.btn:focus-visible{outline:2px solid var(--text);outline-offset:2px}
+.rail{grid-row:2/4;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:4px;padding:8px}
+.tab{width:32px;height:32px;border-radius:4px;display:grid;place-items:center;color:var(--ash);cursor:pointer;border:0;background:none;transition:background var(--fast),color var(--fast)}
+.tab:hover{color:var(--quartz)}
+.tab[aria-selected=true]{background:var(--raised);color:var(--lava)}
+.tab:focus-visible,.mrow:focus-visible,.opt:focus-visible,.tune:focus-visible,.seg button:focus-visible{outline:2px solid var(--lava);outline-offset:-2px}
+.tab.last{margin-top:auto}
+.head{grid-column:2/4;display:flex;align-items:center;gap:12px;padding:0 16px;border-bottom:1px solid var(--line)}
+.head .title{font:720 16px/20px var(--text);font-stretch:125%}
+.search{margin-left:auto;width:200px;height:28px;border-radius:4px;border:1px solid var(--line);background:var(--obsidian);color:var(--quartz);font:inherit;padding:0 8px}
+.search::placeholder{color:var(--ash)}
+.mlist{border-right:1px solid var(--line);padding:8px;display:flex;flex-direction:column;gap:0;overflow:auto}
+.mrow{display:flex;align-items:center;justify-content:space-between;height:32px;padding:0 8px;border-radius:4px;cursor:pointer;font-size:13px}
+.mrow:hover .w:not(.on){color:var(--quartz)}
+.mrow[aria-current=true]{background:var(--raised)}
+.mrow .key{font:600 11px/16px var(--text);color:var(--ash)}
+.pane{padding:16px;display:flex;flex-direction:column;gap:8px;overflow:auto}
+.pane h3{font:720 13px/16px var(--text);font-stretch:125%;margin-bottom:4px}
+.opt{display:flex;align-items:center;justify-content:space-between;height:28px;cursor:pointer;background:none;border:0;color:inherit;font:inherit;font-size:12px;text-align:left;width:100%}
+.label{color:var(--ash)}
+.seg{display:flex;gap:12px}
+.seg button{background:none;border:0;font:inherit;cursor:pointer}
+.tune{position:relative;height:32px;border-radius:4px;background:var(--obsidian);border:1px solid var(--line);overflow:hidden;cursor:ew-resize;touch-action:none}
+.tune .fill{position:absolute;left:0;top:0;bottom:0;width:var(--v);background:var(--lava-soft);border-right:2px solid var(--lava)}
+.tune .txt{position:relative;display:flex;justify-content:space-between;align-items:center;height:100%;padding:0 8px}
+.sw{width:24px;height:12px;border-radius:2px}
+.bindrow .key{font:600 11px/16px var(--text);border:1px solid var(--line);border-radius:2px;padding:0 4px;color:var(--quartz)}
+.sep{height:1px;background:var(--line);margin:4px 0}
+.layout{margin-top:auto;align-self:flex-start;display:flex;align-items:center;gap:8px;background:none;border:1px solid var(--line);border-radius:4px;font:600 12px/16px var(--text);padding:8px 12px;cursor:pointer;color:var(--ash)}
+.layout:hover{color:var(--quartz);border-color:var(--ash)}
 
 /* Main menu */
-.news{left:3%;top:6%;max-height:88%;width:44%;display:flex;flex-direction:column}
-.news .head{border-bottom:1px solid var(--line)}
-.ver{padding:.9em 1.1em .3em;display:flex;gap:.8em;align-items:baseline}
-.ver b{font-size:1.15em}
-.ver span{color:var(--muted)}
-.news ul{list-style:none;padding:0 1.1em .6em;display:grid;gap:.45em}
-.news li{display:grid;grid-template-columns:4.6em 1fr;gap:.8em;color:var(--text)}
-.news li em{font-style:normal;color:var(--muted)}
-.news .scroll{overflow:auto;flex:1}
-.logo{position:absolute;left:62%;top:13%;width:24%;aspect-ratio:1/0.62;border:1px dashed #4a5270;border-radius:10px;display:grid;place-items:center;color:var(--muted)}
-.menu{position:absolute;left:62%;top:50%;width:24%;display:grid;gap:6px}
-.mbtn{display:flex;align-items:center;justify-content:space-between;padding:.85em 1.1em;border-radius:6px;background:var(--panel);border:1px solid var(--line);font-weight:600;font-size:1.1em;cursor:pointer;transition:border-color var(--t),background var(--t)}
-@supports (backdrop-filter:blur(1px)){.mbtn{backdrop-filter:blur(10px)}}
-.mbtn .k{font-weight:500;color:var(--muted);font-size:.85em}
-.mbtn:hover,.mbtn.cur{border-color:var(--ember);background:rgba(255,143,74,.12)}
-.mbtn.quiet{background:transparent;border-color:transparent;color:var(--muted)}
-.bgs{position:absolute;right:2%;bottom:4%;display:flex;gap:6px}
-.bg{width:5.6cqw;aspect-ratio:16/10;border-radius:5px;border:1px solid var(--line);cursor:pointer}
-.bg[aria-pressed=true]{border:2px solid var(--ember)}
-.vers{position:absolute;left:3%;bottom:1.6%;color:var(--muted)}
-@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
-@media (max-width:700px){body{padding:16px 8px}}
+.logo{position:absolute;left:796px;top:96px;width:320px;height:200px;display:grid;place-items:center}
+.logo .mark{font:820 56px/56px var(--machine);font-stretch:125%;letter-spacing:-.01em}
+.logo small{position:absolute;bottom:0;color:var(--ash);font-size:11px}
+.menu{position:absolute;left:796px;top:336px;display:flex;flex-direction:column;align-items:flex-start;gap:0}
+.mbtn{background:none;border:0;font-size:24px;line-height:40px;cursor:pointer;text-align:left;text-shadow:0 2px 8px rgba(0,0,0,.5)}
+.mbtn small{font:500 12px/16px var(--text);color:var(--ash);margin-left:12px;font-stretch:100%}
+.news{left:40px;top:40px;width:560px;max-height:600px;display:flex;flex-direction:column}
+.news .h{padding:12px 16px;border-bottom:1px solid var(--line);font:720 14px/20px var(--text);font-stretch:125%}
+.news .scroll{overflow:auto;padding:4px 0 12px}
+.ver{display:flex;gap:12px;align-items:baseline;padding:12px 16px 4px}
+.ver b{font:800 16px/20px var(--text);font-stretch:125%}
+.ver span{color:var(--ash)}
+.news ul{list-style:none;padding:0 16px;display:grid;gap:4px}
+.news li{display:grid;grid-template-columns:72px 1fr;gap:12px;line-height:20px}
+.news li em{font-style:normal;color:var(--ash)}
+.bgs{position:absolute;right:24px;bottom:24px;display:flex;gap:8px}
+.bg{width:72px;height:44px;border-radius:4px;cursor:pointer;opacity:.55;transition:opacity var(--fast),transform var(--fast);border:1px solid var(--line);padding:0;background:none;overflow:hidden}
+.bg[aria-pressed=true]{opacity:1;transform:translateY(-4px)}
+.vers{position:absolute;left:40px;bottom:20px;color:var(--ash)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
-    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#0c1526"/><stop offset=".55" stop-color="#1d2a3e"/><stop offset=".8" stop-color="#7a4a2e"/><stop offset="1" stop-color="#c2703a"/>
-    </linearGradient>
-    <linearGradient id="sky2" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#05101a"/><stop offset=".6" stop-color="#0f2a33"/><stop offset="1" stop-color="#2d5a55"/>
-    </linearGradient>
-    <radialGradient id="lamp"><stop offset="0" stop-color="#ffb36b" stop-opacity=".55"/><stop offset="1" stop-color="#ffb36b" stop-opacity="0"/></radialGradient>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d0a16"/><stop offset=".55" stop-color="#22182e"/><stop offset=".82" stop-color="#5a2a22"/><stop offset="1" stop-color="#b5521f"/></linearGradient>
+    <linearGradient id="sky2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#07090f"/><stop offset=".6" stop-color="#0d1f24"/><stop offset="1" stop-color="#1f4a47"/></linearGradient>
     <symbol id="world" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice">
       <rect width="1280" height="720" fill="url(#sky)"/>
-      <circle cx="980" cy="430" r="38" fill="#ffcf8a" opacity=".85"/>
-      <path d="M0 470h80v-40h60v-30h90v50h70v-20h110v40h90v-60h80v30h120v-40h70v50h90v-20h100v40h80v-30h90v50h50V720H0z" fill="#1a1f2b"/>
-      <path d="M0 540h120v-30h140v20h120v-40h160v30h110v-20h150v40h130v-30h140v20h110v-10h80V720H0z" fill="#121620"/>
-      <path d="M0 610h200v-20h180v30h240v-20h200v20h220v-30h240V720H0z" fill="#0b0e15"/>
-      <rect x="250" y="450" width="10" height="70" fill="#0b0e15"/><rect x="236" y="430" width="38" height="28" fill="#0b0e15"/>
-      <circle cx="255" cy="444" r="70" fill="url(#lamp)"/>
-      <g fill="#0f121a"><rect x="770" y="330" width="34" height="34"/><rect x="766" y="364" width="42" height="64"/><rect x="772" y="428" width="14" height="60"/><rect x="788" y="428" width="14" height="60"/></g>
+      <rect x="956" y="404" width="56" height="56" fill="#ffb066" opacity=".9"/>
+      <path d="M0 470h80v-40h60v-30h90v50h70v-20h110v40h90v-60h80v30h120v-40h70v50h90v-20h100v40h80v-30h90v50h50V720H0z" fill="#1c1524"/>
+      <path d="M0 540h120v-30h140v20h120v-40h160v30h110v-20h150v40h130v-30h140v20h110v-10h80V720H0z" fill="#140f1a"/>
+      <path d="M0 610h200v-20h180v30h240v-20h200v20h220v-30h240V720H0z" fill="#0c0911"/>
+      <rect x="250" y="452" width="8" height="68" fill="#0c0911"/><rect x="240" y="436" width="28" height="20" fill="#ff8f4a" opacity=".85"/>
+      <g fill="#0f0b14"><rect x="774" y="300" width="32" height="32"/><rect x="770" y="332" width="40" height="64"/><rect x="776" y="396" width="14" height="96"/><rect x="792" y="396" width="14" height="96"/></g>
     </symbol>
     <symbol id="world2" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice">
       <rect width="1280" height="720" fill="url(#sky2)"/>
-      <g fill="#9fe3d6" opacity=".5"><rect x="120" y="80" width="2" height="2"/><rect x="420" y="140" width="2" height="2"/><rect x="760" y="60" width="2" height="2"/><rect x="1010" y="120" width="2" height="2"/><rect x="1180" y="40" width="2" height="2"/></g>
-      <path d="M0 500h140v-60h100v40h160v-90h120v70h140v-40h180v60h130v-30h120v50h190V720H0z" fill="#0b1a20"/>
-      <path d="M0 590h260v-30h220v20h300v-40h260v30h240V720H0z" fill="#06100f"/>
-      <rect x="600" y="360" width="80" height="140" fill="#0b1a20"/><rect x="618" y="380" width="14" height="22" fill="#ff8f4a" opacity=".7"/><rect x="648" y="420" width="14" height="22" fill="#ff8f4a" opacity=".5"/>
+      <path d="M0 500h140v-60h100v40h160v-90h120v70h140v-40h180v60h130v-30h120v50h190V720H0z" fill="#0b161b"/>
+      <path d="M0 590h260v-30h220v20h300v-40h260v30h240V720H0z" fill="#060d0f"/>
+      <rect x="600" y="360" width="80" height="140" fill="#0b161b"/><rect x="616" y="380" width="16" height="24" fill="#5fe0d8" opacity=".6"/><rect x="648" y="420" width="16" height="24" fill="#5fe0d8" opacity=".4"/>
     </symbol>
+    <!-- Icon set: 16 grid, strokes on whole/half units, 0/45/90 only, one chamfered corner each -->
+    <symbol id="i-hud" viewBox="0 0 16 16"><path d="M2 3h9l3 3v7H2z M5 7h4 M5 10h6"/></symbol>
+    <symbol id="i-world" viewBox="0 0 16 16"><path d="M1 13l4-6 3 3 3-5 4 8z"/></symbol>
+    <symbol id="i-combat" viewBox="0 0 16 16"><path d="M2 6V2h4 M10 2h4v4 M14 10v4h-4 M6 14H2v-4 M8 7l1 1-1 1-1-1z"/></symbol>
+    <symbol id="i-stream" viewBox="0 0 16 16"><path d="M8 6l2 2-2 2-2-2z M4 4L1 8l3 4 M12 4l3 4-3 4"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 16 16"><path d="M5 2h6l3 3v6l-3 3H5l-3-3V5z M7 7h2v2H7z"/></symbol>
+    <symbol id="i-head" viewBox="0 0 16 16"><path d="M3 12V6l2-3h6l2 3v6 M6 9h4"/></symbol>
+    <symbol id="i-chest" viewBox="0 0 16 16"><path d="M2 5l3-2h6l3 2-1 3h-2v6H5V8H3z"/></symbol>
+    <symbol id="i-legs" viewBox="0 0 16 16"><path d="M4 2h8v4l-1 8H9V7H7v7H5L4 6z"/></symbol>
+    <symbol id="i-feet" viewBox="0 0 16 16"><path d="M3 4h3v6l1 2v2H2v-4z M10 4h3v6l1 2v2H9z"/></symbol>
+    <symbol id="i-cross" viewBox="0 0 16 16"><path d="M8 1v5 M8 10v5 M1 8h5 M10 8h5"/></symbol>
   </defs>
 </svg>
 
-<h2>1 Â· HUD in a fight (target locked, hit just landed)</h2>
-<section class="frame hit" aria-label="HUD mockup">
+<h2>HUD</h2>
+<div class="fit"><section class="frame" aria-label="HUD">
   <svg class="scene"><use href="#world"/></svg>
-  <div class="ui">
-    <div class="win wm">
-      <div class="seam" style="--v:68%" title="attack cooldown"><i></i></div>
-      <div class="row"><b>unique</b><span class="sep"></span><span><span class="num">238</span> fps</span><span><span class="num">21</span> ms</span><span class="num">01:42:10</span><span class="stream" title="Streamer mode: names hidden">â— live</span></div>
-    </div>
-    <div class="mods" aria-label="Active modules">
-      <span>Target lock</span><span>Item outlines</span><span>Waypoints</span><span>Zoom</span>
-    </div>
-    <dl class="win coords">
-      <dt>XYZ</dt><dd class="num">-1204 Â· 71 Â· 388</dd>
-      <dt>Facing</dt><dd>North-west</dd>
-      <dt>Biome</dt><dd>Cherry Grove</dd>
-      <dt>Day</dt><dd class="num">412 Â· 18:40</dd>
-    </dl>
-    <div class="win binds">
-      <div class="seam" style="--v:0%"><i></i></div>
-      <div class="h">Binds</div>
-      <div class="r"><span>Zoom</span><span class="key">C</span></div>
-      <div class="r"><span>Waypoint</span><span class="key">B</span></div>
-      <div class="r"><span>Overlay</span><span class="key">R-Shift</span></div>
-    </div>
-    <div class="win armor">
-      <div class="h">Armor</div>
-      <div class="r"><span class="ico">H</span><div class="bar"><i style="--v:82%"></i></div><span class="num">331</span></div>
-      <div class="r"><span class="ico">C</span><div class="bar"><i style="--v:64%"></i></div><span class="num">472</span></div>
-      <div class="r"><span class="ico">L</span><div class="bar low"><i style="--v:9%"></i></div><span class="num">44</span></div>
-      <div class="r"><span class="ico">B</span><div class="bar"><i style="--v:100%"></i></div><span class="num">429</span></div>
-    </div>
-    <div class="fx"><span>Speed II <span class="num">1:12</span></span><span>Strength <span class="num">0:38</span></span><span>Fire Res. <span class="num">6:59</span></span></div>
-    <div class="cross"></div>
-    <div class="lock"><b></b><b></b><b></b><b></b></div>
-    <div class="win tcard">
-      <div class="seam" style="--v:46%;" title="target HP"><i style="background:var(--danger)"></i></div>
-      <div class="r"><span class="name">Mirelle_</span><span class="num">3.1 m</span></div>
-      <div class="r" style="padding-top:0"><span><span class="num">9.2</span> HP</span><span style="color:var(--muted)">3 combo</span></div>
-    </div>
-    <div class="hotbar"><i></i><i class="sel"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="win wm">
+    <div class="seam" style="--v:68%"><i></i></div>
+    <div class="row"><span class="wordmark">unique</span><span><span class="num">238</span> fps</span><span><span class="num">21</span> ms</span><span class="num">1:42:10</span></div>
   </div>
-</section>
+  <div class="mods" aria-label="Modules on"><span class="w on">Lock</span><span class="w on">Outline</span><span class="w on">Mark</span><span class="w on">Zoom</span></div>
+  <dl class="win coords">
+    <dt>XYZ</dt><dd class="num">-1204 71 388</dd>
+    <dt>Facing</dt><dd>North-west</dd>
+    <dt>Biome</dt><dd>Cherry Grove</dd>
+    <dt>Day</dt><dd><span class="num">412</span> · <span class="num">18:40</span></dd>
+  </dl>
+  <div class="win armor">
+    <div class="arow"><svg class="ic"><use href="#i-head"/></svg><div class="bar"><i style="--v:82%"></i></div><span class="num">331</span></div>
+    <div class="arow"><svg class="ic"><use href="#i-chest"/></svg><div class="bar"><i style="--v:64%"></i></div><span class="num">472</span></div>
+    <div class="arow low"><svg class="ic"><use href="#i-legs"/></svg><div class="bar"><i style="--v:9%"></i></div><span class="num">44</span></div>
+    <div class="arow"><svg class="ic"><use href="#i-feet"/></svg><div class="bar"><i style="--v:100%"></i></div><span class="num">429</span></div>
+  </div>
+  <div class="fx"><span class="win">Speed II <span class="num">1:12</span></span><span class="win">Strength <span class="num">0:38</span></span><span class="win">Fire Resistance <span class="num">6:59</span></span></div>
+  <svg class="cross ic" style="stroke:var(--quartz)"><use href="#i-cross"/></svg>
+  <div class="lock"><b></b><b></b><b></b><b></b></div>
+  <div class="win tcard">
+    <div class="seam" style="--v:46%"><i style="background:var(--blood)"></i></div>
+    <div class="row"><span class="tname">Mirelle_</span><span class="num">3.1 m</span></div>
+    <div class="row"><span><span class="num">9.2</span> HP</span><span>3 hits</span></div>
+  </div>
+  <div class="hotbar"><i></i><i class="cur"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+</section></div>
 
-<h2>2 Â· In-game overlay (R-Shift, game keeps running behind)</h2>
-<section class="frame" aria-label="Overlay mockup">
-  <svg class="scene blurred"><use href="#world"/></svg>
-  <div class="ui">
-    <div class="win ov" role="dialog" aria-label="Unique overlay">
-      <div class="seam" style="--v:77%" title="in-game time of day"><i></i></div>
-      <nav class="rail" role="tablist" aria-label="Categories">
-        <div class="tab" role="tab" aria-selected="true" tabindex="0" title="HUD"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M7 9h4M7 13h7"/></svg></div>
-        <div class="tab" role="tab" aria-selected="false" tabindex="-1" title="World"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 16l5-8 4 6 3-4 4 6z"/></svg></div>
-        <div class="tab" role="tab" aria-selected="false" tabindex="-1" title="Combat visuals"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4"/></svg></div>
-        <div class="tab" role="tab" aria-selected="false" tabindex="-1" title="Stream"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M6 6a8 8 0 000 12M18 6a8 8 0 010 12"/></svg></div>
-        <div class="tab" role="tab" aria-selected="false" tabindex="-1" title="Profiles"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 6h14M5 12h14M5 18h9"/></svg></div>
-        <div class="tab" role="tab" aria-selected="false" tabindex="-1" title="Settings" style="margin-top:auto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg></div>
-      </nav>
-      <div class="head"><span class="title">HUD</span><input class="search" placeholder="Search" aria-label="Search modules"><span class="profile">PvP</span></div>
-      <div class="cols">
-        <div>
-          <fieldset class="grp"><legend>Target lock</legend>
-            <div class="opt" role="checkbox" aria-checked="true" tabindex="0"><span class="box"></span>Enabled<span class="sw" style="background:var(--ember)"></span></div>
-            <div class="opt"><span style="color:var(--muted)">Style</span><span class="dd">Corners</span></div>
-            <div class="tune" role="slider" tabindex="0" aria-label="Snap speed" aria-valuemin="0" aria-valuemax="100" aria-valuenow="60" style="--v:60%"><i></i><span><span>Snap speed</span><span class="num v">60</span></span></div>
-            <div class="opt" role="checkbox" aria-checked="true" tabindex="0"><span class="box"></span>Show distance</div>
-            <div class="opt" role="checkbox" aria-checked="false" tabindex="0"><span class="box"></span>Show armor</div>
-          </fieldset>
-          <fieldset class="grp" style="margin-top:14px"><legend>Hit feedback</legend>
-            <div class="opt" role="checkbox" aria-checked="true" tabindex="0"><span class="box"></span>Flash seam and brackets<span class="sw" style="background:var(--danger)"></span></div>
-            <div class="opt" role="checkbox" aria-checked="true" tabindex="0"><span class="box"></span>Card nudge</div>
-            <div class="tune" role="slider" tabindex="0" aria-label="Strength" aria-valuemin="0" aria-valuemax="100" aria-valuenow="25" style="--v:25%"><i></i><span><span>Strength</span><span class="num v">25</span></span></div>
-          </fieldset>
-        </div>
-        <div>
-          <fieldset class="grp"><legend>Module list</legend>
-            <div class="opt" role="checkbox" aria-checked="true" tabindex="0"><span class="box"></span>Enabled</div>
-            <div class="opt"><span style="color:var(--muted)">Sort</span><span class="dd">By width</span></div>
-            <div class="opt" role="checkbox" aria-checked="false" tabindex="0"><span class="box"></span>Hide while streaming</div>
-          </fieldset>
-          <fieldset class="grp" style="margin-top:14px"><legend>Watermark</legend>
-            <div class="opt" role="checkbox" aria-checked="true" tabindex="0"><span class="box"></span>FPS and ping</div>
-            <div class="opt" role="checkbox" aria-checked="true" tabindex="0"><span class="box"></span>Session time</div>
-            <div class="opt"><span style="color:var(--muted)">Seam shows</span><span class="dd">Attack cooldown</span></div>
-            <div class="tune" role="slider" tabindex="0" aria-label="Background opacity" aria-valuemin="0" aria-valuemax="100" aria-valuenow="78" style="--v:78%"><i></i><span><span>Background</span><span class="num v">78</span></span></div>
-          </fieldset>
-        </div>
-      </div>
-      <div class="foot"><span>Profile saved</span><button class="btn">Edit layout</button></div>
+<h2>Overlay</h2>
+<div class="fit"><section class="frame" aria-label="Overlay">
+  <svg class="scene"><use href="#world"/></svg>
+  <div class="dim"></div>
+  <div class="win ov" role="dialog" aria-label="Unique">
+    <div class="seam" style="--v:77%"><i></i></div>
+    <nav class="rail" role="tablist">
+      <button class="tab" role="tab" aria-selected="false" aria-label="HUD" data-c="HUD"><svg class="ic"><use href="#i-hud"/></svg></button>
+      <button class="tab" role="tab" aria-selected="false" aria-label="World" data-c="World"><svg class="ic"><use href="#i-world"/></svg></button>
+      <button class="tab" role="tab" aria-selected="true" aria-label="Combat" data-c="Combat"><svg class="ic"><use href="#i-combat"/></svg></button>
+      <button class="tab" role="tab" aria-selected="false" aria-label="Stream" data-c="Stream"><svg class="ic"><use href="#i-stream"/></svg></button>
+      <button class="tab last" role="tab" aria-selected="false" aria-label="Settings" data-c="Settings"><svg class="ic"><use href="#i-gear"/></svg></button>
+    </nav>
+    <div class="head"><span class="title" id="cat">Combat</span><input class="search" placeholder="Search" aria-label="Search"></div>
+    <div class="mlist" role="list">
+      <div class="mrow" role="listitem" tabindex="0" aria-current="true"><span class="w on">Lock</span><span class="key">R</span></div>
+      <div class="mrow" role="listitem" tabindex="0"><span class="w on">Flash hits</span></div>
+      <div class="mrow" role="listitem" tabindex="0"><span class="w">Count hits</span></div>
+      <div class="mrow" role="listitem" tabindex="0"><span class="w">Draw crosshair</span></div>
+      <div class="mrow" role="listitem" tabindex="0"><span class="w">Warn low armor</span></div>
+      <div class="mrow" role="listitem" tabindex="0"><span class="w on">Track effects</span></div>
+    </div>
+    <div class="pane">
+      <h3>Lock</h3>
+      <div class="opt bindrow"><span class="label">Bind</span><span><span class="key">R</span> <span class="label">toggle</span></span></div>
+      <div class="opt"><span class="label">Style</span><span class="seg"><button class="w on">Corners</button><button class="w">Box</button></span></div>
+      <div class="opt"><span class="label">Color</span><span class="sw" style="background:var(--blood)"></span></div>
+      <div class="tune" role="slider" tabindex="0" aria-label="Snap speed" aria-valuemin="0" aria-valuemax="100" aria-valuenow="60" style="--v:60%"><div class="fill"></div><div class="txt"><span>Snap speed</span><span class="num v">60</span></div></div>
+      <div class="sep"></div>
+      <button class="opt" aria-pressed="true"><span class="w on">Show distance</span></button>
+      <button class="opt" aria-pressed="false"><span class="w">Show armor</span></button>
+      <button class="opt" aria-pressed="true"><span class="w on">Show HP</span></button>
+      <button class="layout"><svg class="ic"><use href="#i-hud"/></svg>Move HUD</button>
     </div>
   </div>
-</section>
+</section></div>
 
-<h2>3 Â· Main menu</h2>
-<section class="frame" aria-label="Main menu mockup">
-  <svg class="scene"><use id="mmscene" href="#world2"/></svg>
-  <div class="ui">
-    <div class="win news">
-      <div class="seam" style="--v:100%"><i></i></div>
-      <div class="head"><span class="title">What changed</span></div>
-      <div class="scroll">
-        <div class="ver"><b>0.3</b><span>Dec 20</span></div>
-        <ul>
-          <li><em>HUD</em>Target card now nudges on hit instead of shaking the whole screen</li>
-          <li><em>Overlay</em>Sliders: drag anywhere on the row</li>
-          <li><em>Menu</em>Two new shader backgrounds</li>
-        </ul>
-        <div class="ver"><b>0.2</b><span>Dec 12</span></div>
-        <ul>
-          <li><em>HUD</em>Armor bars turn red under 10%</li>
-          <li><em>World</em>Item outlines use the rune color</li>
-        </ul>
-        <div class="ver"><b>0.1</b><span>Dec 3</span></div>
-        <ul>
-          <li><em>HUD</em>Watermark, coordinates, armor and effects</li>
-          <li><em>Overlay</em>Opens on R-Shift over the running game</li>
-        </ul>
-      </div>
+<h2>Main menu</h2>
+<div class="fit"><section class="frame" aria-label="Main menu">
+  <svg class="scene"><use id="mm" href="#world2"/></svg>
+  <div class="win news">
+    <div class="seam" style="--v:100%"><i></i></div>
+    <div class="h">What changed</div>
+    <div class="scroll">
+      <div class="ver"><b>0.3</b><span>Dec 20</span></div>
+      <ul>
+        <li><em>HUD</em>Target card nudges on a hit instead of shaking the screen</li>
+        <li><em>Overlay</em>Drag anywhere on a row to set a value</li>
+        <li><em>Menu</em>Two new backgrounds</li>
+      </ul>
+      <div class="ver"><b>0.2</b><span>Dec 12</span></div>
+      <ul>
+        <li><em>HUD</em>Armor turns red under 10%</li>
+        <li><em>World</em>Item outlines in lava orange</li>
+      </ul>
+      <div class="ver"><b>0.1</b><span>Dec 3</span></div>
+      <ul>
+        <li><em>HUD</em>Watermark, coordinates, armor and effects</li>
+        <li><em>Overlay</em>Right Shift opens it over the game</li>
+      </ul>
     </div>
-    <div class="logo">logo Â· Blender animation goes here</div>
-    <div class="menu">
-      <div class="mbtn cur" tabindex="0">Multiplayer<span class="k">Hypixel Â· last played</span></div>
-      <div class="mbtn" tabindex="0">Singleplayer</div>
-      <div class="mbtn" tabindex="0">Unique</div>
-      <div class="mbtn" tabindex="0">Options</div>
-      <div class="mbtn quiet" tabindex="0">Quit</div>
-    </div>
-    <div class="bgs" role="group" aria-label="Background">
-      <svg class="bg" aria-pressed="true" tabindex="0" data-s="#world2"><use href="#world2"/></svg>
-      <svg class="bg" aria-pressed="false" tabindex="0" data-s="#world"><use href="#world"/></svg>
-    </div>
-    <div class="vers">Unique 0.3 alpha Â· Minecraft 1.21.11</div>
   </div>
-</section>
+  <div class="logo"><span class="mark">unique</span><small>Blender intro goes here</small></div>
+  <nav class="menu">
+    <button class="mbtn w on">Play online<small>Hypixel</small></button>
+    <button class="mbtn w">Play offline</button>
+    <button class="mbtn w">Open Unique</button>
+    <button class="mbtn w">Change settings</button>
+    <button class="mbtn w">Quit</button>
+  </nav>
+  <div class="bgs" role="group" aria-label="Background">
+    <button class="bg" aria-pressed="true" data-s="#world2" aria-label="Soul valley"><svg width="72" height="44"><use href="#world2"/></svg></button>
+    <button class="bg" aria-pressed="false" data-s="#world" aria-label="Lava dusk"><svg width="72" height="44"><use href="#world"/></svg></button>
+  </div>
+  <div class="vers">0.3 alpha · 1.21.11</div>
+</section></div>
 
 <script>
-// ?f=1..3 shows one frame edge to edge, for exporting screenshots
+// Scale each 1280x720 frame to its box
+const fitAll=()=>document.querySelectorAll('.fit').forEach(b=>{b.firstElementChild.style.transform=`scale(${b.clientWidth/1280})`});
+addEventListener('resize',fitAll);fitAll();
+// ?f=1..3 shows one frame alone, for screenshots
 const only=new URLSearchParams(location.search).get('f');
-if(only){document.querySelectorAll('h2').forEach(h=>h.remove());document.querySelectorAll('.frame').forEach((f,i)=>{if(i+1!=only)f.remove();else f.style.borderRadius='0'});document.body.style.padding='0';document.body.style.display='block'}
-document.querySelectorAll('.opt[role=checkbox]').forEach(o=>{
-  const t=()=>o.setAttribute('aria-checked',o.getAttribute('aria-checked')!=='true');
-  o.addEventListener('click',t);o.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();t()}});
+if(only){document.querySelectorAll('h2').forEach(h=>h.remove());document.querySelectorAll('.fit').forEach((f,i)=>{if(i+1!=only)f.remove();else{f.style.width='1280px';f.firstElementChild.style.borderRadius='0'}});document.body.style.padding='0';fitAll()}
+
+// Module rows: click toggles, the word itself changes
+document.querySelectorAll('.mrow').forEach(r=>{
+  const flip=()=>r.querySelector('.w').classList.toggle('on');
+  r.addEventListener('click',flip);r.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();flip()}});
 });
+document.querySelectorAll('button.opt').forEach(b=>b.addEventListener('click',()=>{const on=b.querySelector('.w').classList.toggle('on');b.setAttribute('aria-pressed',on)}));
+document.querySelectorAll('.seg').forEach(s=>s.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{s.querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on')})));
 document.querySelectorAll('.tune').forEach(s=>{
   const set=v=>{v=Math.max(0,Math.min(100,Math.round(v)));s.style.setProperty('--v',v+'%');s.setAttribute('aria-valuenow',v);s.querySelector('.v').textContent=v};
   const at=e=>{const r=s.getBoundingClientRect();set((e.clientX-r.left)/r.width*100)};
@@ -320,12 +300,13 @@ document.querySelectorAll('.tune').forEach(s=>{
   s.addEventListener('keydown',e=>{const v=+s.getAttribute('aria-valuenow');if(e.key==='ArrowRight')set(v+5);if(e.key==='ArrowLeft')set(v-5)});
 });
 document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
-  document.querySelectorAll('.tab').forEach(x=>{x.setAttribute('aria-selected','false');x.tabIndex=-1});
-  t.setAttribute('aria-selected','true');t.tabIndex=0;document.querySelector('.head .title').textContent=t.title;
+  document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected','false'));
+  t.setAttribute('aria-selected','true');document.getElementById('cat').textContent=t.dataset.c;
 }));
+document.querySelectorAll('.menu .mbtn').forEach(b=>b.addEventListener('mouseenter',()=>{document.querySelectorAll('.menu .mbtn').forEach(x=>x.classList.remove('on'));b.classList.add('on')}));
 document.querySelectorAll('.bg').forEach(b=>b.addEventListener('click',()=>{
   document.querySelectorAll('.bg').forEach(x=>x.setAttribute('aria-pressed','false'));
-  b.setAttribute('aria-pressed','true');document.getElementById('mmscene').setAttribute('href',b.dataset.s);
+  b.setAttribute('aria-pressed','true');document.getElementById('mm').setAttribute('href',b.dataset.s);
 }));
 </script>
 </body>

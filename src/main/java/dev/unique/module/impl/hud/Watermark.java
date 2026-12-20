@@ -7,7 +7,7 @@ import dev.unique.setting.BoolSetting;
 import dev.unique.setting.ModeSetting;
 import dev.unique.setting.NumberSetting;
 
-@ModuleInfo(name = "Watermark", category = Category.HUD, enabledByDefault = true, hiddenInList = true)
+@ModuleInfo(name = "Show watermark", category = Category.HUD, enabledByDefault = true, hiddenInList = true)
 public class Watermark extends Module {
 	final BoolSetting fpsAndPing = new BoolSetting("FPS and ping", true);
 	final BoolSetting sessionTime = new BoolSetting("Session time", true);

@@ -7,7 +7,7 @@ package dev.unique.module;
 public enum Category {
 	HUD("HUD", "hud"),
 	WORLD("World", "world"),
-	COMBAT_VISUALS("Combat visuals", "combat"),
+	COMBAT("Combat", "combat"),
 	STREAM("Stream", "stream");
 
 	private final String displayName;
