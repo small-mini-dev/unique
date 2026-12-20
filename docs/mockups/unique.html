@@ -51,25 +51,42 @@ h2{font-weight:500;color:var(--dim);width:min(1280px,96vw)}
 
 /* Overlay: one panel, text tabs, a list */
 .veil{position:absolute;inset:0;background:rgba(6,4,9,.35);backdrop-filter:blur(6px)}
-.ov{left:440px;top:140px;width:400px;padding:8px}
-.tabs{display:flex;gap:4px;padding:4px;margin-bottom:8px;position:relative}
-.tabs button{flex:1;height:32px;border-radius:var(--pill);color:var(--dim);position:relative;z-index:1;transition:color var(--t)}
-.tabs button[aria-selected=true]{color:var(--text)}
-.tabs .pill{position:absolute;top:4px;height:32px;border-radius:var(--pill);background:var(--glass-hi);transition:left var(--t),width var(--t)}
-.row{width:100%;height:44px;border-radius:var(--r-s);display:flex;align-items:center;justify-content:space-between;padding:0 16px;color:var(--dim);transition:background var(--t),color var(--t)}
-.row:hover{background:var(--glass)}
-.row[aria-pressed=true]{color:var(--text)}
-/* On = a small dot that grows into a filled circle; off = an empty ring */
-.dot{width:10px;height:10px;border-radius:50%;box-shadow:inset 0 0 0 1.5px currentColor;transition:box-shadow var(--t),background var(--t),transform var(--t)}
-.row[aria-pressed=true] .dot{background:var(--accent);box-shadow:inset 0 0 0 0 var(--accent);transform:scale(1.2)}
-.more{display:grid;grid-template-rows:0fr;transition:grid-template-rows 240ms var(--ease)}
-.more.open{grid-template-rows:1fr}
-.more>div{overflow:hidden}
-.set{padding:4px 16px 8px 28px;display:grid;gap:2px}
-.s{display:flex;justify-content:space-between;align-items:center;height:32px;color:var(--dim)}
+.ov{left:160px;top:96px;width:960px;height:528px;display:grid;grid-template-columns:200px 1fr 272px}
+.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+/* Left: categories with icons, one glass pill slides to the selected one */
+.side{padding:24px 12px;display:flex;flex-direction:column;gap:4px;position:relative}
+.side .brand{font:700 20px/24px var(--font);padding:0 12px 20px}
+.cat{height:44px;border-radius:var(--r-s);display:flex;align-items:center;gap:12px;padding:0 12px;color:var(--dim);position:relative;z-index:1;transition:color var(--t)}
+.cat:hover{color:var(--text)}
+.cat[aria-selected=true]{color:var(--text)}
+.cat .c{margin-left:auto;font-size:12px;color:var(--dim)}
+.side .hl{position:absolute;left:12px;right:12px;height:44px;border-radius:var(--r-s);background:var(--glass-hi);transition:top 220ms var(--ease)}
+/* Middle: modules as charge tiles */
+.mid{padding:24px 16px;border-left:1px solid rgba(255,255,255,.06);border-right:1px solid rgba(255,255,255,.06);display:flex;flex-direction:column;gap:16px}
+.mid h3{font:700 20px/24px var(--font)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+/* A tile charges up from the bottom when it turns on */
+.tile{height:112px;border-radius:var(--r-s);padding:12px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;text-align:left;color:var(--dim);
+  background:linear-gradient(to top,rgba(255,143,74,.22),rgba(255,143,74,.10)) no-repeat bottom/100% 0%,var(--glass);
+  transition:background-size 280ms var(--ease),color var(--t),transform var(--t);position:relative}
+.tile:hover{transform:translateY(-2px)}
+.tile[aria-pressed=true]{background-size:100% 100%,auto;color:var(--text)}
+.tile .ico{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--glass);transition:background var(--t),color var(--t)}
+.tile[aria-pressed=true] .ico{background:var(--accent);color:#1a1020}
+.tile .k{position:absolute;right:12px;top:12px;font-size:12px;color:var(--dim)}
+.tile.sel{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.35)}
+/* Right: settings of the selected tile slide in */
+.pane{padding:24px 20px;display:flex;flex-direction:column;gap:4px}
+.pane h4{font:700 16px/20px var(--font);display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.pane .body{animation:in 260ms var(--ease) both}
+.s{display:flex;justify-content:space-between;align-items:center;height:40px;color:var(--dim)}
 .s b{font-weight:500;color:var(--text)}
-.slide{height:4px;width:120px;border-radius:var(--pill);background:var(--glass-hi);position:relative}
+.slide{height:4px;width:112px;border-radius:var(--pill);background:var(--glass-hi);position:relative}
 .slide i{position:absolute;left:0;top:0;bottom:0;width:60%;border-radius:inherit;background:var(--text)}
+.sw{width:36px;height:20px;border-radius:var(--pill);background:var(--glass-hi);position:relative;transition:background var(--t)}
+.sw::after{content:"";position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;background:var(--text);transition:transform var(--t)}
+.sw[aria-checked=true]{background:var(--accent)}
+.sw[aria-checked=true]::after{transform:translateX(16px)}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
 /* Main menu: logo, four words, a quiet changelog */
@@ -101,8 +118,18 @@ h2{font-weight:500;color:var(--dim);width:min(1280px,96vw)}
       <path d="M0 500h140v-60h100v40h160v-90h120v70h140v-40h180v60h130v-30h120v50h190V720H0z" fill="#10222a"/>
       <path d="M0 590h260v-30h220v20h300v-40h260v30h240V720H0z" fill="#08141a"/>
     </symbol>
-  </defs>
-</svg>
+    <symbol id="i-hud" viewBox="0 0 20 20"><rect x="2.5" y="4" width="15" height="12" rx="4"/><path d="M6.5 8.5h4M6.5 11.5h7"/></symbol>
+    <symbol id="i-world" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7.5"/><path d="M2.5 10h15M10 2.5c2.2 2.2 3 4.7 3 7.5s-.8 5.3-3 7.5c-2.2-2.2-3-4.7-3-7.5s.8-5.3 3-7.5z"/></symbol>
+    <symbol id="i-combat" viewBox="0 0 20 20"><path d="M4 16 13 7M11 4.5l4.5 4.5M3.5 13.5l3 3M14 3l3 3"/></symbol>
+    <symbol id="i-stream" viewBox="0 0 20 20"><circle cx="10" cy="10" r="2"/><path d="M5.5 5.5a6.4 6.4 0 0 0 0 9M14.5 5.5a6.4 6.4 0 0 1 0 9"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 20 20"><circle cx="10" cy="10" r="2.5"/><path d="M10 2.5v2M10 15.5v2M2.5 10h2M15.5 10h2M4.7 4.7l1.4 1.4M13.9 13.9l1.4 1.4M4.7 15.3l1.4-1.4M13.9 6.1l1.4-1.4"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 20 20"><path d="M3 7V5.5A2.5 2.5 0 0 1 5.5 3H7M13 3h1.5A2.5 2.5 0 0 1 17 5.5V7M17 13v1.5a2.5 2.5 0 0 1-2.5 2.5H13M7 17H5.5A2.5 2.5 0 0 1 3 14.5V13"/><circle cx="10" cy="10" r="1.5"/></symbol>
+    <symbol id="i-flash" viewBox="0 0 20 20"><path d="M11 2.5 5 11h4.5L9 17.5 15 9h-4.5z"/></symbol>
+    <symbol id="i-count" viewBox="0 0 20 20"><path d="M5 4v12M9 4v12M13 4v12M3 13 17 7"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 20 20"><path d="M10 2.5 16 5v4.5c0 3.8-2.6 6.5-6 8-3.4-1.5-6-4.2-6-8V5z"/><path d="M10 7v4M10 13.5v.1"/></symbol>
+    <symbol id="i-ring" viewBox="0 0 20 20"><path d="M10 3a7 7 0 1 1-7 7"/><circle cx="10" cy="10" r="1.2"/></symbol>
+    <symbol id="i-reach" viewBox="0 0 20 20"><path d="M3 10h14M6 7l-3 3 3 3M14 7l3 3-3 3"/></symbol>
+  </defs></svg>
 
 <h2>HUD</h2>
 <div class="fit"><section class="frame" aria-label="HUD">
@@ -123,26 +150,36 @@ h2{font-weight:500;color:var(--dim);width:min(1280px,96vw)}
   <svg class="scene"><use href="#world"/></svg>
   <div class="veil"></div>
   <div class="glass ov in" role="dialog" aria-label="Unique">
-    <div class="tabs" role="tablist"><span class="pill"></span>
-      <button role="tab" aria-selected="false">HUD</button>
-      <button role="tab" aria-selected="false">World</button>
-      <button role="tab" aria-selected="true">Combat</button>
-      <button role="tab" aria-selected="false">Stream</button>
+    <nav class="side" role="tablist" aria-label="Categories"><span class="hl"></span>
+      <div class="brand">unique</div>
+      <button class="cat" role="tab" aria-selected="false"><svg class="ic"><use href="#i-hud"/></svg>HUD<span class="c n">6</span></button>
+      <button class="cat" role="tab" aria-selected="false"><svg class="ic"><use href="#i-world"/></svg>World<span class="c n">5</span></button>
+      <button class="cat" role="tab" aria-selected="true"><svg class="ic"><use href="#i-combat"/></svg>Combat<span class="c n">6</span></button>
+      <button class="cat" role="tab" aria-selected="false"><svg class="ic"><use href="#i-stream"/></svg>Stream<span class="c n">3</span></button>
+      <button class="cat" role="tab" aria-selected="false" style="margin-top:auto"><svg class="ic"><use href="#i-gear"/></svg>Settings</button>
+    </nav>
+    <div class="mid">
+      <h3 id="cat">Combat</h3>
+      <div class="grid">
+        <button class="tile sel" aria-pressed="true" data-m="Lock"><span class="ico"><svg class="ic"><use href="#i-lock"/></svg></span>Lock<span class="k">R</span></button>
+        <button class="tile" aria-pressed="true" data-m="Flash hits"><span class="ico"><svg class="ic"><use href="#i-flash"/></svg></span>Flash hits</button>
+        <button class="tile" aria-pressed="false" data-m="Count hits"><span class="ico"><svg class="ic"><use href="#i-count"/></svg></span>Count hits</button>
+        <button class="tile" aria-pressed="false" data-m="Warn low armor"><span class="ico"><svg class="ic"><use href="#i-shield"/></svg></span>Warn low armor</button>
+        <button class="tile" aria-pressed="true" data-m="Cooldown ring"><span class="ico"><svg class="ic"><use href="#i-ring"/></svg></span>Cooldown ring<span class="k">V</span></button>
+        <button class="tile" aria-pressed="false" data-m="Show reach"><span class="ico"><svg class="ic"><use href="#i-reach"/></svg></span>Show reach</button>
+      </div>
     </div>
-    <button class="row" aria-pressed="true" aria-expanded="true">Lock<span class="dot"></span></button>
-    <div class="more open"><div><div class="set">
-      <div class="s">Key<b>R</b></div>
-      <div class="s">Style<b>Corners</b></div>
-      <div class="s">Speed<span class="slide"><i></i></span></div>
-    </div></div></div>
-    <button class="row" aria-pressed="true" aria-expanded="false">Flash hits<span class="dot"></span></button>
-    <div class="more"><div><div class="set"><div class="s">Color<b>Red</b></div></div></div></div>
-    <button class="row" aria-pressed="false" aria-expanded="false">Count hits<span class="dot"></span></button>
-    <div class="more"><div><div class="set"><div class="s">Reset after<b>3 s</b></div></div></div></div>
-    <button class="row" aria-pressed="false" aria-expanded="false">Warn low armor<span class="dot"></span></button>
-    <div class="more"><div><div class="set"><div class="s">Below<b>10%</b></div></div></div></div>
-  </div>
-</section></div>
+    <aside class="pane">
+      <h4 id="pn"><svg class="ic"><use href="#i-lock"/></svg>Lock</h4>
+      <div class="body" id="pb">
+        <div class="s">Key<b>R</b></div>
+        <div class="s">Style<b>Corners</b></div>
+        <div class="s">Speed<span class="slide"><i></i></span></div>
+        <div class="s">Show distance<button class="sw" role="switch" aria-checked="true" aria-label="Show distance"></button></div>
+        <div class="s">Show HP<button class="sw" role="switch" aria-checked="false" aria-label="Show HP"></button></div>
+      </div>
+    </aside>
+  </div></section></div>
 
 <h2>Main menu</h2>
 <div class="fit"><section class="frame" aria-label="Main menu">
@@ -166,22 +203,17 @@ const fitAll=()=>document.querySelectorAll('.fit').forEach(b=>{b.firstElementChi
 addEventListener('resize',fitAll);fitAll();
 const only=new URLSearchParams(location.search).get('f');
 if(only){document.querySelectorAll('h2').forEach(h=>h.remove());document.querySelectorAll('.fit').forEach((f,i)=>{if(i+1!=only)f.remove();else{f.style.width='1280px';f.firstElementChild.style.borderRadius='0'}});document.body.style.padding='0';fitAll()}
-// Click toggles a module; right click (or Shift+Enter) opens its settings
-document.querySelectorAll('.row').forEach(r=>{
-  const more=r.nextElementSibling;
-  r.addEventListener('click',e=>{if(e.shiftKey)return;r.setAttribute('aria-pressed',r.getAttribute('aria-pressed')!=='true')});
-  const open=e=>{e.preventDefault();const o=more.classList.toggle('open');r.setAttribute('aria-expanded',o)};
-  r.addEventListener('contextmenu',open);
-  r.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.shiftKey)open(e)});
+// Category pill slides; tiles toggle on click and open settings on right click
+document.querySelectorAll('.side').forEach(s=>{const hl=s.querySelector('.hl');const place=b=>hl.style.top=b.offsetTop+'px';
+  s.querySelectorAll('.cat').forEach(b=>b.addEventListener('click',()=>{s.querySelectorAll('.cat').forEach(x=>x.setAttribute('aria-selected','false'));b.setAttribute('aria-selected','true');place(b);document.getElementById('cat').textContent=b.textContent.replace(/\d+$/,'').trim()}));
+  place(s.querySelector('[aria-selected=true]'))});
+document.querySelectorAll('.tile').forEach(t=>{
+  t.addEventListener('click',()=>t.setAttribute('aria-pressed',t.getAttribute('aria-pressed')!=='true'));
+  t.addEventListener('contextmenu',e=>{e.preventDefault();document.querySelectorAll('.tile').forEach(x=>x.classList.remove('sel'));t.classList.add('sel');
+    const pn=document.getElementById('pn');pn.lastChild.textContent=t.dataset.m;pn.querySelector('use').setAttribute('href',t.querySelector('use').getAttribute('href'));
+    const pb=document.getElementById('pb');pb.style.animation='none';pb.offsetHeight;pb.style.animation=''});
 });
-// Tabs: one sliding highlight
-document.querySelectorAll('.tabs').forEach(t=>{
-  const pill=t.querySelector('.pill');
-  const place=b=>{pill.style.left=b.offsetLeft+'px';pill.style.width=b.offsetWidth+'px'};
-  t.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{t.querySelectorAll('button').forEach(x=>x.setAttribute('aria-selected','false'));b.setAttribute('aria-selected','true');place(b)}));
-  place(t.querySelector('[aria-selected=true]'));
-});
-// Crosshair ring refills after each click, to show the motion
+document.querySelectorAll('.sw').forEach(w=>w.addEventListener('click',()=>w.setAttribute('aria-checked',w.getAttribute('aria-checked')!=='true')));// Crosshair ring refills after each click, to show the motion
 const arc=document.querySelector('.ring .arc');let c=0;
 setInterval(()=>{c=(c+6)%100;arc.setAttribute('stroke-dasharray',(75.4*Math.max(c,1)/100).toFixed(1)+' 75.4')},60);
 </script>

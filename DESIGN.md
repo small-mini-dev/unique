@@ -28,12 +28,16 @@ Mockup CSS `docs/mockups/unique.html` (`:root`) and Java `src/main/java/dev/uniq
 | hurt | `#FF4D6A` | target HP, low armor |
 
 ## Component catalog
-### Module row
-- 44 px row: name left, a dot right. Off: dim text, empty ring. On: text turns white, the ring fills orange and grows slightly. Click toggles, right click opens settings.
-### Settings
-- Slide open under the row (height animation), indented, 32 px lines: label dim, value white. Number = a thin 4 px track.
-### Tabs
-- Text only, one glass-hi pill slides under the selected tab.
+### Overlay window
+- 960×528 glass window in three columns: categories (200 px) | module tiles | settings pane (272 px). Hairline dividers at 6% white.
+### Category list
+- Icon + label + module count. One glass-hi highlight slides to the selected category (220 ms). Settings pinned to the bottom.
+### Module tile (charge tile)
+- 112 px tile in a 3-column grid: round icon top left, name bottom left, key top right. Turning on charges the tile: an orange tint fills it from the bottom up (280 ms) and the icon circle turns solid orange. Off: plain glass, dim text. Hover lifts 2 px. Click toggles, right click selects it and opens its settings.
+### Settings pane
+- Icon + module name, then 40 px rows: label dim, value white. Number = 4 px track, on/off = small orange switch. The rows fade up when another module is selected.
+### Icons
+- 20 grid, 1.8 stroke, round caps and joins. Categories: hud, world, combat (sword), stream, gear. Modules have their own glyph.
 ### HUD
 - Four things: watermark pill, text list of modules on, target card with an HP line, armor numbers. Crosshair = cooldown ring.
 ### Main menu
@@ -41,14 +45,15 @@ Mockup CSS `docs/mockups/unique.html` (`:root`) and Java `src/main/java/dev/uniq
 
 ## Signature ledger
 - Cooldown ring: the crosshair fills as the attack recharges (HUD).
-- Sliding tab pill (overlay).
+- Charge tiles: a module fills with orange from the bottom when it turns on (overlay).
 
 ## Decisions and rejections
 - 2026-12-20, rejected: Inter, because it is the stock AI font.
 - 2026-12-20, rejected: side bars and checkboxes on enabled modules, because they are added markers.
 - 2026-12-20, rejected: Mona Sans width-axis words, square rune icons, live seam: too busy.
 - 2026-12-20, rejected: quartz pills, icon rail, search, solid Play card: still too many elements for the user, who wants few elements, transparency and light motion.
+- 2026-12-20, rejected: the 400 px list-only overlay with text tabs, because it was too small and had no icons.
 - 2026-12-20, rejected: SF Pro, because its license forbids shipping it; Rubik is the user's pick.
 
 ## Sources
-- docs/mockups/unique.html | 2952ba2d7e67
+- docs/mockups/unique.html | 5db9e2508f46
