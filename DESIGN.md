@@ -60,6 +60,9 @@ Mockup CSS `docs/mockups/unique.html` (`:root`) and Java `src/main/java/dev/uniq
 ### Main menu
 - A moonlit block landscape spans the title screen. The supplied Unique mark sits beside the wordmark and also brands the overlay and HUD. The translucent buttons use a 16 px backdrop blur. Their surfaces grow 3.5% on hover and shrink 3% while pressed, with a fixed click target. The design changelog lists revisions on the right.
 
+### Native renderer
+- Java/Yarn adaptation of Noamm9/NVGRenderer at f4e8272, with NanoVG 3.3.3 and bundled static Rubik 500/700. The source and licensing are recorded in docs/renderer.md. Shapes and text use the NanoVG picture-in-picture pass. Backdrop blur remains a separate effect.
+
 ## Signature ledger
 - Item sprites in glass slots (HUD).
 - Charge tiles: a module fills with orange from the bottom when it turns on (overlay).

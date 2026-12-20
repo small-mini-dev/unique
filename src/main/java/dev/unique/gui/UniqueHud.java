@@ -1,5 +1,7 @@
 package dev.unique.gui;
 
+import dev.unique.render.NvgCanvas;
+
 import dev.unique.config.Checkpoints;
 import dev.unique.module.Module;
 import dev.unique.module.ModuleManager;
@@ -63,52 +65,57 @@ public final class UniqueHud {
 
 	public static void render(DrawContext ctx, MinecraftClient client) {
 		if (client.player == null || client.world == null || client.options.hudHidden || client.currentScreen != null) return;
-		int w = client.getWindow().getScaledWidth(), h = client.getWindow().getScaledHeight();
-		Watermark watermark = ModuleManager.get(Watermark.class);
-		int nextY = 7;
-		if (watermark != null && watermark.isEnabled()) nextY = watermark(ctx, client, w, nextY, watermark);
-		ModuleList moduleList = ModuleManager.get(ModuleList.class);
-		if (moduleList != null && moduleList.isEnabled()) {
-			for (Module module : ModuleManager.all()) {
-				if (!module.isEnabled() || module.hiddenInList()) continue;
-				int length = client.textRenderer.getWidth(module.name());
-				if (nextY > h / 3) break;
-				Glass.panel(ctx, w - length - 17, nextY, length + 10, 13, 5, Glass.RAISED);
-				ctx.drawText(client.textRenderer, module.name(), w - length - 12, nextY + 2, Glass.TEXT, false);
-				nextY += 15;
+		NvgCanvas.begin(ctx);
+		try {
+			int w = client.getWindow().getScaledWidth(), h = client.getWindow().getScaledHeight();
+			Watermark watermark = ModuleManager.get(Watermark.class);
+			int nextY = 7;
+			if (watermark != null && watermark.isEnabled()) nextY = watermark(ctx, client, w, nextY, watermark);
+			ModuleList moduleList = ModuleManager.get(ModuleList.class);
+			if (moduleList != null && moduleList.isEnabled()) {
+				for (Module module : ModuleManager.all()) {
+					if (!module.isEnabled() || module.hiddenInList()) continue;
+					int length = NvgCanvas.width(module.name());
+					if (nextY > h / 3) break;
+					Glass.panel(ctx, w - length - 17, nextY, length + 10, 13, 5, Glass.RAISED);
+					NvgCanvas.text(ctx, client.textRenderer, module.name(), w - length - 12, nextY + 2, Glass.TEXT, false);
+					nextY += 15;
+				}
 			}
-		}
-		HudWidgets widgets = ModuleManager.get(HudWidgets.class);
-		if (widgets == null || !widgets.isEnabled()) return;
-		int y = 7;
-		if (widgets.coordinates.on()) {
-			var pos = client.player.getBlockPos();
-			String text = "XYZ  " + pos.getX() + "  " + pos.getY() + "  " + pos.getZ();
-			int length = client.textRenderer.getWidth(text);
-			Glass.panel(ctx, 7, y, length + 12, 16, 5, Glass.RAISED);
-			ctx.drawText(client.textRenderer, text, 13, y + 4, Glass.TEXT, false);
-			y += 21;
-		}
-		var point = Checkpoints.tracked(client);
-		if (widgets.minimap.on()) {
-			minimap(ctx, client, 7, y, point);
-			y += MAP_SIZE + 5;
-		}
-		if (widgets.effects.on()) {
-			int row = y;
-			for (var effect : client.player.getStatusEffects()) {
-				if (row + 13 > h - 54) break;
-				String name = Text.translatable(effect.getTranslationKey()).getString();
-				int seconds = Math.max(0, effect.getDuration() / 20);
-				String time = effect.getDuration() < 0 ? "" : " " + seconds / 60 + ":" + String.format(java.util.Locale.ROOT, "%02d", seconds % 60);
-				Glass.panel(ctx, 7, row, client.textRenderer.getWidth(name + time) + 10, 12, 4, Glass.RAISED);
-				ctx.drawText(client.textRenderer, name + time, 12, row + 2, Glass.TEXT, false);
-				row += 14;
+			HudWidgets widgets = ModuleManager.get(HudWidgets.class);
+			if (widgets == null || !widgets.isEnabled()) return;
+			int y = 7;
+			if (widgets.coordinates.on()) {
+				var pos = client.player.getBlockPos();
+				String text = "XYZ  " + pos.getX() + "  " + pos.getY() + "  " + pos.getZ();
+				int length = NvgCanvas.width(text);
+				Glass.panel(ctx, 7, y, length + 12, 16, 5, Glass.RAISED);
+				NvgCanvas.text(ctx, client.textRenderer, text, 13, y + 4, Glass.TEXT, false);
+				y += 21;
 			}
+			var point = Checkpoints.tracked(client);
+			if (widgets.minimap.on()) {
+				minimap(ctx, client, 7, y, point);
+				y += MAP_SIZE + 5;
+			}
+			if (widgets.effects.on()) {
+				int row = y;
+				for (var effect : client.player.getStatusEffects()) {
+					if (row + 13 > h - 54) break;
+					String name = Text.translatable(effect.getTranslationKey()).getString();
+					int seconds = Math.max(0, effect.getDuration() / 20);
+					String time = effect.getDuration() < 0 ? "" : " " + seconds / 60 + ":" + String.format(java.util.Locale.ROOT, "%02d", seconds % 60);
+					Glass.panel(ctx, 7, row, NvgCanvas.width(name + time) + 10, 12, 4, Glass.RAISED);
+					NvgCanvas.text(ctx, client.textRenderer, name + time, 12, row + 2, Glass.TEXT, false);
+					row += 14;
+				}
+			}
+			if (widgets.compass.on() && w >= 390) compass(ctx, client, w / 2 - 54, 7, 108, point);
+			if (widgets.inventory.on()) inventory(ctx, client, w - 84, h - 34);
+			if (widgets.equipment.on()) equipment(ctx, client, 7, h - 27);
+		} finally {
+			NvgCanvas.end();
 		}
-		if (widgets.compass.on() && w >= 390) compass(ctx, client, w / 2 - 54, 7, 108, point);
-		if (widgets.inventory.on()) inventory(ctx, client, w - 84, h - 34);
-		if (widgets.equipment.on()) equipment(ctx, client, 7, h - 27);
 	}
 
 	private static int watermark(DrawContext ctx, MinecraftClient client, int width, int y, Watermark watermark) {
@@ -123,19 +130,19 @@ public final class UniqueHud {
 			long seconds = Math.max(0, (System.nanoTime() - sessionStarted) / 1_000_000_000L);
 			text += String.format(java.util.Locale.ROOT, "   %d:%02d", seconds / 60, seconds % 60);
 		}
-		int length = client.textRenderer.getWidth(text);
+		int length = NvgCanvas.width(text);
 		int x = width - length - 26;
 		int background = (int) Math.round(watermark.backgroundOpacity() * 200) << 24 | 0x241C30;
 		Glass.panel(ctx, x, y, length + 19, 16, 7, background);
 		Glass.logo(ctx, client, x + 3, y + 3, 10);
-		ctx.drawText(client.textRenderer, text, x + 15, y + 4, Glass.TEXT, false);
+		NvgCanvas.text(ctx, client.textRenderer, text, x + 15, y + 4, Glass.TEXT, false);
 		float fraction = switch (watermark.seamMode()) {
 			case "Attack cooldown" -> client.player.getAttackCooldownProgress(0);
 			case "Session hour" -> sessionStarted == 0 ? 0
 				: (System.nanoTime() - sessionStarted) % 3_600_000_000_000L / 3_600_000_000_000f;
 			default -> 0;
 		};
-		if (fraction > 0) ctx.fill(x + 7, y + 15, x + 7 + Math.round((length + 5) * fraction), y + 16, Palette.LAVA);
+		if (fraction > 0) NvgCanvas.fill(ctx, x + 7, y + 15, x + 7 + Math.round((length + 5) * fraction), y + 16, Palette.LAVA);
 		return y + 19;
 	}
 
@@ -148,14 +155,14 @@ public final class UniqueHud {
 				int color = TERRAIN[z * GRID + col];
 				if (color == 0) continue;
 				int px = x + inner + col * CELL, py = y + inner + z * CELL;
-				ctx.fill(px, py, px + CELL, py + CELL, color);
+				NvgCanvas.fill(ctx, px, py, px + CELL, py + CELL, color);
 			}
 		}
 		int cx = x + MAP_SIZE / 2, cy = y + MAP_SIZE / 2;
-		ctx.drawCenteredTextWithShadow(client.textRenderer, "N", cx, y + 4, Glass.TEXT);
-		ctx.drawCenteredTextWithShadow(client.textRenderer, "S", cx, y + MAP_SIZE - 11, Glass.DIM);
-		ctx.drawCenteredTextWithShadow(client.textRenderer, "W", x + 7, cy - 4, Glass.DIM);
-		ctx.drawCenteredTextWithShadow(client.textRenderer, "E", x + MAP_SIZE - 7, cy - 4, Glass.DIM);
+		NvgCanvas.centeredText(ctx, client.textRenderer, "N", cx, y + 4, Glass.TEXT);
+		NvgCanvas.centeredText(ctx, client.textRenderer, "S", cx, y + MAP_SIZE - 11, Glass.DIM);
+		NvgCanvas.centeredText(ctx, client.textRenderer, "W", x + 7, cy - 4, Glass.DIM);
+		NvgCanvas.centeredText(ctx, client.textRenderer, "E", x + MAP_SIZE - 7, cy - 4, Glass.DIM);
 		if (point != null) {
 			double dx = (point.x() - centerX) * (double) CELL / SAMPLE_STEP;
 			double dz = (point.z() - centerZ) * (double) CELL / SAMPLE_STEP;
@@ -166,8 +173,8 @@ public final class UniqueHud {
 		var matrices = ctx.getMatrices();
 		matrices.pushMatrix();
 		matrices.translate(cx, cy).rotate((float) Math.toRadians(client.player.getYaw() + 180));
-		for (int i = 0; i < 4; i++) ctx.fill(-i / 2, i - 4, i / 2 + 1, i - 3, Glass.TEXT);
-		ctx.fill(-2, 0, 3, 2, Glass.TEXT);
+		for (int i = 0; i < 4; i++) NvgCanvas.fill(ctx, -i / 2, i - 4, i / 2 + 1, i - 3, Glass.TEXT);
+		NvgCanvas.fill(ctx, -2, 0, 3, 2, Glass.TEXT);
 		matrices.popMatrix();
 	}
 
@@ -179,14 +186,14 @@ public final class UniqueHud {
 		int center = Math.round(yaw / 45);
 		for (int i = -1; i <= 1; i++) {
 			String heading = headings[Math.floorMod(center + i, headings.length)];
-			ctx.drawCenteredTextWithShadow(client.textRenderer, heading, x + w / 2 + i * w / 4, y + 5, i == 0 ? Glass.TEXT : Glass.DIM);
+			NvgCanvas.centeredText(ctx, client.textRenderer, heading, x + w / 2 + i * w / 4, y + 5, i == 0 ? Glass.TEXT : Glass.DIM);
 		}
 		if (point != null) {
 			double dx = point.x() + .5 - client.player.getX(), dz = point.z() + .5 - client.player.getZ();
 			float bearing = (float) Math.toDegrees(Math.atan2(-dx, dz));
 			float relative = Math.clamp(MathHelper.wrapDegrees(bearing - yaw) / 90, -1, 1);
 			int px = x + w / 2 + Math.round(relative * (w / 2 - 4));
-			ctx.fill(px - 1, y + 2, px + 2, y + 4, Palette.SOUL);
+			NvgCanvas.fill(ctx, px - 1, y + 2, px + 2, y + 4, Palette.SOUL);
 		}
 	}
 
@@ -209,7 +216,7 @@ public final class UniqueHud {
 			item(ctx, client, stack, px, y + 2, .75f);
 			if (stack.isDamageable() && stack.getMaxDamage() > 0) {
 				float remaining = 1 - stack.getDamage() / (float) stack.getMaxDamage();
-				ctx.fill(px, y + 16, px + Math.round(11 * remaining), y + 17, remaining < .1f ? Palette.BLOOD : Palette.SOUL);
+				NvgCanvas.fill(ctx, px, y + 16, px + Math.round(11 * remaining), y + 17, remaining < .1f ? Palette.BLOOD : Palette.SOUL);
 			}
 		}
 		item(ctx, client, client.player.getMainHandStack(), x + 55, y + 3, .70f);

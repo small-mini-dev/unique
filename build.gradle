@@ -10,6 +10,11 @@ base {
 }
 
 dependencies {
+	implementation include("org.lwjgl:lwjgl-nanovg:3.3.3")
+	runtimeOnly include("org.lwjgl:lwjgl-nanovg:3.3.3:natives-windows")
+	runtimeOnly include("org.lwjgl:lwjgl-nanovg:3.3.3:natives-linux")
+	runtimeOnly include("org.lwjgl:lwjgl-nanovg:3.3.3:natives-macos")
+	runtimeOnly include("org.lwjgl:lwjgl-nanovg:3.3.3:natives-macos-arm64")
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
 	mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
 	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"

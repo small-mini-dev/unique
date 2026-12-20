@@ -1,5 +1,7 @@
 package dev.unique.gui;
 
+import dev.unique.render.NvgCanvas;
+
 import com.google.gson.JsonObject;
 import dev.unique.config.Checkpoints;
 import dev.unique.config.ProfileManager;
@@ -94,29 +96,34 @@ public final class OverlayScreen extends Screen {
 
 	@Override
 	public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
-		Glass.panel(ctx, left(), top(), panelWidth(), panelHeight(), 10, 0xAD211A2B);
-		Glass.logo(ctx, client, left() + 9, top() + 8, 12);
-		label(ctx, "unique", left() + 26, top() + 10, Glass.TEXT, true, rail() - 30);
-		for (int i = 0; i < TABS.size(); i++) {
-			Tab entry = TABS.get(i);
-			Box row = tabBox(i);
-			row(ctx, row, entry.name, entry == tab, row.contains(mouseX, mouseY));
+		NvgCanvas.begin(ctx);
+		try {
+			Glass.panel(ctx, left(), top(), panelWidth(), panelHeight(), 10, 0xAD211A2B);
+			Glass.logo(ctx, client, left() + 9, top() + 8, 12);
+			label(ctx, "unique", left() + 26, top() + 10, Glass.TEXT, true, rail() - 30);
+			for (int i = 0; i < TABS.size(); i++) {
+				Tab entry = TABS.get(i);
+				Box row = tabBox(i);
+				row(ctx, row, entry.name, entry == tab, row.contains(mouseX, mouseY));
+			}
+			NvgCanvas.fill(ctx, left() + rail(), top() + 8, left() + rail() + 1, top() + panelHeight() - 8, 0x24FFFFFF);
+			label(ctx, tab.name, contentX(), top() + 11, Glass.TEXT, true, contentWidth());
+			if (tab.category != null) renderModules(ctx, mouseX, mouseY);
+			else if (profiles() || checkpoints()) renderCollections(ctx, mouseX, mouseY);
+			else if (tab.name.equals("Settings")) {
+				Box options = new Box(contentX(), contentY(), Math.min(115, contentWidth()), ROW);
+				row(ctx, options, "Minecraft options", false, options.contains(mouseX, mouseY));
+			} else if (client.player != null) {
+				label(ctx, client.player.getName().getString(), contentX(), contentY(), Glass.TEXT, true, contentWidth());
+				label(ctx, client.getCurrentServerEntry() == null ? "Singleplayer" : client.getCurrentServerEntry().address,
+					contentX(), contentY() + ROW, Glass.DIM, false, contentWidth());
+				row(ctx, new Box(contentX(), contentY() + ROW * 2, Math.min(145, contentWidth()), ROW),
+					"Preset: " + ProfileManager.current(), true, false);
+			}
+			super.render(ctx, mouseX, mouseY, delta);
+		} finally {
+			NvgCanvas.end();
 		}
-		ctx.fill(left() + rail(), top() + 8, left() + rail() + 1, top() + panelHeight() - 8, 0x24FFFFFF);
-		label(ctx, tab.name, contentX(), top() + 11, Glass.TEXT, true, contentWidth());
-		if (tab.category != null) renderModules(ctx, mouseX, mouseY);
-		else if (profiles() || checkpoints()) renderCollections(ctx, mouseX, mouseY);
-		else if (tab.name.equals("Settings")) {
-			Box options = new Box(contentX(), contentY(), Math.min(115, contentWidth()), ROW);
-			row(ctx, options, "Minecraft options", false, options.contains(mouseX, mouseY));
-		} else if (client.player != null) {
-			label(ctx, client.player.getName().getString(), contentX(), contentY(), Glass.TEXT, true, contentWidth());
-			label(ctx, client.getCurrentServerEntry() == null ? "Singleplayer" : client.getCurrentServerEntry().address,
-				contentX(), contentY() + ROW, Glass.DIM, false, contentWidth());
-			row(ctx, new Box(contentX(), contentY() + ROW * 2, Math.min(145, contentWidth()), ROW),
-				"Preset: " + ProfileManager.current(), true, false);
-		}
-		super.render(ctx, mouseX, mouseY, delta);
 	}
 
 	private Box tabBox(int index) {
@@ -149,13 +156,13 @@ public final class OverlayScreen extends Screen {
 			int sy = y + ROW * (i - settingsScroll + 1);
 			if (setting instanceof NumberSetting number) {
 				int trackWidth = paneWidth() - 12;
-				ctx.fill(paneX() + 6, sy + 15, paneX() + 6 + trackWidth, sy + 17, 0x34FFFFFF);
-				ctx.fill(paneX() + 6, sy + 15, paneX() + 6 + (int) (trackWidth * number.fraction()), sy + 17, Palette.LAVA);
+				NvgCanvas.fill(ctx, paneX() + 6, sy + 15, paneX() + 6 + trackWidth, sy + 17, 0x34FFFFFF);
+				NvgCanvas.fill(ctx, paneX() + 6, sy + 15, paneX() + 6 + (int) (trackWidth * number.fraction()), sy + 17, Palette.LAVA);
 				pair(ctx, sy, setting.name(), String.format(Locale.ROOT, "%.1f", number.get()), false);
 			} else if (setting instanceof BoolSetting bool) pair(ctx, sy, setting.name(), bool.on() ? "On" : "Off", bool.on());
 			else if (setting instanceof ColorSetting color) {
 				pair(ctx, sy, setting.name(), "", false);
-				ctx.fill(paneX() + paneWidth() - 19, sy + 5, paneX() + paneWidth() - 6, sy + 13, color.argb() | 0xFF000000);
+				NvgCanvas.fill(ctx, paneX() + paneWidth() - 19, sy + 5, paneX() + paneWidth() - 6, sy + 13, color.argb() | 0xFF000000);
 			} else pair(ctx, sy, setting.name(), String.valueOf(setting.get()), false);
 		}
 	}
@@ -234,16 +241,16 @@ public final class OverlayScreen extends Screen {
 
 	private void pair(DrawContext ctx, int y, String name, String value, boolean active) {
 		int maxValue = Math.max(18, paneWidth() * 48 / 100);
-		String right = textRenderer.trimToWidth(value, maxValue);
-		int x = paneX() + paneWidth() - textRenderer.getWidth(right) - 6;
+		String right = NvgCanvas.trim(value, maxValue);
+		int x = paneX() + paneWidth() - NvgCanvas.width(right) - 6;
 		label(ctx, name, paneX() + 6, y + 3, Glass.TEXT, false, x - paneX() - 17);
-		ctx.drawText(textRenderer, right, x, y + 3, active ? Palette.LAVA : Glass.DIM, false);
+		NvgCanvas.text(ctx, textRenderer, right, x, y + 3, active ? Palette.LAVA : Glass.DIM, false);
 	}
 
 	private void label(DrawContext ctx, String value, int x, int y, int color, boolean bold, int maxWidth) {
 		if (maxWidth <= 0) return;
-		Text text = Text.literal(textRenderer.trimToWidth(value, maxWidth));
-		ctx.drawText(textRenderer, bold ? text.copy().formatted(Formatting.BOLD) : text, x, y, color, false);
+		Text text = Text.literal(NvgCanvas.trim(value, maxWidth));
+		NvgCanvas.text(ctx, textRenderer, bold ? text.copy().formatted(Formatting.BOLD) : text, x, y, color, false);
 	}
 
 	@Override

@@ -56,6 +56,8 @@ Needs JDK 21 or newer.
 
 The jar lands in `build/libs/`. Put it in `.minecraft/mods` next to Fabric API. In game, Right Shift opens the overlay: left click a module to toggle it, right click to open its settings, click Bind and press a key (Esc clears it, right click switches toggle and hold).
 
+The custom interface uses a Java adaptation of NVGRenderer with NanoVG and bundled Rubik fonts. See [renderer integration](docs/renderer.md) for its source, licensing and current effect support.
+
 Use **Presets** to save and load named configurations. **Checkpoints** saves your current position for the current world and dimension. Click a checkpoint to track it on the compass and minimap. **Misc → Interface** contains the reduced-motion option.
 
 ## What's in the repo

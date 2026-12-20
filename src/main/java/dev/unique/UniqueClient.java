@@ -4,6 +4,8 @@ import dev.unique.config.ProfileManager;
 import dev.unique.gui.OverlayScreen;
 import dev.unique.gui.UniqueHud;
 import dev.unique.gui.UniqueTitleScreen;
+import dev.unique.render.NvgGuiRenderer;
+import net.fabricmc.fabric.api.client.rendering.v1.SpecialGuiElementRegistry;
 import dev.unique.module.ModuleManager;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
@@ -24,6 +26,7 @@ public final class UniqueClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
 		ModuleManager.init();
+		SpecialGuiElementRegistry.register(context -> new NvgGuiRenderer(context.vertexConsumers()));
 		ProfileManager.init();
 		HudElementRegistry.addLast(Identifier.of("unique", "hud"), (context, tick) ->
 			UniqueHud.render(context, MinecraftClient.getInstance()));

@@ -2,6 +2,7 @@ package dev.unique.gui;
 
 import java.io.IOException;
 import java.io.InputStream;
+import dev.unique.render.NvgCanvas;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
@@ -23,15 +24,7 @@ final class Glass {
 	private Glass() {}
 
 	static void panel(DrawContext ctx, int x, int y, int width, int height, int radius, int color) {
-		if (width <= 0 || height <= 0) return;
-		int r = Math.min(radius, Math.min(width, height) / 2);
-		ctx.fill(x, y + r, x + width, y + height - r, color);
-		for (int row = 0; row < r; row++) {
-			double offset = r - row - .5;
-			int inset = r - (int) Math.round(Math.sqrt(r * r - offset * offset));
-			ctx.fill(x + inset, y + row, x + width - inset, y + row + 1, color);
-			ctx.fill(x + inset, y + height - row - 1, x + width - inset, y + height - row, color);
-		}
+		NvgCanvas.panel(ctx, x, y, width, height, radius, color);
 	}
 
 	static void logo(DrawContext ctx, MinecraftClient client, int x, int y, int size) {
