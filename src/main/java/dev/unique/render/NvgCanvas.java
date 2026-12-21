@@ -204,7 +204,8 @@ public final class NvgCanvas {
 			return;
 		}
 		int canvasW = ctx.getScaledWindowWidth(), canvasH = ctx.getScaledWindowHeight();
-		record(ctx, radius, image -> {
+		float screenRadius=radius*(float)Math.sqrt(Math.abs(ctx.getMatrices().determinant()));
+        record(ctx, screenRadius, image -> {
 			try (var stack = MemoryStack.stackPush()) {
 				NanoVG.nvgBeginPath(vg);
 				NanoVG.nvgRoundedRect(vg, x, y, w, h, Math.clamp(r, 0f, Math.min(w, h) / 2f));

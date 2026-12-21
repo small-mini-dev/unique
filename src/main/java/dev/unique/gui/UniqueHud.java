@@ -165,12 +165,6 @@ public final class UniqueHud {
 			at += NvgCanvas.width(pingText);
 		}
 		if (!serverName.isEmpty()) NvgCanvas.text(ctx, client.textRenderer, serverName, at + 2, y + 4, DIM, false);
-		float fraction = switch (watermark.seamMode()) {
-			case "Attack cooldown" -> client.player.getAttackCooldownProgress(0);
-			case "Session hour" -> sessionStarted == 0 ? 0 : (now - sessionStarted) % 3_600_000_000_000L / 3_600_000_000_000f;
-			default -> 0;
-		};
-		if (fraction > 0) NvgCanvas.fill(ctx, x + 21, y + 15, x + 21 + Math.round((length - 27) * fraction), y + 16, Palette.LAVA);
 		return y + 24;
 	}
 
@@ -203,7 +197,7 @@ public final class UniqueHud {
 
 	private static void minimap(DrawContext ctx, MinecraftClient client, int x, int y, Checkpoints.Point point) {
 		int cx = x + MAP_SIZE / 2, cy = y + MAP_SIZE / 2;
-		NvgCanvas.glass(ctx, x, y, MAP_SIZE, MAP_SIZE, MAP_SIZE / 2, 8, GLASS);
+		NvgCanvas.glass(ctx, x, y, MAP_SIZE, MAP_SIZE, 10, 10, 0x24211C2C);
 		MAP.draw(ctx, client.world, client.player, cx, cy);
 		NvgCanvas.centeredText(ctx, client.textRenderer, "N", cx, y + 3, Glass.TEXT);
 		NvgCanvas.centeredText(ctx, client.textRenderer, "S", cx, y + MAP_SIZE - 12, DIM);

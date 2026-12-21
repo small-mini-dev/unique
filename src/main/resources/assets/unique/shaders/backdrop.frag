@@ -1,6 +1,9 @@
 #version 330 core
 uniform sampler2D source;
 uniform vec2 stepUv;
+uniform vec2 taps[32];
+uniform int pairCount;
+uniform float centerWeight;
 in vec2 uv;
 out vec4 color;
 
@@ -9,12 +12,11 @@ void main() {
         color = vec4(texture(source, uv).rgb, 1.0);
         return;
     }
-    // One axis of a normalized nine-sample kernel. A half-resolution target
-    // and bilinear sampling keep the capture and repeated passes inexpensive.
-    vec3 sum = texture(source, uv).rgb * 0.2270270270;
-    sum += (texture(source, uv + stepUv).rgb + texture(source, uv - stepUv).rgb) * 0.1945945946;
-    sum += (texture(source, uv + stepUv * 2.0).rgb + texture(source, uv - stepUv * 2.0).rgb) * 0.1216216216;
-    sum += (texture(source, uv + stepUv * 3.0).rgb + texture(source, uv - stepUv * 3.0).rgb) * 0.0540540541;
-    sum += (texture(source, uv + stepUv * 4.0).rgb + texture(source, uv - stepUv * 4.0).rgb) * 0.0162162162;
+    vec3 sum = texture(source, uv).rgb * centerWeight;
+    for (int i=0; i<32; i++) {
+        if (i>=pairCount) break;
+        vec2 offset=stepUv*taps[i].x;
+        sum += (texture(source,uv+offset).rgb + texture(source,uv-offset).rgb)*taps[i].y;
+    }
     color = vec4(sum, 1.0);
 }

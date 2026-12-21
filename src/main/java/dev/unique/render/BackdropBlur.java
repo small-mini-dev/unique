@@ -12,6 +12,8 @@ final class BackdropBlur {
 	private final int[] textures = new int[3];
 	private final int[] framebuffers = new int[3];
 	private int width, height, program, vao, sampler, image, stepUniform;
+	private int tapsUniform, countUniform, centerUniform;
+	private BlurKernel kernel=BlurKernel.of(1);
 
 	void capture(long vg, int sourceTexture, int frameWidth, int frameHeight) {
 		initialize();
@@ -20,9 +22,10 @@ final class BackdropBlur {
 	}
 
 	int blur(float radius, int logicalWidth, int logicalHeight) {
-		// The outer tap is at the requested radius in GUI units, not in raw framebuffer pixels.
-		draw(textures[CAPTURE], HORIZONTAL, radius / (4f * logicalWidth), 0);
-		draw(textures[HORIZONTAL], VERTICAL, 0, radius / (4f * logicalHeight));
+		// Cover every source texel. Sparse, radius-scaled taps produce a grid at large radii.
+		kernel=BlurKernel.of(radius*1.5f*(width/(float)logicalWidth+height/(float)logicalHeight));
+		draw(textures[CAPTURE], HORIZONTAL, 1f/width, 0);
+		draw(textures[HORIZONTAL], VERTICAL, 0, 1f/height);
 		return image;
 	}
 
@@ -42,6 +45,9 @@ final class BackdropBlur {
 		GL33C.glBindTexture(GL33C.GL_TEXTURE_2D, input);
 		GL33C.glBindSampler(0, sampler);
 		GL33C.glUniform2f(stepUniform, dx, dy);
+		GL33C.glUniform2fv(tapsUniform,kernel.taps());
+		GL33C.glUniform1i(countUniform,kernel.pairs());
+		GL33C.glUniform1f(centerUniform,kernel.center());
 		GL33C.glDrawArrays(GL33C.GL_TRIANGLES, 0, 3);
 	}
 
@@ -61,6 +67,9 @@ final class BackdropBlur {
 			GL33C.glUseProgram(candidate);
 			GL33C.glUniform1i(GL33C.glGetUniformLocation(candidate, "source"), 0);
 			stepUniform = GL33C.glGetUniformLocation(candidate, "stepUv");
+			tapsUniform=GL33C.glGetUniformLocation(candidate,"taps[0]");
+			countUniform=GL33C.glGetUniformLocation(candidate,"pairCount");
+			centerUniform=GL33C.glGetUniformLocation(candidate,"centerWeight");
 			vao = GL33C.glGenVertexArrays();
 			sampler = GL33C.glGenSamplers();
 			GL33C.glSamplerParameteri(sampler, GL33C.GL_TEXTURE_MIN_FILTER, GL33C.GL_LINEAR);

@@ -132,11 +132,11 @@ public final class OverlayScreen extends Screen {
 		mouseX = Math.round(mouseX / viewportScale);
 		mouseY = Math.round(mouseY / viewportScale);
 		NvgCanvas.begin(ctx);
-		NvgCanvas.glass(ctx, 0, 0, width, height, 0, 6, 0x59060409);
+		NvgCanvas.glass(ctx, 0, 0, width, height, 0, 3.75f * viewportScale, 0x59060409);
 		ctx.getMatrices().pushMatrix();
 		try {
 			ctx.getMatrices().scale(viewportScale);
-			NvgCanvas.glass(ctx, layout.x(), layout.y(), layout.w(), layout.h(), layout.corner(), 20, GLASS, .38f);
+			NvgCanvas.glass(ctx, layout.x(), layout.y(), layout.w(), layout.h(), layout.corner(), 12.5f, GLASS, .38f);
 			int brandX = layout.x() + layout.inset(), brandY = layout.innerTop();
 			int mark = 13;
 			Glass.logo(ctx, client, brandX, brandY, mark);
@@ -430,7 +430,7 @@ public final class OverlayScreen extends Screen {
 			if (flag(widgets, "enabled", false)) {
 				if (flag(settings, "Coordinates", true)) chip(ctx, panel, "XYZ", 10, 12, 0);
 				if (flag(settings, "Minimap", true) && panel.h() >= 65) {
-					Glass.panel(ctx, panel.x() + 10, panel.y() + 36, 20, 20, 10, GLASS_HI);
+					Glass.panel(ctx, panel.x() + 10, panel.y() + 36, 20, 20, 4, GLASS_HI);
 					label(ctx, "N", panel.x() + 17, panel.y() + 42, Glass.TEXT, true, 10);
 				}
 				if (flag(settings, "Effects", true)) chip(ctx, panel, "Effects", 10, 70, 0);

@@ -13,7 +13,7 @@ import net.minecraft.world.chunk.WorldChunk;
 /** Bounded sample of the client's already-loaded surface; no entities or chunk loads. */
 public final class SurfaceMap {
 	private static final int GRID = 17, STEP = 3, CELL = 3, PERIOD = 8;
-	private static final double RADIUS = 24.5;
+	private static final double HALF_SIZE = 25, CORNER = 6;
 	private final int[] terrain = new int[GRID * GRID];
 	private ClientWorld world;
 	private ClientPlayerEntity player;
@@ -77,7 +77,9 @@ public final class SurfaceMap {
 			if (color == 0) continue;
 			int px = (int) Math.round((x - GRID / 2) * CELL + shiftX * CELL / STEP - CELL / 2.0);
 			int py = (int) Math.round((z - GRID / 2) * CELL + shiftZ * CELL / STEP - CELL / 2.0);
-			if (!HudGeometry.insideCircle(px + CELL / 2.0, py + CELL / 2.0, CELL / 2.0, RADIUS)) continue;
+			double fx=Math.abs(px+CELL/2.0)+CELL/2.0, fy=Math.abs(py+CELL/2.0)+CELL/2.0;
+            double qx=Math.max(0,fx-(HALF_SIZE-CORNER)), qy=Math.max(0,fy-(HALF_SIZE-CORNER));
+            if(fx>HALF_SIZE || fy>HALF_SIZE || qx*qx+qy*qy>CORNER*CORNER) continue;
 			NvgCanvas.fill(ctx, cx + px, cy + py, cx + px + CELL, cy + py + CELL, color);
 		}
 	}
