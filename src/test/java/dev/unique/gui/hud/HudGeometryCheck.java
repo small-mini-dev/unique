@@ -38,8 +38,8 @@ public final class HudGeometryCheck {
 		check(!HudGeometry.insideCircle(23.5, 0, 1.5, 24.5), "cell leaks from face");
 		check(!HudGeometry.insideCircle(18, 18, 1.5, 24.5), "diagonal cell leaks from face");
 		near(HudGeometry.COLUMNS * HudGeometry.ROWS, 27);
-		near(HudGeometry.INVENTORY_WIDTH * HudGeometry.INVENTORY_SCALE * 2, 134.4);
-		near(HudGeometry.INVENTORY_HEIGHT * HudGeometry.INVENTORY_SCALE * 2, 48);
+		near(HudGeometry.INVENTORY_WIDTH * HudGeometry.INVENTORY_SCALE * 2, 218.4);
+		near(HudGeometry.INVENTORY_HEIGHT * HudGeometry.INVENTORY_SCALE * 2, 78);
 		near(HudGeometry.viewportScale(640, 360), 1);
 		near(HudGeometry.viewportScale(320, 180), .5);
 		near(HudGeometry.viewportScale(960, 360), 1);

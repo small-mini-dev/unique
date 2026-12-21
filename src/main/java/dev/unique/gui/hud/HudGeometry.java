@@ -5,7 +5,7 @@ public final class HudGeometry {
 	public static final int COLUMNS = 9, ROWS = 3, SLOT = 16, GAP = 2, INSET = 4;
 	public static final int INVENTORY_WIDTH = 2 * INSET + COLUMNS * SLOT + (COLUMNS - 1) * GAP;
 	public static final int INVENTORY_HEIGHT = 2 * INSET + ROWS * SLOT + (ROWS - 1) * GAP;
-	public static final float INVENTORY_SCALE = .4f;
+	public static final float INVENTORY_SCALE = .65f;
 
 	private HudGeometry() {}
 

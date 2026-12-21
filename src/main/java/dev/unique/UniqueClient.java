@@ -3,6 +3,10 @@ package dev.unique;
 import dev.unique.config.ProfileManager;
 import dev.unique.gui.OverlayScreen;
 import dev.unique.gui.UniqueHud;
+import dev.unique.gui.hud.TargetHudWidget;
+import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.util.ActionResult;
 import dev.unique.gui.UniqueTitleScreen;
 import dev.unique.module.ModuleManager;
 import dev.unique.render.NvgGuiRenderer;
@@ -32,6 +36,10 @@ public final class UniqueClient implements ClientModInitializer {
 		ModuleManager.init();
 		SpecialGuiElementRegistry.register(context -> new NvgGuiRenderer(context.vertexConsumers()));
 		ProfileManager.init();
+        AttackEntityCallback.EVENT.register((player, world, hand, entity, hit) -> {
+            if (world.isClient() && entity instanceof LivingEntity living) TargetHudWidget.track(MinecraftClient.getInstance(), living);
+            return ActionResult.PASS;
+        });
 		HudElementRegistry.replaceElement(VanillaHudElements.STATUS_EFFECTS, original -> (context, tick) -> {
 			var client = MinecraftClient.getInstance();
 			var widgets = ModuleManager.get(dev.unique.module.impl.hud.HudWidgets.class);

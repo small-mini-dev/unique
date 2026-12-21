@@ -215,7 +215,7 @@ public final class OverlayScreen extends Screen {
         return switch(module.name()) {case "Show watermark"->"Watermark";case "List modules"->"Module list";case "HUD widgets"->"Widgets";default->module.name();};
     }
     private static CategoryIcon moduleIcon(Module module) {
-        return switch(module.name()) {case "Lock"->CategoryIcon.LOCK;case "Zoom"->CategoryIcon.ZOOM;
+        return switch(module.name()) {case "Lock","Target HUD"->CategoryIcon.LOCK;case "Zoom"->CategoryIcon.ZOOM;
             case "Show watermark"->CategoryIcon.MARK;case "List modules"->CategoryIcon.LIST;default->CategoryIcon.HUD;};
     }
     private void renderHome(DrawContext ctx,int mx,int my) {
@@ -441,7 +441,8 @@ public final class OverlayScreen extends Screen {
 				}
 				if (flag(settings, "Inventory", true)) chip(ctx, panel, "Inventory", panel.w() - 10, panel.h() - 19, 2);
 			}
-			int rightY = 12;
+			if (enabled(data, "Target HUD")) chip(ctx, panel, "Target HP", panel.w() * 3 / 5, panel.h() / 2, 0);
+            int rightY = 12;
 			if (enabled(data, "Show watermark")) { chip(ctx, panel, "unique", panel.w() - 10, rightY, 2); rightY += 21; }
 			if (enabled(data, "List modules")) chip(ctx, panel, "Modules", panel.w() - 10, rightY, 2);
 		}

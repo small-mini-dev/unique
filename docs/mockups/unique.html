@@ -98,10 +98,10 @@ h2{font-weight:500;color:var(--dim);width:min(1280px,96vw)}
 .lock b:nth-child(2){right:0;top:0;border-left:0;border-bottom:0;border-top-right-radius:var(--r-xs)}
 .lock b:nth-child(3){left:0;bottom:0;border-right:0;border-top:0;border-bottom-left-radius:var(--r-xs)}
 .lock b:nth-child(4){right:0;bottom:0;border-left:0;border-top:0;border-bottom-right-radius:var(--r-xs)}
-.target{left:840px;top:300px;padding:12px;width:232px;display:flex;gap:12px;align-items:center}
-.target .face{width:48px;height:48px;border-radius:12px;overflow:hidden;flex:none;image-rendering:pixelated;animation:hitshake 2.4s infinite}
+.target{left:760px;top:384px;padding:14px;width:312px;height:90px;display:flex;gap:16px;align-items:center;background:rgba(33,28,44,.38)}
+.target .face{width:60px;height:60px;padding:6px;border-radius:14px;background:var(--glass);overflow:hidden;flex:none;image-rendering:pixelated}
 @keyframes hitshake{0%,92%,100%{transform:none;filter:none}94%{transform:translateX(-2px);filter:brightness(1.8) sepia(1) hue-rotate(-40deg) saturate(4)}96%{transform:translateX(2px)}}
-.target .tx{flex:1;display:grid;gap:6px;min-width:0}
+.target .tx{flex:1;display:grid;gap:8px;min-width:0;font-size:17px;line-height:20px}
 .target .r{display:flex;justify-content:space-between;align-items:center}
 .target .hpv{display:flex;align-items:center;gap:4px;font-weight:700}
 .hp{height:6px;border-radius:var(--pill);background:rgba(255,255,255,.12);position:relative;overflow:hidden}
@@ -130,10 +130,10 @@ h2{font-weight:500;color:var(--dim);width:min(1280px,96vw)}
 .np .t b,.np .t span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .np .bar{height:3px;border-radius:var(--pill);background:var(--glass-hi);margin-top:6px;overflow:hidden}
 .np .bar i{display:block;height:100%;width:38%;background:var(--text)}
-.inv{right:24px;bottom:24px;padding:3.2px;border-radius:var(--r-xs);display:grid;grid-template-columns:repeat(9,12.8px);gap:1.6px}
-.inv .slot{width:12.8px;height:12.8px;border-radius:3px}
-.inv .px{width:8px;height:8px}
-.inv .q{right:1px;font-size:6px;line-height:7px}
+.inv{right:24px;bottom:24px;padding:5.2px;border-radius:10.4px;display:grid;grid-template-columns:repeat(9,20.8px);gap:2.6px}
+.inv .slot{width:20.8px;height:20.8px;border-radius:4px}
+.inv .px{width:13px;height:13px}
+.inv .q{right:1.6px;font-size:9px;line-height:11px}
 .inv .dur{left:2px;right:2px;bottom:1px;height:1px}
 [hidden]{display:none!important}
 /* Overlay: one panel, text tabs, a list */
@@ -299,7 +299,7 @@ h2{font-weight:500;color:var(--dim);width:min(1280px,96vw)}
   *{animation:none!important;transition:none!important}
   .menu button .button-glass{transform:none!important}
 }
-</style>
+.target .hp .trail{display:none}.target .hp .now{width:46%;background:var(--accent)}</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -424,9 +424,9 @@ h2{font-weight:500;color:var(--dim);width:min(1280px,96vw)}
   <div class="glass target in" style="animation-delay:120ms">
     <span class="face"><svg viewBox="0 0 8 8" width="48" height="48" shape-rendering="crispEdges"><rect width="8" height="8" fill="#6b4a32"/><rect width="8" height="2" fill="#3b2617"/><rect y="2" width="1" height="1" fill="#3b2617"/><rect x="7" y="2" width="1" height="1" fill="#3b2617"/><rect x="1" y="3" width="2" height="1" fill="#fff"/><rect x="5" y="3" width="2" height="1" fill="#fff"/><rect x="2" y="3" width="1" height="1" fill="#3c5aa6"/><rect x="5" y="3" width="1" height="1" fill="#3c5aa6"/><rect x="3" y="5" width="2" height="1" fill="#4a2f1e"/></svg></span>
     <div class="tx">
-      <div class="r"><b style="font-weight:700">Mirelle_</b><span class="hpv n">9.2 <span class="d" style="font-weight:500">/ 20</span></span></div>
+      <div class="r"><b style="font-weight:700">Mirelle_</b></div><div class="r"><span class="d">2.0 m</span><span class="n">9.2 HP</span></div>
       <div class="hp"><span class="trail"></span><span class="now"></span></div>
-      <div class="tarm"><svg><use href="#px-helm"/></svg><svg><use href="#px-chest"/></svg><svg><use href="#px-legs"/></svg><svg><use href="#px-boots"/></svg></div>
+
     </div>
   </div>
 
@@ -491,7 +491,7 @@ h2{font-weight:500;color:var(--dim);width:min(1280px,96vw)}
         <button class="tile" aria-pressed="true" data-m="Coordinates"><span class="ico"><svg class="ic"><use href="#i-pin"/></svg></span>Coordinates</button>
         <button class="tile" aria-pressed="true" data-m="Minimap"><span class="ico"><svg class="ic"><use href="#i-map"/></svg></span>Minimap</button>
         <button class="tile" aria-pressed="true" data-m="Effects"><span class="ico"><svg class="ic"><use href="#i-flask"/></svg></span>Effects</button>
-        <button class="tile" aria-pressed="true" data-m="Target card"><span class="ico"><svg class="ic"><use href="#i-lock"/></svg></span>Target card</button>
+        <button class="tile" aria-pressed="true" data-m="Target HUD"><span class="ico"><svg class="ic"><use href="#i-lock"/></svg></span>Target HUD</button>
         <button class="tile" aria-pressed="true" data-m="Damage numbers"><span class="ico"><svg class="ic"><use href="#i-flash"/></svg></span>Damage numbers</button>
         <button class="tile" aria-pressed="true" data-m="Armor"><span class="ico"><svg class="ic"><use href="#i-helm"/></svg></span>Armor</button>
         <button class="tile" aria-pressed="true" data-m="Held item"><span class="ico"><svg class="ic"><use href="#i-combat"/></svg></span>Held item</button>
@@ -533,7 +533,7 @@ h2{font-weight:500;color:var(--dim);width:min(1280px,96vw)}
           <span class="preview-widget right" data-hud="Watermark" style="--x:96%;--y:8%">unique</span>
           <span class="preview-widget right" data-hud="Module list" style="--x:96%;--y:22%">Modules</span>
           <span class="preview-widget" data-hud="Damage numbers" style="--x:60%;--y:35%">−2.5</span>
-          <span class="preview-widget" data-hud="Target card" style="--x:60%;--y:50%">Target HP</span>
+          <span class="preview-widget" data-hud="Target HUD" style="--x:60%;--y:50%">Target HP</span>
           <span class="preview-widget" data-hud="Held item" style="--x:4%;--y:73%">Held item</span>
           <span class="preview-widget" data-hud="Armor" style="--x:4%;--y:86%">Armor</span>
           <span class="preview-widget right" data-hud="Now playing" style="--x:96%;--y:73%">Now playing</span>
@@ -656,7 +656,7 @@ reduceMotion?.addEventListener('click', syncMotion);
 const hud = document.querySelector('.frame[aria-label="HUD"]');
 const hudPanels = {
   Watermark: '.wm', 'Module list': '.mods', Compass: '.compass, .wpname',
-  Coordinates: '.info', Minimap: '.map', Effects: '.fx', 'Target card': '.target, .lock',
+  Coordinates: '.info', Minimap: '.map', Effects: '.fx', 'Target HUD': '.target, .lock',
   'Damage numbers': '.dmg', Armor: '.armor', 'Held item': '.held',
   Inventory: '.inv', 'Now playing': '.np',
 };
@@ -748,7 +748,7 @@ if (configList) {
   const defaults = snapshot();
   const configs = new Map([
     ['PvP', defaults],
-    ['SMP', { ...defaults, 'v-mods/Lock': false, 'v-home/Lock': false, 'v-hud/Target card': false, 'v-hud/Damage numbers': false }],
+    ['SMP', { ...defaults, 'v-mods/Lock': false, 'v-home/Lock': false, 'v-hud/Target HUD': false, 'v-hud/Damage numbers': false }],
     ['Stream', { ...defaults, 'v-home/Hide names': true, 'v-hud/Coordinates': false, 'v-hud/Minimap': false, 'v-hud/Show server': false }],
   ]);
   const saved = new Map();

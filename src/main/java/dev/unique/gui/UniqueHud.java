@@ -6,6 +6,8 @@ import dev.unique.gui.hud.HudGeometry;
 import dev.unique.gui.hud.ItemWidgets;
 import dev.unique.gui.hud.SurfaceMap;
 import dev.unique.gui.hud.RadarWidget;
+import dev.unique.gui.hud.TargetHudWidget;
+import dev.unique.module.impl.hud.TargetHud;
 import dev.unique.module.Module;
 import dev.unique.module.ModuleManager;
 import dev.unique.module.impl.hud.HudWidgets;
@@ -38,6 +40,8 @@ public final class UniqueHud {
     public static long sessionSeconds() { return sessionStarted == 0 ? 0 : Math.max(0,(System.nanoTime()-sessionStarted)/1_000_000_000L); }
 
 	public static void tick(MinecraftClient client) {
+        TargetHud targetHud = ModuleManager.get(TargetHud.class);
+        TargetHudWidget.tick(client, targetHud != null && targetHud.isEnabled());
 		if (client.world != sessionWorld) {
 			if (sessionWorld == null && client.world != null) sessionStarted = System.nanoTime();
 			if (client.world == null) sessionStarted = 0;
@@ -77,6 +81,8 @@ public final class UniqueHud {
 			ModuleList moduleList = ModuleManager.get(ModuleList.class);
 			if (moduleList != null && moduleList.isEnabled()) modules(ctx, client, w, h, nextY, moduleList, now, motion);
 			else MODULE_APPEARED.clear();
+            TargetHud targetHud = ModuleManager.get(TargetHud.class);
+            if (targetHud != null && targetHud.isEnabled()) TargetHudWidget.draw(ctx, client, w, h, motion);
 			HudWidgets widgets = ModuleManager.get(HudWidgets.class);
 			if (widgets == null || !widgets.isEnabled()) return;
 			int y = EDGE;
