@@ -48,7 +48,7 @@ That's all. On startup the module appears in the overlay under its category with
 
 ## Building
 
-Needs JDK 21 or newer.
+Use JDK 25 or newer to run Gradle and Fabric Loom. The mod still targets Java 21.
 
 ```powershell
 .\gradlew.bat build
@@ -75,7 +75,7 @@ Use **Presets** to save and load named configurations. **Checkpoints** saves you
 
 - [x] Visual direction and visual base
 - [x] Module system with automatic overlay entries, binds and profiles
-- [ ] Render layer: rounded panels, blur, Rubik, charge tiles
+- [x] Render layer: rounded panels, blur, Rubik, charge tiles
 - [ ] HUD elements and the free layout editor
 - [ ] Styled overlay matching the mockup
 - [ ] Main menu: logo intro, shader backgrounds, changelog

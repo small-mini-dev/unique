@@ -15,7 +15,7 @@ final class Glass {
 	static final int SURFACE = 0x39211C2C;
 	static final int RAISED = 0x683F374A;
 	static final int SELECTED = 0x704F455C;
-	static final int TEXT = 0xFFF4F1F6;
+	static final int TEXT = Palette.TEXT;
 	static final int DIM = 0xFFC5BDCA;
 	private static final Identifier MARK = Identifier.of("unique", "gui/unique_mark");
 	private static final int MARK_SIZE = 128;
@@ -25,6 +25,11 @@ final class Glass {
 
 	static void panel(DrawContext ctx, int x, int y, int width, int height, int radius, int color) {
 		NvgCanvas.panel(ctx, x, y, width, height, radius, color);
+	}
+
+	static void frostedPanel(DrawContext ctx, int x, int y, int width, int height, int radius,
+			float blurRadius, int tint) {
+		NvgCanvas.glass(ctx, x, y, width, height, radius, blurRadius, tint);
 	}
 
 	static void logo(DrawContext ctx, MinecraftClient client, int x, int y, int size) {

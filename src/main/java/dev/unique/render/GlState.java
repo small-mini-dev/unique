@@ -8,6 +8,9 @@ final class GlState implements AutoCloseable {
 	private final int program = GL33C.glGetInteger(GL33C.GL_CURRENT_PROGRAM);
 	private final int vao = GL33C.glGetInteger(GL33C.GL_VERTEX_ARRAY_BINDING);
 	private final int arrayBuffer = GL33C.glGetInteger(GL33C.GL_ARRAY_BUFFER_BINDING);
+	private final int unpackBuffer = GL33C.glGetInteger(GL33C.GL_PIXEL_UNPACK_BUFFER_BINDING);
+	private final int drawFbo = GL33C.glGetInteger(GL33C.GL_DRAW_FRAMEBUFFER_BINDING);
+	private final int readFbo = GL33C.glGetInteger(GL33C.GL_READ_FRAMEBUFFER_BINDING);
 	private final int activeTexture = GL33C.glGetInteger(GL33C.GL_ACTIVE_TEXTURE);
 	private final int texture0, sampler0;
 	private final int[] viewport = new int[4], scissor = new int[4];
@@ -16,6 +19,7 @@ final class GlState implements AutoCloseable {
 	private final boolean depth = GL33C.glIsEnabled(GL33C.GL_DEPTH_TEST);
 	private final boolean stencil = GL33C.glIsEnabled(GL33C.GL_STENCIL_TEST);
 	private final boolean scissorTest = GL33C.glIsEnabled(GL33C.GL_SCISSOR_TEST);
+	private final boolean framebufferSrgb = GL33C.glIsEnabled(GL33C.GL_FRAMEBUFFER_SRGB);
 	private final int srcRgb = GL33C.glGetInteger(GL33C.GL_BLEND_SRC_RGB);
 	private final int dstRgb = GL33C.glGetInteger(GL33C.GL_BLEND_DST_RGB);
 	private final int srcAlpha = GL33C.glGetInteger(GL33C.GL_BLEND_SRC_ALPHA);
@@ -27,6 +31,9 @@ final class GlState implements AutoCloseable {
 	private final int frontFace = GL33C.glGetInteger(GL33C.GL_FRONT_FACE);
 	private final int cullFace = GL33C.glGetInteger(GL33C.GL_CULL_FACE_MODE);
 	private final int unpackAlignment = GL33C.glGetInteger(GL33C.GL_UNPACK_ALIGNMENT);
+	private final int unpackRowLength = GL33C.glGetInteger(GL33C.GL_UNPACK_ROW_LENGTH);
+	private final int unpackSkipPixels = GL33C.glGetInteger(GL33C.GL_UNPACK_SKIP_PIXELS);
+	private final int unpackSkipRows = GL33C.glGetInteger(GL33C.GL_UNPACK_SKIP_ROWS);
 	private final Stencil front = new Stencil(false), back = new Stencil(true);
 
 	GlState() {
@@ -42,8 +49,13 @@ final class GlState implements AutoCloseable {
 		sampler0 = GL33C.glGetInteger(GL33C.GL_SAMPLER_BINDING);
 	}
 
+	void restoreFramebufferEncoding() { enable(GL33C.GL_FRAMEBUFFER_SRGB, framebufferSrgb); }
+
 	@Override
 	public void close() {
+		GL33C.glBindFramebuffer(GL33C.GL_READ_FRAMEBUFFER, readFbo);
+		GL33C.glBindFramebuffer(GL33C.GL_DRAW_FRAMEBUFFER, drawFbo);
+		GL33C.glBindBuffer(GL33C.GL_PIXEL_UNPACK_BUFFER, unpackBuffer);
 		GL33C.glUseProgram(program);
 		GL33C.glBindVertexArray(vao);
 		GL33C.glBindBuffer(GL33C.GL_ARRAY_BUFFER, arrayBuffer);
@@ -60,6 +72,10 @@ final class GlState implements AutoCloseable {
 		GL33C.glFrontFace(frontFace);
 		GL33C.glCullFace(cullFace);
 		GL33C.glPixelStorei(GL33C.GL_UNPACK_ALIGNMENT, unpackAlignment);
+		GL33C.glPixelStorei(GL33C.GL_UNPACK_ROW_LENGTH, unpackRowLength);
+		GL33C.glPixelStorei(GL33C.GL_UNPACK_SKIP_PIXELS, unpackSkipPixels);
+		GL33C.glPixelStorei(GL33C.GL_UNPACK_SKIP_ROWS, unpackSkipRows);
+		restoreFramebufferEncoding();
 		front.restore(GL33C.GL_FRONT);
 		back.restore(GL33C.GL_BACK);
 		enable(GL33C.GL_BLEND, blend);

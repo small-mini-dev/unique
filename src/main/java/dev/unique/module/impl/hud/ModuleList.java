@@ -10,4 +10,5 @@ import dev.unique.setting.ModeSetting;
 public class ModuleList extends Module {
 	final ModeSetting sort = new ModeSetting("Sort", "By width", "By width", "A to Z");
 	final BoolSetting hideWhileStreaming = new BoolSetting("Hide while streaming", false);
+	public boolean sortAlphabetically() { return "A to Z".equals(sort.get()); }
 }

@@ -40,3 +40,22 @@ java {
 	sourceCompatibility = JavaVersion.VERSION_21
 	targetCompatibility = JavaVersion.VERSION_21
 }
+
+def logicChecks = [
+	'dev.unique.config.ProfileDataChecks',
+	'dev.unique.config.StorageChecks',
+	'dev.unique.module.LifecycleChecks',
+	'dev.unique.gui.hud.HudGeometryCheck',
+	'dev.unique.gui.component.MotionCheck'
+].collect { checkClass ->
+	tasks.register(checkClass.tokenize('.').last(), JavaExec) {
+		dependsOn testClasses
+		classpath = sourceSets.test.runtimeClasspath
+		mainClass = checkClass
+	}
+}
+
+tasks.named('test') {
+	failOnNoDiscoveredTests = false
+	dependsOn logicChecks
+}

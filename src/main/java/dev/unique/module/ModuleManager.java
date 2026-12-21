@@ -14,7 +14,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.TreeSet;
-import java.util.stream.Stream;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.util.InputUtil;
@@ -33,11 +32,14 @@ public final class ModuleManager {
 	private static final Map<Class<? extends Module>, Module> BY_CLASS = new LinkedHashMap<>();
 	private static final Map<String, Module> BY_NAME = new LinkedHashMap<>();
 	private static final Map<Category, List<Module>> BY_CATEGORY = new EnumMap<>(Category.class);
-	private static final Map<Module, Boolean> WAS_DOWN = new LinkedHashMap<>();
+	private static final Map<Module, BindInput> BINDS = new LinkedHashMap<>();
+	private static boolean initialized;
 
 	private ModuleManager() {}
 
 	public static void init() {
+		if (initialized) return;
+		initialized = true;
 		for (Category c : Category.values()) BY_CATEGORY.put(c, new ArrayList<>());
 		List<String> classNames = scan();
 		for (String className : classNames) register(className);
@@ -61,15 +63,10 @@ public final class ModuleManager {
 			}
 		}
 		for (Path root : roots) {
-			Path dir = root.resolve(folder);
-			if (!Files.isDirectory(dir)) continue;
-			try (Stream<Path> files = Files.walk(dir)) {
-				files.map(p -> root.relativize(p).toString().replace('\\', '/'))
-					.filter(p -> p.endsWith(".class") && !p.contains("$"))
-					.map(p -> p.substring(0, p.length() - ".class".length()).replace('/', '.'))
-					.forEach(names::add);
-			} catch (IOException e) {
-				LOG.error("Unique: could not scan {}", dir, e);
+			try {
+				names.addAll(ModuleClasses.fromRoot(root, folder));
+			} catch (IOException | java.io.UncheckedIOException e) {
+				LOG.error("Unique: could not scan {}", root.resolve(folder), e);
 			}
 		}
 		return List.copyOf(names);
@@ -77,7 +74,7 @@ public final class ModuleManager {
 
 	private static void register(String className) {
 		try {
-			Class<?> raw = Class.forName(className);
+			Class<?> raw = Class.forName(className, false, ModuleManager.class.getClassLoader());
 			if (!Module.class.isAssignableFrom(raw) || !raw.isAnnotationPresent(ModuleInfo.class)) return;
 			@SuppressWarnings("unchecked")
 			Class<? extends Module> type = (Class<? extends Module>) raw;
@@ -91,7 +88,8 @@ public final class ModuleManager {
 			BY_CLASS.put(type, m);
 			BY_NAME.put(key, m);
 			BY_CATEGORY.get(m.category()).add(m);
-		} catch (ReflectiveOperationException e) {
+			BINDS.put(m, new BindInput());
+		} catch (ReflectiveOperationException | LinkageError e) {
 			LOG.error("Unique: could not create module {}", className, e);
 		}
 	}
@@ -101,7 +99,7 @@ public final class ModuleManager {
 	}
 
 	public static List<Module> in(Category category) {
-		return List.copyOf(BY_CATEGORY.get(category));
+		return List.copyOf(BY_CATEGORY.getOrDefault(category, List.of()));
 	}
 
 	public static <T extends Module> T get(Class<T> type) {
@@ -114,21 +112,18 @@ public final class ModuleManager {
 
 	/** Runs at the end of every client tick: binds first, then enabled modules. */
 	public static void tick(MinecraftClient client) {
-		if (client.player == null) return;
-		boolean typing = client.currentScreen != null;
-		for (Module m : BY_CLASS.values()) {
-			BindSetting bind = m.bind();
-			if (bind.isBound() && !typing) {
-				boolean down = InputUtil.isKeyPressed(client.getWindow(), bind.key());
-				boolean was = WAS_DOWN.getOrDefault(m, false);
-				if (bind.mode() == BindSetting.Mode.TOGGLE) {
-					if (down && !was) m.toggle();
-				} else if (down != was) {
-					m.setEnabled(down);
-				}
-				WAS_DOWN.put(m, down);
+		boolean inGame = client.player != null;
+		boolean allowed = inGame && client.currentScreen == null && client.isWindowFocused();
+		for (Module module : BY_CLASS.values()) {
+			BindSetting bind = module.bind();
+			boolean down = allowed && bind.isBound() && InputUtil.isKeyPressed(client.getWindow(), bind.key());
+			switch (BINDS.get(module).update(bind.key(), bind.mode() == BindSetting.Mode.HOLD, allowed, down)) {
+				case TOGGLE -> module.toggle();
+				case HOLD -> module.setEnabled(true);
+				case RELEASE -> module.setEnabled(false);
+				case NONE -> { }
 			}
-			if (m.isEnabled()) m.onTick();
+			if (inGame && module.isEnabled()) module.onTick();
 		}
 	}
 }

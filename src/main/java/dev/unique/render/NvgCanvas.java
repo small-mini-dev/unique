@@ -8,6 +8,7 @@ import java.nio.ByteBuffer;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.function.IntConsumer;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.ScreenRect;
@@ -26,7 +27,14 @@ public final class NvgCanvas {
 	private static final FontRenderContext METRICS = new FontRenderContext(new AffineTransform(), true, true);
 	private static final Font FONT = loadFont();
 	private static final Font BOLD_FONT = loadFont("rubik-bold.ttf");
-	private static List<Runnable> frame;
+	private static Frame frame;
+
+	record Command(float blurRadius, IntConsumer draw) {}
+	static final class Frame {
+		List<Command> commands = new ArrayList<>();
+		int backdropAfter = -1;
+		boolean hasBlur;
+	}
 	private static long vg;
 	private static int fontId = -1;
 	private static int boldFontId = -1;
@@ -47,9 +55,11 @@ public final class NvgCanvas {
 		}
 	}
 
+	static long currentContext() { return vg; }
+
 	static long context() {
 		if (vg != 0) return vg;
-		vg = NanoVGGL3.nvgCreate(NanoVGGL3.NVG_ANTIALIAS | NanoVGGL3.NVG_STENCIL_STROKES);
+		vg = NanoVGGL3.nvgCreate(NanoVGGL3.NVG_ANTIALIAS);
 		if (vg == 0) throw new IllegalStateException("Could not initialize NanoVG");
 		try (var input = NvgCanvas.class.getResourceAsStream("/assets/unique/font/rubik.ttf")) {
 			byte[] bytes = Objects.requireNonNull(input).readAllBytes();
@@ -65,33 +75,57 @@ public final class NvgCanvas {
 		} catch (IOException e) {
 			close();
 			throw new IllegalStateException("Could not read Rubik", e);
+		} catch (RuntimeException | LinkageError e) {
+			close();
+			throw e;
 		}
 		return vg;
 	}
 
 	public static void begin(DrawContext ctx) {
 		if (frame != null) throw new IllegalStateException("Nested Unique render frame");
-		frame = new ArrayList<>();
+		var next = new Frame();
 		int w = ctx.getScaledWindowWidth(), h = ctx.getScaledWindowHeight();
-		ctx.state.addSpecialElement(new NvgGuiRenderer.State(0, 0, w, h, null, new ScreenRect(0, 0, w, h), frame));
+		if (w > 0 && h > 0) {
+			ctx.state.addSpecialElement(new NvgGuiRenderer.State(0, 0, w, h, null, new ScreenRect(0, 0, w, h), next));
+		}
+		frame = next;
 	}
 
-	public static void end() { frame = null; }
+	public static void end() {
+		if (frame == null) return;
+		frame.commands = List.copyOf(frame.commands);
+		frame = null;
+	}
+
+	/** Snapshot the canvas layers recorded so far, e.g. the title scene, instead of the game world. */
+	public static void useCanvasBackdrop(DrawContext ctx) {
+		if (frame == null) throw new IllegalStateException("Drawing outside a Unique render frame");
+		if (frame.backdropAfter >= 0 || frame.hasBlur) {
+			throw new IllegalStateException("Choose a Unique backdrop once, before recording glass surfaces");
+		}
+		frame.backdropAfter = frame.commands.size();
+	}
 
 	private static void record(DrawContext ctx, Runnable command) {
+		record(ctx, 0, ignored -> command.run());
+	}
+
+	private static void record(DrawContext ctx, float radius, IntConsumer command) {
 		if (frame == null) throw new IllegalStateException("Drawing outside a Unique render frame");
 		var matrix = new Matrix3x2f(ctx.getMatrices());
 		var clip = ctx.scissorStack.peekLast();
-		frame.add(() -> {
+		frame.hasBlur |= radius > 0;
+		frame.commands.add(new Command(radius, image -> {
 			NanoVG.nvgSave(vg);
 			try {
 				if (clip != null) NanoVG.nvgScissor(vg, clip.getLeft(), clip.getTop(), clip.width(), clip.height());
 				NanoVG.nvgTransform(vg, matrix.m00(), matrix.m01(), matrix.m10(), matrix.m11(), matrix.m20(), matrix.m21());
-				command.run();
+				command.accept(image);
 			} finally {
 				NanoVG.nvgRestore(vg);
 			}
-		});
+		}));
 	}
 
 	private static NVGColor color(int argb, MemoryStack stack) {
@@ -111,15 +145,86 @@ public final class NvgCanvas {
 		});
 	}
 
+	/** Frost only the rounded surface. Blur radius is in GUI units and tint alpha is independent. */
+	public static void glass(DrawContext ctx, int x, int y, int w, int h, int r, float blurRadius, int tintArgb) {
+		if (w <= 0 || h <= 0) return;
+		float radius = Float.isFinite(blurRadius) ? Math.clamp(blurRadius, 0f, 64f) : 0f;
+		if (radius == 0) {
+			panel(ctx, x, y, w, h, r, tintArgb);
+			return;
+		}
+		int canvasW = ctx.getScaledWindowWidth(), canvasH = ctx.getScaledWindowHeight();
+		record(ctx, radius, image -> {
+			try (var stack = MemoryStack.stackPush()) {
+				NanoVG.nvgBeginPath(vg);
+				NanoVG.nvgRoundedRect(vg, x, y, w, h, Math.clamp(r, 0f, Math.min(w, h) / 2f));
+				if (image != 0) {
+					// The path is already transformed. Anchor the image to the screen, not to the widget.
+					NanoVG.nvgSave(vg);
+					try {
+						NanoVG.nvgResetTransform(vg);
+						var paint = NVGPaint.malloc(stack);
+						NanoVG.nvgImagePattern(vg, 0, 0, canvasW, canvasH, 0, image, 1, paint);
+						NanoVG.nvgFillPaint(vg, paint);
+						NanoVG.nvgFill(vg);
+					} finally {
+						NanoVG.nvgRestore(vg);
+					}
+				}
+				if (tintArgb >>> 24 != 0) {
+					NanoVG.nvgFillColor(vg, color(tintArgb, stack));
+					NanoVG.nvgFill(vg);
+				}
+			}
+		});
+	}
+
+	/** Stroke polylines from a 20×20 icon grid. Each path contains x,y pairs. */
+	public static void stroke(DrawContext ctx, int x, int y, int size, float strokeWidth, int argb, float[][] paths) {
+		if (size <= 0 || !(strokeWidth > 0) || argb >>> 24 == 0) return;
+		var geometry = paths.clone();
+		for (int i = 0; i < geometry.length; i++) geometry[i] = geometry[i].clone();
+		float scale = size / 20f;
+		record(ctx, () -> {
+			try (var stack = MemoryStack.stackPush()) {
+				NanoVG.nvgBeginPath(vg);
+				for (float[] path : geometry) {
+					if (path.length < 4 || path.length % 2 != 0) continue;
+					NanoVG.nvgMoveTo(vg, x + path[0] * scale, y + path[1] * scale);
+					boolean closed = path.length >= 8 && path[0] == path[path.length - 2] && path[1] == path[path.length - 1];
+					for (int i = 2; i < path.length - (closed ? 2 : 0); i += 2) {
+						NanoVG.nvgLineTo(vg, x + path[i] * scale, y + path[i + 1] * scale);
+					}
+					if (closed) NanoVG.nvgClosePath(vg);
+				}
+				NanoVG.nvgLineCap(vg, NanoVG.NVG_ROUND);
+				NanoVG.nvgLineJoin(vg, NanoVG.NVG_ROUND);
+				NanoVG.nvgStrokeWidth(vg, strokeWidth * scale);
+				NanoVG.nvgStrokeColor(vg, color(argb, stack));
+				NanoVG.nvgStroke(vg);
+			}
+		});
+	}
+
 	public static void fill(DrawContext ctx, int x1, int y1, int x2, int y2, int argb) {
 		panel(ctx, x1, y1, x2 - x1, y2 - y1, 0, argb);
 	}
 
 	public static void gradient(DrawContext ctx, int x1, int y1, int x2, int y2, int top, int bottom) {
+		gradient(ctx, x1, y1, x2, y2, top, bottom, false);
+	}
+
+	public static void horizontalGradient(DrawContext ctx, int x1, int y1, int x2, int y2, int left, int right) {
+		gradient(ctx, x1, y1, x2, y2, left, right, true);
+	}
+
+	private static void gradient(DrawContext ctx, int x1, int y1, int x2, int y2, int first, int last, boolean horizontal) {
+		if (x2 <= x1 || y2 <= y1) return;
 		record(ctx, () -> {
 			try (var stack = MemoryStack.stackPush()) {
 				NVGPaint paint = NVGPaint.malloc(stack);
-				NanoVG.nvgLinearGradient(vg, x1, y1, x1, y2, color(top, stack), color(bottom, stack), paint);
+				NanoVG.nvgLinearGradient(vg, x1, y1, horizontal ? x2 : x1, horizontal ? y1 : y2,
+					color(first, stack), color(last, stack), paint);
 				NanoVG.nvgBeginPath(vg);
 				NanoVG.nvgRect(vg, x1, y1, x2 - x1, y2 - y1);
 				NanoVG.nvgFillPaint(vg, paint);

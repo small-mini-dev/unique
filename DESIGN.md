@@ -39,7 +39,7 @@ Mockup CSS `docs/mockups/unique.html` (`:root`) and Java `src/main/java/dev/uniq
 ### Settings pane
 - Icon + module name, then 40 px rows: label dim, value white. Number = 4 px track, on/off = small orange switch. The rows fade up when another module is selected.
 ### Icons
-- 20 grid, 1.8 stroke, round caps and joins. Sidebar: home, combat (sword), world (globe), movement (runner), hud (screen), streamer mode (eye crossed out), settings (gear). Modules have their own glyph.
+- 20 grid, 1.8 stroke, round caps and joins. Sidebar: home, combat (sword), world (globe), movement (runner), misc (sliders), HUD (screen), streamer mode (eye crossed out), presets (stacked layers), checkpoints (flag), and settings (gear). Modules have their own glyph.
 ### HUD (13 elements, all optional)
 - Approved and kept: world card (XYZ, biome, day and time), compass tape with waypoints, now playing card, hotbar.
 - Real Minecraft item sprites (8x8 pixel art, crisp) sit in 32 px slots with a count and a durability line. This is what keeps the HUD from feeling sterile.

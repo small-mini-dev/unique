@@ -1,30 +1,36 @@
 package dev.unique.gui;
 
-import dev.unique.render.NvgCanvas;
-
+import dev.unique.gui.component.ButtonMotion;
+import dev.unique.gui.component.Controls;
+import dev.unique.gui.component.UiState;
+import dev.unique.gui.title.TitleChangelog;
+import dev.unique.gui.title.TitleLayout;
+import dev.unique.gui.title.TitleScene;
+import dev.unique.gui.title.TitleText;
 import dev.unique.module.impl.misc.InterfaceOptions;
+import dev.unique.render.NvgCanvas;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.multiplayer.MultiplayerScreen;
+import net.minecraft.client.gui.screen.multiplayer.MultiplayerWarningScreen;
 import net.minecraft.client.gui.screen.narration.NarrationMessageBuilder;
 import net.minecraft.client.gui.screen.option.OptionsScreen;
 import net.minecraft.client.gui.screen.world.SelectWorldScreen;
+import net.minecraft.client.gui.tooltip.Tooltip;
 import net.minecraft.client.gui.widget.ClickableWidget;
 import net.minecraft.client.input.KeyInput;
 import net.minecraft.text.Text;
 import org.lwjgl.glfw.GLFW;
 
 public final class UniqueTitleScreen extends Screen {
-	private static final String[][] CHANGELOG = {
-		{"0.3", "Preset previews and checkpoint tracking", "Frosted minimap and compact inventory"},
-		{"0.2", "Low armor durability warnings", "Item outlines in the World concept"},
-		{"0.1", "Watermark, coordinates, armor and effects", "Right Shift opens the overlay"}
-	};
-	private final String version = FabricLoader.getInstance().getModContainer("unique").orElseThrow()
-		.getMetadata().getVersion().getFriendlyString();
-	private int left, top, buttonWidth;
+	private static final int TEXT = 0xFFF4F1F6, DIM = 0x9EF4F1F6, ACCENT = 0xFFFF8F4A;
+	private static final float[][] PLAY_MARK = {{6, 4, 16, 10, 6, 16, 6, 4}};
+	private final String versions = versionLabel();
+	private TitleLayout layout;
+	private TitleChangelog changelog;
+	private MenuButton play, pressedButton;
 
 	public UniqueTitleScreen() {
 		super(Text.literal("Unique"));
@@ -32,15 +38,44 @@ public final class UniqueTitleScreen extends Screen {
 
 	@Override
 	protected void init() {
-		left = Math.max(12, width / 14);
-		top = Math.max(10, (height - 156) / 3);
-		buttonWidth = Math.min(154, Math.max(68, width / 3));
-		int y = top + 36;
-		addDrawableChild(new MenuButton(y, "Play", true, () -> client.setScreen(new MultiplayerScreen(this))))
-			.active = client.isMultiplayerEnabled();
-		addDrawableChild(new MenuButton(y + 28, "Singleplayer", false, () -> client.setScreen(new SelectWorldScreen(this))));
-		addDrawableChild(new MenuButton(y + 52, "Settings", false, () -> client.setScreen(new OptionsScreen(this, client.options))));
-		addDrawableChild(new MenuButton(y + 76, "Quit", false, client::scheduleStop));
+		layout = TitleLayout.fit(width, height, client.getWindow().getScaleFactor());
+		pressedButton = null;
+		int y = layout.menuY();
+		play = addDrawableChild(new MenuButton(y, layout.playHeight(), "Play", true, this::openMultiplayer));
+		updateMultiplayerButton();
+		y += layout.playHeight() + layout.gap();
+		int rowStep = layout.rowHeight() + layout.gap();
+		addDrawableChild(new MenuButton(y, layout.rowHeight(), "Singleplayer", false,
+			() -> client.setScreen(new SelectWorldScreen(this))));
+		addDrawableChild(new MenuButton(y + rowStep, layout.rowHeight(), "Settings", false,
+			() -> client.setScreen(new OptionsScreen(this, client.options))));
+		addDrawableChild(new MenuButton(y + 2 * rowStep, layout.rowHeight(), "Quit", false, client::scheduleStop));
+		changelog = addDrawableChild(new TitleChangelog(layout, textRenderer, changelog == null ? 0 : changelog.scroll()));
+	}
+
+	private void openMultiplayer() {
+		if (!client.isMultiplayerEnabled()) return;
+		client.setScreen(client.options.skipMultiplayerWarning
+			? new MultiplayerScreen(this) : new MultiplayerWarningScreen(this));
+	}
+
+	@Override
+	public void tick() {
+		super.tick();
+		if (play != null && play.active != client.isMultiplayerEnabled()) updateMultiplayerButton();
+	}
+
+	private void updateMultiplayerButton() {
+		play.active = client.isMultiplayerEnabled();
+		play.setTooltip(play.active ? null : Tooltip.of(Text.literal("Multiplayer is unavailable.")));
+	}
+
+	private static String versionLabel() {
+		String mod = FabricLoader.getInstance().getModContainer("unique")
+			.map(container -> container.getMetadata().getVersion().getFriendlyString()).orElse("");
+		String game = FabricLoader.getInstance().getModContainer("minecraft")
+			.map(container -> container.getMetadata().getVersion().getFriendlyString()).orElse("");
+		return mod.isEmpty() ? game : game.isEmpty() ? mod : mod + " · " + game;
 	}
 
 	@Override
@@ -50,68 +85,54 @@ public final class UniqueTitleScreen extends Screen {
 	public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
 		NvgCanvas.begin(ctx);
 		try {
-			scene(ctx);
-			Glass.logo(ctx, client, left, top + 1, 25);
-			var matrices = ctx.getMatrices();
-			matrices.pushMatrix();
-			matrices.translate(left + 31, top + 5);
-			matrices.scale(2.4f);
-			NvgCanvas.text(ctx, textRenderer, Text.literal("unique").formatted(net.minecraft.util.Formatting.BOLD), 0, 0, Glass.TEXT, false);
-			matrices.popMatrix();
-			NvgCanvas.text(ctx, textRenderer, version + "  /  1.21.11", left, height - 19, Glass.DIM, false);
-			renderChangelog(ctx);
+			TitleScene.render(ctx, width, height);
+			NvgCanvas.useCanvasBackdrop(ctx);
+			int wordmarkX = layout.left() + layout.px(72);
+			float logoSize = 80 * layout.scale();
+			float logoWidth = Math.max(1, Math.min(248 * layout.scale(), layout.newsX() - wordmarkX - layout.px(16)));
+			float logoCompression = logoWidth / (float) TitleText.width("unique", logoSize, true);
+			TitleText.draw(ctx, textRenderer, "unique", wordmarkX, layout.logoY() + layout.px(8),
+				logoSize, logoCompression, TEXT, true);
+			float footerSize = 13 * layout.scale();
+			float footerWidth = layout.newsX() - layout.left() - layout.px(12);
+			float footerCompression = Math.min(1, footerWidth / (float) Math.max(1, TitleText.width(versions, footerSize, false)));
+			TitleText.draw(ctx, textRenderer, versions, layout.left(), layout.footerY(),
+				footerSize, footerCompression, DIM, false);
 			super.render(ctx, mouseX, mouseY, delta);
 		} finally {
 			NvgCanvas.end();
 		}
+		// The bundled mark is a vanilla GUI texture; draw it above the recorded NanoVG scene.
+		ctx.createNewRootLayer();
+		Glass.logo(ctx, client, layout.left(), layout.logoY() + layout.px(20), layout.px(56));
 	}
 
-	private void scene(DrawContext ctx) {
-		NvgCanvas.gradient(ctx, 0, 0, width, height, 0xFF101525, 0xFF476B70);
-		int moon = Math.max(12, height / 7);
-		NvgCanvas.fill(ctx, width * 3 / 4, height / 6, width * 3 / 4 + moon, height / 6 + moon, 0xFFD0DFCF);
-		NvgCanvas.fill(ctx, width * 3 / 4, height / 6, width * 3 / 4 + moon, height / 6 + moon / 6, 0xFFE7EBDD);
-		ridge(ctx, 0xFF27444C, 70, 67, 69, 64, 59, 52, 46, 52, 57, 64, 60, 55);
-		ridge(ctx, 0xFF172C35, 66, 70, 75, 74, 72, 67, 70, 75, 77, 72, 65, 61);
-		ridge(ctx, 0xFF0C1A21, 86, 86, 82, 82, 86, 84, 80, 77, 81, 79, 74, 74);
-		NvgCanvas.gradient(ctx, 0, 0, width, height, 0x2410111D, 0x3A081219);
+	@Override
+	public boolean mouseClicked(Click click, boolean doubled) {
+		if (click.button() == GLFW.GLFW_MOUSE_BUTTON_LEFT) pressedButton = null;
+		return super.mouseClicked(click, doubled);
 	}
 
-	private void ridge(DrawContext ctx, int color, int... heights) {
-		for (int i = 0; i < heights.length; i++) {
-			NvgCanvas.fill(ctx, width * i / heights.length, height * heights[i] / 100,
-				width * (i + 1) / heights.length, height, color);
-		}
+	@Override
+	public boolean mouseReleased(Click click) {
+		if (click.button() != GLFW.GLFW_MOUSE_BUTTON_LEFT || pressedButton == null) return super.mouseReleased(click);
+		// Release belongs to the button that received the press, even when the pointer leaves it.
+		MenuButton button = pressedButton;
+		pressedButton = null;
+		setDragging(false);
+		if (button.active && button.isMouseOver(click.x(), click.y())) button.action.run();
+		return true;
 	}
 
-	private void renderChangelog(DrawContext ctx) {
-		int x = left + buttonWidth + 18;
-		int right = width - left;
-		if (right - x < 82 || height < 148) return;
-		int w = Math.min(182, right - x);
-		x = right - w;
-		var wrapped = new java.util.ArrayList<java.util.List<String>>();
-		int panelHeight = 28;
-		for (String[] entry : CHANGELOG) {
-			var lines = new java.util.ArrayList<String>();
-			for (int j = 1; j < entry.length; j++) lines.addAll(NvgCanvas.wrap(entry[j], w - 35));
-			wrapped.add(lines);
-			panelHeight += Math.max(20, lines.size() * 10) + 10;
-		}
-		int y = Math.max(8, height - panelHeight - 18);
-		Glass.panel(ctx, x, y, w, panelHeight, 8, Glass.RAISED);
-		NvgCanvas.text(ctx, textRenderer, "Design changelog", x + 8, y + 8, Glass.TEXT, false);
-		int rowY = y + 23;
-		for (int i = 0; i < CHANGELOG.length; i++) {
-			String[] entry = CHANGELOG[i];
-			if (i != 0) NvgCanvas.fill(ctx, x + 8, rowY - 5, x + w - 8, rowY - 4, 0x24FFFFFF);
-			NvgCanvas.text(ctx, textRenderer, entry[0], x + 8, rowY, i == 0 ? Palette.LAVA : Glass.TEXT, false);
-			var lines = wrapped.get(i);
-			for (int j = 0; j < lines.size(); j++) {
-				NvgCanvas.text(ctx, textRenderer, lines.get(j), x + 27, rowY + j * 10, Glass.DIM, false);
-			}
-			rowY += Math.max(20, lines.size() * 10) + 10;
-		}
+	@Override
+	public boolean mouseScrolled(double x, double y, double horizontalAmount, double verticalAmount) {
+		return changelog != null && changelog.mouseScrolled(x, y, horizontalAmount, verticalAmount);
+	}
+
+	@Override
+	public void removed() {
+		pressedButton = null;
+		super.removed();
 	}
 
 	@Override
@@ -120,54 +141,66 @@ public final class UniqueTitleScreen extends Screen {
 	}
 
 	private final class MenuButton extends ClickableWidget {
-		private final boolean primary;
+		private final boolean primary, dim;
 		private final Runnable action;
-		private boolean pressed;
-		private float scale = 1;
-		private long lastFrame;
+		private final ButtonMotion motion = new ButtonMotion();
 
-		MenuButton(int y, String name, boolean primary, Runnable action) {
-			super(left, y, buttonWidth, primary ? 25 : 21, Text.literal(name));
+		MenuButton(int y, int height, String name, boolean primary, Runnable action) {
+			super(layout.left(), y, layout.menuWidth(), height, Text.literal(name));
 			this.primary = primary;
+			this.dim = name.equals("Quit");
 			this.action = action;
 		}
 
 		@Override
 		protected void renderWidget(DrawContext ctx, int mouseX, int mouseY, float delta) {
-			long now = System.nanoTime();
-			float step = lastFrame == 0 ? 1 : Math.min(1, (now - lastFrame) / 85_000_000f);
-			lastFrame = now;
-			float target = !active ? 1 : pressed ? .97f : isHovered() || isFocused() ? 1.035f : 1;
-			scale = InterfaceOptions.reducedMotion() ? 1 : scale + (target - scale) * step;
-			float x = getX() + getWidth() / 2f, y = getY() + getHeight() / 2f;
+			boolean keyboardFocus = isFocused() && client.getNavigationType().isKeyboard();
+			UiState state = new UiState(isHovered(), pressedButton == this, keyboardFocus, !active);
+			float scale = motion.update(state, InterfaceOptions.reducedMotion(), System.nanoTime());
+			int x = getX(), y = getY(), w = getWidth(), h = getHeight();
+			int radius = layout.px(12);
+			float centerX = x + w / 2f, centerY = y + h / 2f;
 			var matrices = ctx.getMatrices();
 			matrices.pushMatrix();
-			matrices.translate(x, y).scale(scale).translate(-x, -y);
-			Glass.panel(ctx, getX(), getY(), getWidth(), getHeight(), 6, primary ? Glass.SELECTED : Glass.RAISED);
-			if (isFocused()) ctx.drawStrokedRectangle(getX(), getY(), getWidth(), getHeight(), Palette.LAVA);
-			NvgCanvas.text(ctx, textRenderer, getMessage(), getX() + 8, getY() + (getHeight() - 8) / 2,
-				active ? Glass.TEXT : Glass.DIM, false);
-			matrices.popMatrix();
+			try {
+				matrices.translate(centerX, centerY).scale(scale).translate(-centerX, -centerY);
+				int tint = primary ? 0x24FFFFFF : 0x14FFFFFF;
+				if (keyboardFocus && active) {
+					int ring = layout.px(2);
+					// Translucent surface must not cover an opaque focus background.
+					NvgCanvas.fill(ctx, x + radius, y - ring, x + w - radius, y, ACCENT);
+					NvgCanvas.fill(ctx, x + radius, y + h, x + w - radius, y + h + ring, ACCENT);
+					NvgCanvas.fill(ctx, x - ring, y + radius, x, y + h - radius, ACCENT);
+					NvgCanvas.fill(ctx, x + w, y + radius, x + w + ring, y + h - radius, ACCENT);
+				}
+				Controls.glass(ctx, x, y, w, h, radius, 16 * layout.scale(), tint);
+				int labelX = x + layout.px(16);
+				if (primary) {
+					int icon = layout.px(20);
+					NvgCanvas.stroke(ctx, labelX, y + (h - icon) / 2, icon, 1.8f,
+						active ? ACCENT : DIM, PLAY_MARK);
+					labelX += layout.px(32);
+				}
+				float size = (primary ? 22 : 18) * layout.scale();
+				int color = !active ? 0x70F4F1F6 : dim ? DIM : TEXT;
+				TitleText.draw(ctx, textRenderer, getMessage().getString(), labelX, y + Math.round((h - size) / 2),
+					size, color, primary);
+			} finally {
+				matrices.popMatrix();
+			}
 		}
 
 		@Override
 		public void onClick(Click click, boolean doubled) {
-			pressed = true;
-		}
-
-		@Override
-		public void onRelease(Click click) {
-			if (pressed && isMouseOver(click.x(), click.y())) action.run();
-			pressed = false;
+			pressedButton = this;
 		}
 
 		@Override
 		public boolean keyPressed(KeyInput input) {
-			if (active && (input.key() == GLFW.GLFW_KEY_ENTER || input.key() == GLFW.GLFW_KEY_KP_ENTER || input.key() == GLFW.GLFW_KEY_SPACE)) {
-				action.run();
-				return true;
-			}
-			return false;
+			if (!active || !isFocused() || !input.isEnterOrSpace()) return false;
+			playDownSound(client.getSoundManager());
+			action.run();
+			return true;
 		}
 
 		@Override
