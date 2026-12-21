@@ -81,28 +81,27 @@ public final class OverlayScreen extends Screen {
 		super(Text.literal("Unique"));
 	}
 
-	private int contentX() { return layout.contentX(); }
+	private int contentX() { return layout.contentX() - (tab.category != null && !misc() ? 5 : 0); }
 	private int contentWidth() { return layout.contentW(); }
 	private int listWidth() {
-		return tab.category == null ? contentWidth() * (layout.compact() ? 42 : 33) / 100
-			: contentWidth() * (layout.compact() ? 51 : 63) / 100;
-	}
-	private int contentY() { return layout.innerTop() + 21; }
+        return tab.category == null ? 140 : 285;
+    }
+	private int contentY() { return layout.innerTop() + 25; }
 	private int footerY() {
 		if (collection()) return Math.min(layout.bottom() - ROW,
-			contentY() + Math.max(3, collectionSize()) * collectionStep() + 8);
+			contentY() + Math.max(1, collectionSize()) * collectionStep() + 6);
 		return layout.bottom() - ROW;
 	}
-	private int paneX() { return contentX() + listWidth() + layout.inset(); }
-	private int paneWidth() { return Math.max(0, contentX() + contentWidth() - paneX()); }
+	private int paneX() { return tab.category != null ? layout.x() + layout.w() - 157 : contentX() + listWidth() + layout.inset(); }
+	private int paneWidth() { return layout.x() + layout.w() - layout.inset() - paneX(); }
 	private boolean profiles() { return tab.icon == CategoryIcon.PRESETS; }
 	private boolean checkpoints() { return tab.icon == CategoryIcon.CHECKPOINTS; }
 	private boolean misc() { return tab.category == Category.MISC; }
 	private boolean collection() { return profiles() || checkpoints(); }
 	private int tileHeight() { return Math.clamp(Math.round(layout.w() * (tab.category == Category.HUD ? 88 : 112) / 960f), 38, 112); }
-	private int columns() { return layout.compact() ? 2 : 3; }
+	private int columns() { return tab.category == Category.HUD ? 4 : 3; }
 	private int shownTileRows() { return Math.max(1, (layout.bottom() - contentY() + GAP) / (tileHeight() + GAP)); }
-	private int collectionStep() { return Math.clamp(Math.round(layout.w() / 20f), 21, 48); }
+	private int collectionStep() { return 33; }
 
 	@Override
 	protected void init() {
@@ -133,11 +132,11 @@ public final class OverlayScreen extends Screen {
 		mouseX = Math.round(mouseX / viewportScale);
 		mouseY = Math.round(mouseY / viewportScale);
 		NvgCanvas.begin(ctx);
-		NvgCanvas.fill(ctx, 0, 0, width, height, 0x65060409);
+		NvgCanvas.glass(ctx, 0, 0, width, height, 0, 6, 0x59060409);
 		ctx.getMatrices().pushMatrix();
 		try {
 			ctx.getMatrices().scale(viewportScale);
-			Controls.glass(ctx, layout.x(), layout.y(), layout.w(), layout.h(), layout.corner(), 20, 0xC0282132);
+			NvgCanvas.glass(ctx, layout.x(), layout.y(), layout.w(), layout.h(), layout.corner(), 20, GLASS, .38f);
 			int brandX = layout.x() + layout.inset(), brandY = layout.innerTop();
 			int mark = 13;
 			Glass.logo(ctx, client, brandX, brandY, mark);
@@ -175,7 +174,7 @@ public final class OverlayScreen extends Screen {
 	}
 
 	private Box optionsBox() { return new Box(contentX(), contentY(), Math.min(140, contentWidth()), ROW); }
-	private Box miscBox() { return new Box(contentX(), contentY(), Math.min(160, contentWidth()), ROW); }
+	private Box miscBox() { return new Box(contentX(), contentY(), Math.min(200, contentWidth()), ROW); }
 
 	private void renderMisc(DrawContext ctx, int mx, int my) {
 		InterfaceOptions options = ModuleManager.get(InterfaceOptions.class);
@@ -183,93 +182,117 @@ public final class OverlayScreen extends Screen {
 		Box box = miscBox();
 		label(ctx, "Reduced motion", box.x() + 2, box.y() + 6, DIM, false, box.w() - 30);
 		boolean on = options.reduceMotion.on();
-		Controls.toggle(ctx, box.right() - 22, box.y() + 5, 20, 11, on, new UiState(box.contains(mx, my), false, false, false));
+		Controls.toggle(ctx, box.right() - 23, box.y() + 6, 23, 13, on, new UiState(box.contains(mx, my), false, false, false));
 	}
 
-	private Box homeProfileBox() {
-		int w = contentWidth() * 48 / 100;
-		return new Box(contentX(), layout.innerTop() + 46, w, ROW);
-	}
 
-	private void renderHome(DrawContext ctx, int mx, int my) {
-		int x = contentX(), y = layout.innerTop(), cw = contentWidth();
-		int size = Math.clamp(layout.w() / 24, 16, 40);
-		if (client.player == null) {
-			title(ctx, "Home", x, y, cw);
-			label(ctx, "Join a world to see your session", x, y + 23, DIM, false, cw);
-			return;
-		}
-		PlayerSkinDrawer.draw(ctx, client.player.getSkin(), x, y, size);
-		int identityX = x + size + 8;
-		title(ctx, client.player.getName().getString(), identityX, y + 1, cw - (identityX - x));
-		var handler = client.getNetworkHandler();
-		var playerInfo = handler == null ? null : handler.getPlayerListEntry(client.player.getUuid());
-		var serverInfo = client.getCurrentServerEntry();
-		String server = serverInfo == null ? client.isInSingleplayer() ? "Singleplayer" : "In world" : serverInfo.address;
-		if (serverInfo != null && playerInfo != null && playerInfo.getLatency() >= 0) server += " · " + playerInfo.getLatency() + " ms";
-		label(ctx, server, identityX, y + 17, DIM, false, cw - (identityX - x));
-
-		Box preset = homeProfileBox();
-		label(ctx, "Profile", x, preset.y() - 12, DIM, false, preset.w());
-		row(ctx, preset, ProfileManager.current(), "", true, preset.contains(mx, my), false);
-		int pinsY = preset.bottom() + 16;
-		label(ctx, "Pinned", x, pinsY - 11, DIM, false, preset.w());
-		var pins = ModuleManager.all().stream().filter(m -> m.category() == Category.WORLD || m.category() == Category.HUD)
-			.limit(4).toList();
-		int pinWidth = (preset.w() - 4) / 2;
-		for (int i = 0; i < pins.size(); i++) {
-			Module module = pins.get(i);
-			Box pin = new Box(x + i % 2 * (pinWidth + 4), pinsY + i / 2 * (ROW + 3), pinWidth, ROW);
-			if (pin.bottom() > layout.bottom() - 30) break;
-			row(ctx, pin, module.name(), "", module.isEnabled(), false, false);
-		}
-
-		var bindings = new LinkedHashMap<Integer, List<String>>();
-		for (Module module : ModuleManager.all()) {
-			if (!module.bind().isBound()) continue;
-			bindings.computeIfAbsent(module.bind().key(), unused -> new ArrayList<>()).add(module.name());
-		}
-		int keysX = preset.right() + layout.inset(), keysY = preset.y();
-		int keysW = x + cw - keysX, keyGap = keysW > 130 ? 3 : 1;
-		int keySize = Math.clamp((keysW - keyGap * 9) / 10, 4, 27);
-		label(ctx, "Keys", keysX, keysY - 12, DIM, false, keysW);
-		String description = bindings.isEmpty() ? "No keys bound" : null;
-		for (int line = 0; line < LETTER_ROWS.length; line++) {
-			if (keysY + (line + 1) * (keyGap + keySize) > layout.bottom() - 37) break;
-			for (int i = 0; i < LETTER_ROWS[line].length; i++) {
-				int key = LETTER_ROWS[line][i];
-				Box box = new Box(keysX + line * keySize / 3 + i * (keySize + keyGap), keysY + line * (keySize + keyGap), keySize, keySize);
-				boolean bound = bindings.containsKey(key);
-				Glass.panel(ctx, box.x(), box.y(), box.w(), box.h(), 3, bound ? 0x38FF8F4A : GLASS);
-				if (keySize >= 8) {
-					String letter = Character.toString((char) key);
-					label(ctx, letter, box.x() + Math.max(1, (keySize - NvgCanvas.width(letter)) / 2),
-						box.y() + Math.max(0, (keySize - 9) / 2), bound ? Glass.TEXT : DIM, false, keySize);
-				}
-				if (bound && box.contains(mx, my)) description = keyName(key) + " · " + String.join(", ", bindings.get(key));
-			}
-		}
-		int bindY = keysY + 3 * (keySize + keyGap) + 4;
-		if (bindY + 10 < layout.bottom() - 28) {
-			if (description == null) {
-				description = bindings.entrySet().stream().limit(2)
-					.map(entry -> keyName(entry.getKey()) + " · " + String.join("/", entry.getValue()))
-					.reduce((a, b) -> a + "   " + b).orElse("");
-			}
-			label(ctx, description, keysX, bindY, DIM, false, keysW);
-		}
-		var pos = client.player.getBlockPos();
-		String[] values = {String.format(Locale.ROOT, "%.1f", client.player.getHealth()),
-			Integer.toString(client.getCurrentFps()), pos.getX() + " " + pos.getY() + " " + pos.getZ()};
-		String[] names = {"Health", "FPS", "XYZ"};
-		int small = (cw - 8) / 3;
-		for (int i = 0; i < values.length; i++) {
-			int sx = x + i * (small + 4), sy = layout.bottom() - 26;
-			Glass.panel(ctx, sx, sy, small, 26, 6, GLASS);
-			label(ctx, values[i], sx + 5, sy + 3, Glass.TEXT, true, small - 10);
-			label(ctx, names[i], sx + 5, sy + 15, DIM, false, small - 10);
-		}
-	}
+    private int homeLeftWidth() { return 207; }
+    private List<String> homeProfiles() {
+        var names = new ArrayList<String>();
+        names.add(ProfileManager.current());
+        for (String name : profileNames) if (!names.contains(name) && names.size() < 3) names.add(name);
+        return names;
+    }
+    private Box homeProfileBox() {
+        int w = Math.min(homeLeftWidth(), 5 + homeProfiles().stream().mapToInt(name -> Math.clamp(NvgCanvas.width(name) + 20, 40, 70)).sum());
+        return new Box(contentX(), layout.innerTop() + 53, w, 25);
+    }
+    private Box homeProfileChoice(int i) {
+        var box=homeProfileBox(); var names=homeProfiles();
+        int w=(box.w()-4)/names.size();
+        return new Box(box.x()+2+i*w,box.y()+2,w,box.h()-4);
+    }
+    private List<Module> homePins() {
+        List<String> names=List.of("Lock","Zoom","Show watermark","List modules");
+        return ModuleManager.all().stream().filter(m->names.contains(m.name()))
+            .sorted(java.util.Comparator.comparingInt(m->names.indexOf(m.name()))).toList();
+    }
+    private Box homePinBox(int i) {
+        int w=(homeLeftWidth()-5)/2;
+        return new Box(contentX()+i%2*(w+5),layout.innerTop()+104+i/2*45,w,40);
+    }
+    private static String moduleLabel(Module module) {
+        return switch(module.name()) {case "Show watermark"->"Watermark";case "List modules"->"Module list";case "HUD widgets"->"Widgets";default->module.name();};
+    }
+    private static CategoryIcon moduleIcon(Module module) {
+        return switch(module.name()) {case "Lock"->CategoryIcon.LOCK;case "Zoom"->CategoryIcon.ZOOM;
+            case "Show watermark"->CategoryIcon.MARK;case "List modules"->CategoryIcon.LIST;default->CategoryIcon.HUD;};
+    }
+    private void renderHome(DrawContext ctx,int mx,int my) {
+        int x=contentX(),y=layout.innerTop(),cw=contentWidth();
+        if(client.player==null) {
+            title(ctx,"Home",x,y,cw);
+            label(ctx,"Join a world to see your session",x,y+23,DIM,false,cw);return;
+        }
+        PlayerSkinDrawer.draw(ctx,client.player.getSkin(),x,y,25);
+        title(ctx,client.player.getName().getString(),x+33,y,cw-33);
+        var handler=client.getNetworkHandler();
+        var info=handler==null?null:handler.getPlayerListEntry(client.player.getUuid());
+        var serverInfo=client.getCurrentServerEntry();
+        String server=serverInfo==null?"Singleplayer":serverInfo.address;
+        if(serverInfo!=null&&info!=null)server+=" · "+info.getLatency()+" ms";
+        label(ctx,server,x+33,y+17,DIM,false,cw-33);
+        var preset=homeProfileBox();
+        label(ctx,"Profile",x,preset.y()-15,DIM,false,homeLeftWidth());
+        Glass.panel(ctx,preset.x(),preset.y(),preset.w(),preset.h(),13,GLASS);
+        var names=homeProfiles();
+        for(int i=0;i<names.size();i++) {
+            var box=homeProfileChoice(i);boolean active=names.get(i).equals(ProfileManager.current());
+            if(active||box.contains(mx,my))Glass.panel(ctx,box.x(),box.y(),box.w(),box.h(),11,GLASS_HI);
+            String text=NvgCanvas.trim(names.get(i),box.w()-12);
+            label(ctx,text,box.x()+(box.w()-NvgCanvas.width(text))/2,box.y()+6,active?Glass.TEXT:DIM,active,box.w()-6);
+        }
+        label(ctx,"Pinned",x,y+89,DIM,false,homeLeftWidth());
+        var pins=homePins();
+        for(int i=0;i<pins.size();i++) {
+            var module=pins.get(i);var box=homePinBox(i);
+            boolean hot=box.contains(mx,my);
+            var state=new UiState(hot,false,false,false);
+            var motion=tileMotion.computeIfAbsent(module,m->new TileMotion(m.isEnabled()))
+                .update(module.isEnabled(),state,InterfaceOptions.reducedMotion(),System.nanoTime());
+            Glass.panel(ctx,box.x(),box.y(),box.w(),box.h(),8,hot?GLASS_HI:GLASS);
+            int fill=Math.round(box.h()*motion.charge());
+            if(fill>0) {ctx.enableScissor(box.x(),box.bottom()-fill,box.right(),box.bottom());
+                Glass.panel(ctx,box.x(),box.y(),box.w(),box.h(),8,Palette.LAVA_SOFT);ctx.disableScissor();}
+            Glass.panel(ctx,box.x()+8,box.y()+10,20,20,10,module.isEnabled()?Palette.LAVA:GLASS);
+            moduleIcon(module).draw(ctx,box.x()+11,box.y()+13,14,module.isEnabled()?Palette.ON_GLYPH:DIM);
+            label(ctx,moduleLabel(module),box.x()+36,box.y()+16,module.isEnabled()?Glass.TEXT:DIM,false,box.w()-41);
+        }
+        var bindings=new LinkedHashMap<Integer,List<String>>();
+        for(var module:ModuleManager.all())if(module.bind().isBound())
+            bindings.computeIfAbsent(module.bind().key(),unused->new ArrayList<>()).add(module.name());
+        int keysX=x+homeLeftWidth()+15,keysY=preset.y()+2,keysW=cw-homeLeftWidth()-15;
+        label(ctx,"Keys",keysX,preset.y()-15,DIM,false,keysW);
+        for(int line=0;line<LETTER_ROWS.length;line++)for(int i=0;i<LETTER_ROWS[line].length;i++) {
+            int key=LETTER_ROWS[line][i];
+            var box=new Box(keysX+Math.round(line*7.5f+i*22.5f),keysY+line*22,20,20);
+            boolean bound=bindings.containsKey(key);
+            Glass.panel(ctx,box.x(),box.y(),box.w(),box.h(),5,bound?0x38FF8F4A:GLASS);
+            String letter=Character.toString((char)key);
+            label(ctx,letter,box.x()+(20-NvgCanvas.width(letter))/2,box.y()+6,bound?Glass.TEXT:DIM,false,20);
+        }
+        int by=keysY+78;
+        if(bindings.isEmpty())label(ctx,"No keys bound",keysX,by,DIM,false,keysW);
+        int i=0;
+        for(var entry:bindings.entrySet()) {
+            if(i>=3)break;
+            String key=entry.getKey()>=32&&entry.getKey()<127?Character.toString((char)(int)entry.getKey()):keyName(entry.getKey());
+            label(ctx,key,keysX,by+i*14,Palette.LAVA,true,20);
+            label(ctx,String.join(", ",entry.getValue()),keysX+14,by+i*14,Glass.TEXT,false,keysW-14);i++;
+        }
+        long seconds=UniqueHud.sessionSeconds();
+        var pos=client.player.getBlockPos();
+        String[] values={seconds/60+":"+String.format(Locale.ROOT,"%02d",seconds%60),
+            String.format(Locale.ROOT,"%.0f",client.player.getHealth()),Integer.toString(client.getCurrentFps()),pos.getX()+" "+pos.getY()+" "+pos.getZ()};
+        String[] captions={"Played","Health","FPS","XYZ"};
+        int sw=(cw-15)/4;
+        for(i=0;i<4;i++) {
+            int sx=x+i*(sw+5),sy=layout.bottom()-41;
+            Glass.panel(ctx,sx,sy,sw,41,8,GLASS);
+            label(ctx,values[i],sx+10,sy+8,Glass.TEXT,true,sw-20,1.47f);
+            label(ctx,captions[i],sx+10,sy+25,DIM,false,sw-20,.9f);
+        }
+    }
 
 	private void renderModules(DrawContext ctx, int mx, int my) {
 		List<Module> modules = ModuleManager.in(tab.category);
@@ -281,14 +304,15 @@ public final class OverlayScreen extends Screen {
 			UiState state = new UiState(tile.contains(mx, my), false, false, false);
 			TileMotion.Frame motion = tileMotion.computeIfAbsent(module, unused -> new TileMotion(module.isEnabled()))
 				.update(module.isEnabled(), state, InterfaceOptions.reducedMotion(), System.nanoTime());
-			Controls.tile(ctx, textRenderer, tile.x(), tile.y(), tile.w(), tile.h(), module.name(),
-				module.bind().isBound() ? keyName(module.bind().key()) : "", tab.icon, module.isEnabled(), module == selected, state, motion);
+			Controls.tile(ctx, textRenderer, tile.x(), tile.y(), tile.w(), tile.h(), moduleLabel(module),
+				module.bind().isBound() ? keyName(module.bind().key()) : "", moduleIcon(module), module.isEnabled(), module == selected, state, motion);
 		}
 		if (selected == null) return;
-		NvgCanvas.fill(ctx, paneX() - layout.inset() / 2, layout.innerTop(),
-			paneX() - layout.inset() / 2 + 1, layout.bottom(), HAIRLINE);
-		label(ctx, selected.name(), paneX() + 6, contentY() + 5, Glass.TEXT, true, paneWidth() - 12);
-		int y = contentY() + 18;
+		NvgCanvas.fill(ctx, paneX() - 13, layout.innerTop(),
+			paneX() - 13 + 1, layout.bottom(), HAIRLINE);
+		moduleIcon(selected).draw(ctx,paneX(),layout.innerTop()+2,13,Glass.TEXT);
+        label(ctx,moduleLabel(selected),paneX()+18,layout.innerTop()+1,Glass.TEXT,true,paneWidth()-18,1.18f);
+		int y = contentY();
 		var bind = selected.bind();
 		String key = listening ? "Press a key" : (bind.isBound() ? keyName(bind.key()) : "None") + " / " + bind.mode().name().toLowerCase(Locale.ROOT);
 		pair(ctx, y, "Bind", key, listening);
@@ -298,22 +322,24 @@ public final class OverlayScreen extends Screen {
 			Setting<?> setting = visible.get(i);
 			int sy = y + ROW * (i - settingsScroll + 1);
 			if (setting instanceof NumberSetting number) {
-				int trackWidth = paneWidth() - 12;
-				Controls.slider(ctx, paneX() + 6, sy + 15, trackWidth, 3, (float) number.fraction(),
-					new UiState(new Box(paneX(), sy, paneWidth(), ROW).contains(mx, my), dragging == number, false, false));
-				pair(ctx, sy, setting.name(), String.format(Locale.ROOT, "%.1f", number.get()), false);
+                boolean hot=new Box(paneX(),sy,paneWidth(),ROW).contains(mx,my);
+                int trackWidth=70;
+                label(ctx,setting.name(),paneX(),sy+7,DIM,false,paneWidth()-trackWidth-12,.9f);
+                Controls.slider(ctx,paneX()+paneWidth()-trackWidth,sy+11,trackWidth,3,(float)number.fraction(),
+                    new UiState(hot,dragging==number,false,false));
+                if(hot||dragging==number)label(ctx,String.format(Locale.ROOT,"%.1f",number.get()),paneX()+paneWidth()-30,sy-1,Glass.TEXT,false,30,.8f);
 			} else if (setting instanceof BoolSetting bool) {
-				label(ctx, setting.name(), paneX() + 6, sy + 5, DIM, false, paneWidth() - 34);
-				Controls.toggle(ctx, paneX() + paneWidth() - 24, sy + 5, 18, 10, bool.on(),
+				label(ctx, setting.name(), paneX(), sy + 7, DIM, false, paneWidth() - 32);
+				Controls.toggle(ctx, paneX() + paneWidth() - 23, sy + 6, 23, 13, bool.on(),
 					new UiState(new Box(paneX(), sy, paneWidth(), ROW).contains(mx, my), false, false, false));
 			} else if (setting instanceof ColorSetting color) {
 				pair(ctx, sy, setting.name(), "", false);
-				NvgCanvas.fill(ctx, paneX() + paneWidth() - 19, sy + 5, paneX() + paneWidth() - 6, sy + 13, color.argb() | 0xFF000000);
+				NvgCanvas.fill(ctx, paneX() + paneWidth() - 13, sy + 7, paneX() + paneWidth(), sy + 15, color.argb() | 0xFF000000);
 			} else pair(ctx, sy, setting.name(), String.valueOf(setting.get()), false);
 		}
 	}
 
-	private int visibleSettings() { return Math.max(0, (layout.bottom() - contentY() - 18) / ROW - 1); }
+	private int visibleSettings() { return Math.max(0, (layout.bottom() - contentY()) / ROW - 1); }
 	private int tileRows(int count) { return (count + columns() - 1) / columns(); }
 
 	private Box tileBox(int i) {
@@ -434,21 +460,35 @@ public final class OverlayScreen extends Screen {
 			? value.getAsBoolean() : fallback;
 	}
 
-	private void drawCheckpointPreview(DrawContext ctx, Checkpoints.Point point, Checkpoints.Point tracked) {
-		Box panel = previewPanel();
-		previewHeader(ctx, panel, point == null ? "Checkpoints" : point.name(), "Compass preview");
-		drawViewfinder(ctx, panel);
-		if (panel.h() >= 24) {
-			int margin = Math.max(3, panel.w() / 12);
-			UniqueHud.compassPreview(ctx, client, panel.x() + margin, panel.y() + Math.max(3, panel.h() / 4), panel.w() - margin * 2, point);
-		}
-		label(ctx, point == null ? "Add a point at your position to start tracking" : point.equals(tracked) ? "Tracking" : "Preview", panel.x(),
-			panel.bottom() + 8, DIM, false, panel.w());
-		if (point != null) {
-			String details = point.distance(client) + " m · " + point.x() + " " + point.y() + " " + point.z();
-				label(ctx, details, panel.x(), panel.bottom() + 19, Glass.TEXT, false, panel.w());
-		}
-	}
+    private void drawCheckpointPreview(DrawContext ctx,Checkpoints.Point point,Checkpoints.Point tracked) {
+        Box panel=previewPanel();
+        previewHeader(ctx,panel,point==null?"Checkpoints":point.name(),"Compass preview");
+        dev.unique.gui.overlay.PreviewScene.moonlit(ctx,panel.x(),panel.y(),panel.w(),panel.h());
+        int compassX=panel.x()+27,compassY=panel.y()+35,compassW=panel.w()-54;
+        Glass.panel(ctx,compassX,compassY,compassW,23,12,0xB0080C14);
+        String[] allHeadings={"S","SW","W","NW","N","NE","E","SE"};
+        int center=client.player==null?4:Math.floorMod(Math.round(client.player.getYaw()/45f),8);
+        String[] headings=new String[5];
+        for(int i=0;i<5;i++)headings[i]=allHeadings[Math.floorMod(center+i-2,8)];
+        for(int i=0;i<5;i++) {
+            int hx=compassX+22+i*(compassW-44)/4;
+            String heading=headings[i];
+            label(ctx,heading,hx-NvgCanvas.width(heading)/2,compassY+8,i==2?Glass.TEXT:DIM,i==2,20,.9f);
+        }
+        NvgCanvas.fill(ctx,compassX+compassW/2,compassY+3,compassX+compassW/2+1,compassY+6,Glass.TEXT);
+        if(point!=null) {
+            double bearing=client.player==null?0:dev.unique.gui.hud.HudGeometry.bearing(point.x()+.5-client.player.getX(),point.z()+.5-client.player.getZ());
+            double relative=client.player==null?0:dev.unique.gui.hud.HudGeometry.relative(bearing,client.player.getYaw());
+            int markerX=panel.x()+panel.w()/2+(int)Math.round(Math.clamp(relative/90,-1,1)*panel.w()*.28),markerY=panel.y()+panel.h()*44/100;
+            CategoryIcon.CHECKPOINTS.draw(ctx,markerX-6,markerY,13,Palette.SOUL);
+            label(ctx,point.name(),markerX-NvgCanvas.width(point.name())/2,markerY+19,Palette.SOUL,true,Math.max(20,panel.right()-markerX));
+        }
+        label(ctx,point==null?"Add a point at your position":point.equals(tracked)?"Tracking":"Preview",panel.x(),panel.bottom()+10,DIM,false,panel.w()-50);
+        if(point!=null) {
+            String distance=point.distance(client)+" m";
+            label(ctx,distance,panel.right()-NvgCanvas.width(distance),panel.bottom()+10,Glass.TEXT,true,50);
+        }
+    }
 
 	private void previewHeader(DrawContext ctx, Box panel, String name, String caption) {
 		Glass.panel(ctx, paneX(), layout.innerTop(), paneWidth(), panel.h() + 65, 13, GLASS);
@@ -481,11 +521,11 @@ public final class OverlayScreen extends Screen {
 	private void row(DrawContext ctx, Box box, String text, String trailing, boolean selected, boolean hovered, boolean focused) {
 		if (focused) Glass.panel(ctx, box.x(), box.y(), box.w(), box.h(), 6, Palette.LAVA);
 		Glass.panel(ctx, box.x() + (focused ? 1 : 0), box.y() + (focused ? 1 : 0), box.w() - (focused ? 2 : 0),
-			box.h() - (focused ? 2 : 0), 5, focused ? 0xFF271C28 : selected || hovered ? GLASS_HI : GLASS);
+			box.h() - (focused ? 2 : 0), 5, focused ? 0xFF271C28 : selected || hovered ? GLASS_HI : collection() ? 0 : GLASS);
 		int y = box.y() + (box.h() - 9) / 2;
 		int tw = Math.min(box.w() / 2, NvgCanvas.width(trailing));
-		if (tw > 0) label(ctx, trailing, box.right() - tw - 4, y, selected ? Palette.LAVA : DIM, false, tw);
-		label(ctx, text, box.x() + 4, y, Glass.TEXT, selected, box.w() - tw - (tw == 0 ? 8 : 13));
+		if (tw > 0) label(ctx, trailing, box.right() - tw - 8, y, selected ? Palette.LAVA : DIM, false, tw);
+		label(ctx, text, box.x() + 8, y, Glass.TEXT, selected, box.w() - tw - (tw == 0 ? 16 : 21));
 	}
 
 	private static void atScale(DrawContext ctx, Box box, float scale, Runnable draw) {
@@ -504,13 +544,13 @@ public final class OverlayScreen extends Screen {
 	private void pair(DrawContext ctx, int y, String name, String value, boolean active) {
 		int maxValue = Math.max(18, paneWidth() * 48 / 100);
 		String right = NvgCanvas.trim(value, maxValue);
-		int x = paneX() + paneWidth() - NvgCanvas.width(right) - 6;
-		label(ctx, name, paneX() + 6, y + 3, Glass.TEXT, false, x - paneX() - 17);
-		label(ctx, right, x, y + 3, active ? Palette.LAVA : DIM, false, maxValue);
+		int x = paneX() + paneWidth() - NvgCanvas.width(right);
+		label(ctx, name, paneX(), y + 7, DIM, false, x - paneX() - 10);
+		label(ctx, right, x, y + 7, active ? Palette.LAVA : DIM, false, maxValue);
 	}
 
 	private void title(DrawContext ctx, String value, int x, int y, int maxWidth) {
-		label(ctx, value, x, y, Glass.TEXT, true, maxWidth, layout.compact() ? 1.28f : 1.55f);
+		label(ctx, value, x, y, Glass.TEXT, true, maxWidth, layout.compact() ? 1.28f : 1.47f);
 	}
 
 	private void label(DrawContext ctx, String value, int x, int y, int color, boolean bold, int maxWidth) {
@@ -579,10 +619,14 @@ public final class OverlayScreen extends Screen {
 				return true;
 			}
 		}
-		if (tab == TABS.getFirst() && leftClick && homeProfileBox().contains(mx, my)) {
-			changeTab(TABS.get(7));
-			return true;
-		}
+        if (tab == TABS.getFirst() && leftClick) {
+            var names=homeProfiles();
+            for(int i=0;i<names.size();i++)if(homeProfileChoice(i).contains(mx,my)) {
+                ProfileManager.loadResult(names.get(i));return true;
+            }
+            var pins=homePins();
+            for(int i=0;i<pins.size();i++)if(homePinBox(i).contains(mx,my)) {pins.get(i).toggle();return true;}
+        }
 		if (misc()) {
 			if (leftClick && miscBox().contains(mx, my)) {
 				InterfaceOptions options = ModuleManager.get(InterfaceOptions.class);
@@ -643,7 +687,7 @@ public final class OverlayScreen extends Screen {
 			return true;
 		}
 		if (selected == null) return super.mouseClicked(click, doubled);
-		int bindY = contentY() + 18;
+		int bindY = contentY();
 		if (new Box(paneX(), bindY, paneWidth(), ROW).contains(click.x(), click.y())) {
 			var bind = selected.bind();
 			if (leftClick) listening = true;
@@ -705,7 +749,7 @@ public final class OverlayScreen extends Screen {
 		return true;
 	}
 
-	private void slide(double x) { dragging.setFraction((x - paneX() - 6) / Math.max(1, paneWidth() - 12)); }
+	private void slide(double x) { dragging.setFraction((x - (paneX() + paneWidth() - 70)) / 70); }
 
 	@Override
 	public boolean mouseDragged(Click click, double dx, double dy) {

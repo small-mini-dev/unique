@@ -30,7 +30,7 @@ public final class Controls {
 		matrix.pushMatrix();
 		try {
 			matrix.translate(cx, cy).scale(scale).translate(-cx, -cy);
-			glass(ctx, x, y, w, h, Palette.R_ROW,
+			glass(ctx, x, y, w, h, 8,
 				16, surface(state, primary ? Palette.GLASS_HI : Palette.GLASS));
 			int padding = pad(h);
 			int origin = x + padding;
@@ -56,9 +56,9 @@ public final class Controls {
 	public static void tab(DrawContext ctx, TextRenderer font, int x, int y, int w, int h,
 			String label, String trailing, CategoryIcon icon, boolean selected, UiState state) {
 		if (w <= 0 || h <= 0) return;
-		NvgCanvas.panel(ctx, x, y, w, h, Palette.R_ROW, surface(state, selected ? Palette.GLASS_HI : 0));
+		NvgCanvas.panel(ctx, x, y, w, h, 8, surface(state, selected ? Palette.GLASS_HI : 0));
 		int color = labelColor(state, selected);
-		int padding = pad(h);
+		int padding = 8;
 		int left = x + padding;
 		if (icon != null) {
 			int size = iconSize(h);
@@ -74,7 +74,7 @@ public final class Controls {
 				right -= trailingWidth + padding;
 			}
 		}
-		drawLabel(ctx, font, left, middle(y, h), right - left, label, false, color);
+		drawLabel(ctx, font, left, middle(y, h), right - left, label, selected, color);
 		if (state.focused() && !state.disabled()) focus(ctx, x, y, w, h);
 	}
 
@@ -94,20 +94,20 @@ public final class Controls {
 	public static void tile(DrawContext ctx, TextRenderer font, int x, int y, int w, int h,
 			String label, String key, CategoryIcon icon, boolean enabled, boolean selected, UiState state, float charge) {
 		if (w <= 0 || h <= 0) return;
-		NvgCanvas.panel(ctx, x, y, w, h, Palette.R_ROW, surface(state, Palette.GLASS));
+		NvgCanvas.panel(ctx, x, y, w, h, 8, surface(state, Palette.GLASS));
 		int fill = Math.round(h * normalized(charge));
 		if (fill > 0) {
 			// Clip a complete round-rect, rather than rounding the top line as it rises.
 			ctx.enableScissor(x, y + h - fill, x + w, y + h);
 			try {
-				NvgCanvas.panel(ctx, x, y, w, h, Palette.R_ROW,
+				NvgCanvas.panel(ctx, x, y, w, h, 8,
 					state.disabled() ? 0x18FF8F4A : Palette.LAVA_SOFT);
 			} finally {
 				ctx.disableScissor();
 			}
 		}
 		int padding = Math.min(8, pad(h));
-		int badge = Math.min(36, Math.min(h - 2 * padding - 9, w - 2 * padding));
+		int badge = Math.min(h <= 55 ? 20 : 23, Math.min(h - 2 * padding - 9, w - 2 * padding));
 		if (icon != null && badge >= 10) {
 			NvgCanvas.panel(ctx, x + padding, y + padding, badge, badge, badge / 2,
 				enabled && !state.disabled() ? Palette.LAVA : Palette.GLASS);
@@ -155,14 +155,14 @@ public final class Controls {
 	}
 
 	static void field(DrawContext ctx, int x, int y, int w, int h, UiState state) {
-		NvgCanvas.panel(ctx, x, y, w, h, Palette.R_FIELD, surface(state, Palette.GLASS));
+		NvgCanvas.panel(ctx, x, y, w, h, 5, surface(state, Palette.GLASS));
 		if (state.focused() && !state.disabled()) focus(ctx, x, y, w, h);
 	}
 
 	static final int FONT_HEIGHT = 9;
 	static int middle(int y, int h) { return y + (h - FONT_HEIGHT) / 2; }
 	private static int pad(int h) { return Math.clamp(h / 4, 3, 12); }
-	private static int iconSize(int h) { return Math.clamp(h - 8, 2, 20); }
+	private static int iconSize(int h) { return Math.clamp(Math.round(h * .56f), 2, 20); }
 	private static float normalized(float value) { return Float.isNaN(value) ? 0 : Math.clamp(value, 0f, 1f); }
 
 	private static int surface(UiState state, int normal) {
@@ -179,15 +179,11 @@ public final class Controls {
 		outline(ctx, x - 1, y - 1, w + 2, h + 2, Palette.FOCUS);
 	}
 
-	private static void outline(DrawContext ctx, int x, int y, int w, int h, int color) {
-		int inset = Math.min(4, Math.min(w, h) / 4);
-		NvgCanvas.fill(ctx, x + inset, y, x + w - inset, y + 1, color);
-		NvgCanvas.fill(ctx, x + inset, y + h - 1, x + w - inset, y + h, color);
-		NvgCanvas.fill(ctx, x, y + inset, x + 1, y + h - inset, color);
-		NvgCanvas.fill(ctx, x + w - 1, y + inset, x + w, y + h - inset, color);
-	}
+    private static void outline(DrawContext ctx,int x,int y,int w,int h,int color) {
+        NvgCanvas.roundedOutline(ctx,x,y,w,h,8,.8f,color);
+    }
 
-	private static void drawLabel(DrawContext ctx, TextRenderer font, int x, int top, int limit,
+    private static void drawLabel(DrawContext ctx, TextRenderer font, int x, int top, int limit,
 			String label, boolean bold, int color) {
 		if (limit < 1 || label.isEmpty()) return;
 		Text text = styled(label, bold);
@@ -207,4 +203,3 @@ public final class Controls {
 		return bold ? Text.literal(text).formatted(Formatting.BOLD) : Text.literal(text);
 	}
 }
-

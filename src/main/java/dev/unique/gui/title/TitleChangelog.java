@@ -62,7 +62,7 @@ public final class TitleChangelog extends ClickableWidget {
 		rows = List.copyOf(content);
 		int space = Math.max(1, Math.min(layout.px(520), layout.newsBottom() - layout.newsTop()));
 		int footerPadding = layout.px(20);
-		setHeight(Math.min(bodyY + contentHeight + footerPadding, space));
+		setHeight(Math.min(Math.max(layout.px(326), bodyY + contentHeight + footerPadding), space));
 		setY(layout.newsBottom() - getHeight());
 		bodyHeight = Math.max(0, getHeight() - bodyY - footerPadding);
 		scroll = Math.clamp(oldScroll, 0, scrollLimit());

@@ -145,8 +145,58 @@ public final class NvgCanvas {
 		});
 	}
 
+	/** Filled vector artwork, including pre-intersected rounded preview masks. */
+	public static void shape(DrawContext ctx, java.awt.Shape shape, int argb) {
+		shapeGradient(ctx, shape, 0, 1, argb, argb);
+	}
+
+	public static void roundedOutline(DrawContext ctx,int x,int y,int w,int h,int radius,float thickness,int argb) {
+		record(ctx, () -> {
+			try(var stack=MemoryStack.stackPush()) {
+				NanoVG.nvgBeginPath(vg);
+				NanoVG.nvgRoundedRect(vg,x+.5f,y+.5f,w-1,h-1,radius);
+				NanoVG.nvgStrokeWidth(vg,thickness);
+				NanoVG.nvgStrokeColor(vg,color(argb,stack));
+				NanoVG.nvgStroke(vg);
+			}
+		});
+	}
+
+	public static void shapeGradient(DrawContext ctx, java.awt.Shape shape, float top, float bottom, int from, int to) {
+		record(ctx, () -> {
+			try (var stack = MemoryStack.stackPush()) {
+                var paint = NVGPaint.malloc(stack);
+                NanoVG.nvgLinearGradient(vg,0,top,0,bottom,color(from,stack),color(to,stack),paint);
+                NanoVG.nvgFillPaint(vg,paint);
+                if(shape instanceof java.awt.geom.RoundRectangle2D box) {
+                    NanoVG.nvgBeginPath(vg);
+                    NanoVG.nvgRoundedRect(vg,(float)box.getX(),(float)box.getY(),(float)box.getWidth(),(float)box.getHeight(),(float)box.getArcWidth()/2);
+                    NanoVG.nvgFill(vg);
+                } else if(shape instanceof java.awt.geom.Rectangle2D box) {
+                    NanoVG.nvgBeginPath(vg);
+                    NanoVG.nvgRect(vg,(float)box.getX(),(float)box.getY(),(float)box.getWidth(),(float)box.getHeight());
+                    NanoVG.nvgFill(vg);
+                } else {
+                    NanoVG.nvgShapeAntiAlias(vg,false);
+                    for(var triangle:VectorMesh.triangles(shape)) {
+                        NanoVG.nvgBeginPath(vg);
+                        NanoVG.nvgMoveTo(vg,triangle[0],triangle[1]);
+                        NanoVG.nvgLineTo(vg,triangle[2],triangle[3]);
+                        NanoVG.nvgLineTo(vg,triangle[4],triangle[5]);
+                        NanoVG.nvgClosePath(vg);
+                        NanoVG.nvgFill(vg);
+                    }
+                }
+			}
+		});
+	}
+
 	/** Frost only the rounded surface. Blur radius is in GUI units and tint alpha is independent. */
 	public static void glass(DrawContext ctx, int x, int y, int w, int h, int r, float blurRadius, int tintArgb) {
+		glass(ctx,x,y,w,h,r,blurRadius,tintArgb,1);
+	}
+
+	public static void glass(DrawContext ctx,int x,int y,int w,int h,int r,float blurRadius,int tintArgb,float backdropBrightness) {
 		if (w <= 0 || h <= 0) return;
 		float radius = Float.isFinite(blurRadius) ? Math.clamp(blurRadius, 0f, 64f) : 0f;
 		if (radius == 0) {
@@ -165,6 +215,9 @@ public final class NvgCanvas {
 						NanoVG.nvgResetTransform(vg);
 						var paint = NVGPaint.malloc(stack);
 						NanoVG.nvgImagePattern(vg, 0, 0, canvasW, canvasH, 0, image, 1, paint);
+						float brightness=Math.clamp(backdropBrightness,0,1);
+						paint.innerColor().r(brightness).g(brightness).b(brightness);
+						paint.outerColor().r(brightness).g(brightness).b(brightness);
 						NanoVG.nvgFillPaint(vg, paint);
 						NanoVG.nvgFill(vg);
 					} finally {

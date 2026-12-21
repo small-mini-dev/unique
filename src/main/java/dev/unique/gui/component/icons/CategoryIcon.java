@@ -3,7 +3,7 @@ package dev.unique.gui.component.icons;
 import dev.unique.render.NvgCanvas;
 import net.minecraft.client.gui.DrawContext;
 
-/** Ten optically centered, round-stroked glyphs on the same 20-unit viewport. */
+/** Optically centered category and module glyphs on the same 20-unit viewport. */
 public enum CategoryIcon {
 	HOME(
 		path(2.6f,9, 10,3, 17.4f,9, 17.4f,16.3f, 16.7f,17, 3.3f,17, 2.6f,16.3f, 2.6f,9),
@@ -37,9 +37,12 @@ public enum CategoryIcon {
 		path(10,3, 17.3f,7.2f, 10,11.4f, 2.7f,7.2f, 10,3),
 		path(2.7f,10.4f, 10,14.6f, 17.3f,10.4f),
 		path(2.7f,13.7f, 10,17.9f, 17.3f,13.7f)),
-	CHECKPOINTS(
-		path(5,17.5f, 5,3.3f, 7.5f,2.7f, 10,3.2f, 12.6f,4.3f, 15,4.4f, 16,4.1f, 16,12,
-			13.5f,12.6f, 11,12.2f, 8.5f,11.1f, 5,11)),
+	CHECKPOINTS(path(10,18,4,10,3.8f,7,5,4,7,2.5f,10,2,13,2.5f,15,4,16.2f,7,16,10,10,18),ring(10,7.5f,2.5f,2.5f,20)),
+	LOCK(
+		path(4,8,4,4,8,4),path(12,4,16,4,16,8),path(16,12,16,16,12,16),path(8,16,4,16,4,12),ring(10,10,2,2,16)),
+	ZOOM(path(2,10,5,6,10,4,15,6,18,10,15,14,10,16,5,14,2,10),ring(10,10,3,3,20)),
+	LIST(path(7,5,17,5),path(7,10,17,10),path(7,15,17,15),path(3,5,3.5f,5),path(3,10,3.5f,10),path(3,15,3.5f,15)),
+	MARK(path(4,3,4,12,5,15,8,17,12,17,15,15,16,12,16,3),ring(10,9,1,1,12)),
 	SETTINGS(
 		path(8.1f,2.7f, 11.9f,2.7f, 12.5f,4.7f, 13.6f,5.4f, 15.7f,4.9f, 17.6f,8.1f, 16.2f,9.6f,
 			16.2f,10.6f, 17.6f,12.1f, 15.7f,15.3f, 13.6f,14.8f, 12.5f,15.5f, 11.9f,17.5f, 8.1f,17.5f,

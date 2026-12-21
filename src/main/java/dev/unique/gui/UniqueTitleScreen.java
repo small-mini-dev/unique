@@ -91,7 +91,7 @@ public final class UniqueTitleScreen extends Screen {
 			float logoSize = 80 * layout.scale();
 			float logoWidth = Math.max(1, Math.min(248 * layout.scale(), layout.newsX() - wordmarkX - layout.px(16)));
 			float logoCompression = logoWidth / (float) TitleText.width("unique", logoSize, true);
-			TitleText.draw(ctx, textRenderer, "unique", wordmarkX, layout.logoY() + layout.px(8),
+			TitleText.draw(ctx, textRenderer, "unique", wordmarkX, layout.logoY() + layout.px(12),
 				logoSize, logoCompression, TEXT, true);
 			float footerSize = 13 * layout.scale();
 			float footerWidth = layout.newsX() - layout.left() - layout.px(12);

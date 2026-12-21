@@ -34,6 +34,7 @@ public final class UniqueHud {
 	private static ClientPlayerEntity effectsPlayer;
 
 	private UniqueHud() {}
+    public static long sessionSeconds() { return sessionStarted == 0 ? 0 : Math.max(0,(System.nanoTime()-sessionStarted)/1_000_000_000L); }
 
 	public static void tick(MinecraftClient client) {
 		if (client.world != sessionWorld) {
