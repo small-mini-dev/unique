@@ -5,6 +5,7 @@ import dev.unique.gui.hud.EffectWidgets;
 import dev.unique.gui.hud.HudGeometry;
 import dev.unique.gui.hud.ItemWidgets;
 import dev.unique.gui.hud.SurfaceMap;
+import dev.unique.gui.hud.RadarWidget;
 import dev.unique.module.Module;
 import dev.unique.module.ModuleManager;
 import dev.unique.module.impl.hud.HudWidgets;
@@ -195,30 +196,9 @@ public final class UniqueHud {
 		}
 	}
 
-	private static void minimap(DrawContext ctx, MinecraftClient client, int x, int y, Checkpoints.Point point) {
-		int cx = x + MAP_SIZE / 2, cy = y + MAP_SIZE / 2;
-		NvgCanvas.glass(ctx, x, y, MAP_SIZE, MAP_SIZE, 10, 10, 0x24211C2C);
-		MAP.draw(ctx, client.world, client.player, cx, cy);
-		NvgCanvas.centeredText(ctx, client.textRenderer, "N", cx, y + 3, Glass.TEXT);
-		NvgCanvas.centeredText(ctx, client.textRenderer, "S", cx, y + MAP_SIZE - 12, DIM);
-		NvgCanvas.centeredText(ctx, client.textRenderer, "W", x + 6, cy - 4, DIM);
-		NvgCanvas.centeredText(ctx, client.textRenderer, "E", x + MAP_SIZE - 6, cy - 4, DIM);
-		if (point != null) {
-			var offset = HudGeometry.limit(point.x() + .5 - client.player.getX(), point.z() + .5 - client.player.getZ(), 22);
-			int px = cx + (int) Math.round(offset.x()), py = cy + (int) Math.round(offset.z());
-			if (offset.clamped()) NvgCanvas.panel(ctx, px - 3, py - 3, 6, 6, 3, 0x585FE0D8);
-			NvgCanvas.panel(ctx, px - 2, py - 2, 4, 4, 2, Palette.SOUL);
-		}
-		var matrices = ctx.getMatrices();
-		matrices.pushMatrix();
-		try {
-			matrices.translate(cx, cy).rotate((float) Math.toRadians(client.player.getYaw() + 180));
-			for (int i = 0; i < 4; i++) NvgCanvas.fill(ctx, -i / 2, i - 4, i / 2 + 1, i - 3, Glass.TEXT);
-			NvgCanvas.fill(ctx, -2, 0, 3, 2, Glass.TEXT);
-		} finally {
-			matrices.popMatrix();
-		}
-	}
+    private static void minimap(DrawContext ctx, MinecraftClient client, int x, int y, Checkpoints.Point point) {
+        RadarWidget.draw(ctx, client, MAP, x, y, MAP_SIZE, point);
+    }
 
 	static void compass(DrawContext ctx, MinecraftClient client, int x, int y, int w, Checkpoints.Point point) {
 		compass(ctx, client, x, y, w, point, false);

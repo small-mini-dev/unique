@@ -12,7 +12,7 @@ import net.minecraft.world.chunk.WorldChunk;
 
 /** Bounded sample of the client's already-loaded surface; no entities or chunk loads. */
 public final class SurfaceMap {
-	private static final int GRID = 17, STEP = 3, CELL = 3, PERIOD = 8;
+	private static final int GRID = 25, STEP = 2, CELL = 2, PERIOD = 6;
 	private static final double HALF_SIZE = 25, CORNER = 6;
 	private final int[] terrain = new int[GRID * GRID];
 	private ClientWorld world;
@@ -63,7 +63,13 @@ public final class SurfaceMap {
 			if (wy < world.getBottomY()) continue;
 			pos.set(wx, wy, wz);
 			int color = chunk.getBlockState(pos).getMapColor(world, pos).color;
-			if (color != 0) terrain[i] = 0x48000000 | (color & 0xFFFFFF);
+			            if (color != 0) {
+                int r=color>>>16&255,g=color>>>8&255,b=color&255;
+                int light=(54*r+183*g+19*b)>>>8;
+                // Keep terrain recognizable, with the muted color and contrast of the HUD.
+                r=(r+light*3)/4;g=(g+light*3)/4;b=(b+light*3)/4;
+                terrain[i]=0x38000000 | r<<16 | g<<8 | b;
+            }
 		}
 	}
 
@@ -72,15 +78,29 @@ public final class SurfaceMap {
 		double shiftX = centerX + .5 - currentPlayer.getX(), shiftZ = centerZ + .5 - currentPlayer.getZ();
 		// Leave the glass face empty until refreshed after a teleport rather than flash old terrain.
 		if (Math.abs(shiftX) > 8 || Math.abs(shiftZ) > 8) return;
-		for (int z = 0; z < GRID; z++) for (int x = 0; x < GRID; x++) {
-			int color = terrain[z * GRID + x];
-			if (color == 0) continue;
-			int px = (int) Math.round((x - GRID / 2) * CELL + shiftX * CELL / STEP - CELL / 2.0);
-			int py = (int) Math.round((z - GRID / 2) * CELL + shiftZ * CELL / STEP - CELL / 2.0);
-			double fx=Math.abs(px+CELL/2.0)+CELL/2.0, fy=Math.abs(py+CELL/2.0)+CELL/2.0;
-            double qx=Math.max(0,fx-(HALF_SIZE-CORNER)), qy=Math.max(0,fy-(HALF_SIZE-CORNER));
-            if(fx>HALF_SIZE || fy>HALF_SIZE || qx*qx+qy*qy>CORNER*CORNER) continue;
-			NvgCanvas.fill(ctx, cx + px, cy + py, cx + px + CELL, cy + py + CELL, color);
-		}
-	}
+        for (int z = 0; z < GRID; z++) {
+            int py = (int)Math.round((z-GRID/2)*CELL+shiftZ*CELL/STEP-CELL/2.0);
+            int previous=0,start=0,end=0;
+            for (int x=0; x<=GRID; x++) {
+                int px=(int)Math.round((x-GRID/2)*CELL+shiftX*CELL/STEP-CELL/2.0);
+                int color=x==GRID?0:edgeTint(terrain[z*GRID+x],px,py);
+                if (color!=previous) {
+                    if (previous!=0) NvgCanvas.fill(ctx,cx+start,cy+py,cx+end,cy+py+CELL,previous);
+                    start=px;
+                }
+                previous=color;
+                end=px+CELL;
+            }
+        }
+    }
+
+    private static int edgeTint(int color,int x,int y) {
+        if (color==0) return 0;
+        double fx=Math.abs(x+CELL/2.0)+CELL/2.0,fy=Math.abs(y+CELL/2.0)+CELL/2.0;
+        double qx=Math.max(0,fx-(HALF_SIZE-CORNER)),qy=Math.max(0,fy-(HALF_SIZE-CORNER));
+        if (fx>HALF_SIZE||fy>HALF_SIZE||qx*qx+qy*qy>CORNER*CORNER) return 0;
+        double fade=Math.clamp(Math.min(HALF_SIZE-fx,HALF_SIZE-fy)/6,0,1);
+        int alpha=(int)Math.round((color>>>24)*(.25+.75*fade));
+        return alpha<<24 | color&0xFFFFFF;
+    }
 }
