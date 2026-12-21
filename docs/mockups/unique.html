@@ -98,17 +98,49 @@ h2{font-weight:500;color:var(--dim);width:min(1280px,96vw)}
 .lock b:nth-child(2){right:0;top:0;border-left:0;border-bottom:0;border-top-right-radius:var(--r-xs)}
 .lock b:nth-child(3){left:0;bottom:0;border-right:0;border-top:0;border-bottom-left-radius:var(--r-xs)}
 .lock b:nth-child(4){right:0;bottom:0;border-left:0;border-top:0;border-bottom-right-radius:var(--r-xs)}
-.target{left:760px;top:384px;padding:14px;width:312px;height:90px;display:flex;gap:16px;align-items:center;background:rgba(33,28,44,.38)}
-.target .face{width:60px;height:60px;padding:6px;border-radius:14px;background:var(--glass);overflow:hidden;flex:none;image-rendering:pixelated}
-@keyframes hitshake{0%,92%,100%{transform:none;filter:none}94%{transform:translateX(-2px);filter:brightness(1.8) sepia(1) hue-rotate(-40deg) saturate(4)}96%{transform:translateX(2px)}}
-.target .tx{flex:1;display:grid;gap:8px;min-width:0;font-size:17px;line-height:20px}
-.target .r{display:flex;justify-content:space-between;align-items:center}
-.target .hpv{display:flex;align-items:center;gap:4px;font-weight:700}
-.hp{height:6px;border-radius:var(--pill);background:rgba(255,255,255,.12);position:relative;overflow:hidden}
-.hp .trail{position:absolute;left:0;top:0;bottom:0;width:58%;background:rgba(255,255,255,.55);border-radius:inherit}
-.hp .now{position:absolute;left:0;top:0;bottom:0;width:46%;background:var(--hurt);border-radius:inherit}
-.tarm{display:flex;gap:2px}
-.tarm svg{width:14px;height:14px;image-rendering:pixelated}
+/* Target: the open U of the Unique mark becomes the health contour. */
+.target{--target-health:46;--target-echo:46;left:784px;top:374px;width:280px;height:92px;padding:12px;
+  display:grid;grid-template-columns:68px minmax(0,1fr);gap:16px;align-items:center;
+  background:rgba(24,18,31,.78);border-radius:20px;backdrop-filter:blur(20px)}
+.target-portrait{position:relative;width:68px;height:68px}
+.target .face{position:absolute;left:12px;top:8px;width:44px;height:44px;border-radius:8px;overflow:hidden;
+  background:var(--glass);image-rendering:pixelated}
+.target .face svg{display:block;width:44px;height:44px}
+.target-monogram{display:none;position:absolute;inset:0;place-items:center;font:700 22px/1 var(--font);color:var(--text)}
+.target-contour{position:absolute;inset:0;width:68px;height:68px;fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.target-contour .u-track{stroke:rgba(244,241,246,.18)}
+.target-contour .u-current{stroke:var(--accent);stroke-dasharray:var(--target-health) 100;
+  transition:stroke-dasharray 180ms var(--ease),stroke 180ms var(--ease)}
+.target-contour .u-echo{stroke:rgba(244,241,246,.65);stroke-dasharray:var(--target-echo) 100;opacity:0;transition:opacity 260ms ease-out}
+.target.is-hit .u-echo{opacity:1;transition:none}
+.target[data-low="true"] .u-current{stroke:#ff637c}
+.target-details{display:grid;gap:7px;min-width:0}
+.target-name{font:700 15px/20px var(--font);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.target-reading{display:flex;gap:12px;align-items:flex-end;justify-content:space-between}
+.target-vitals{display:flex;align-items:center;gap:6px}
+.target-number{font:700 30px/34px var(--font);letter-spacing:-.045em}
+.target-limit{display:grid;gap:1px;color:#cfc7d6;font-size:11px;line-height:13px}
+.target-unit{font-size:9px;line-height:11px}
+.target-distance{padding-bottom:3px;white-space:nowrap;color:#cfc7d6;font-size:12px;line-height:16px}
+.target[data-preview-state="skin"] .face svg{visibility:hidden}
+.target[data-preview-state="skin"] .target-monogram{display:grid}
+.target[data-preview-state="unavailable"] .u-current,.target[data-preview-state="unavailable"] .u-echo{opacity:0}
+.target[data-preview-state="none"]{visibility:hidden}
+.target-lab{width:min(1280px,96vw);display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;padding:12px 0 18px}
+.target-lab label{display:flex;align-items:center;gap:10px}
+.target-lab input{width:160px;accent-color:var(--accent);cursor:pointer}
+.target-lab select,.target-lab button,.target-focus-link{min-height:36px;border-radius:8px;padding:8px 12px;
+  border:0;background:#292330;color:var(--text);font:500 13px/18px var(--font);cursor:pointer}
+.target-lab button:hover,.target-focus-link:hover{background:#403648}
+.target-lab button:active{background:#51415a}
+.target-lab button:disabled,.target-lab input:disabled{opacity:.45;cursor:not-allowed}
+.target-lab select option{background:#292330}
+.target-focus-link{text-decoration:none;display:inline-flex;align-items:center}
+.target-preview-status{flex-basis:100%;color:#cfc7d6;font-size:12px;line-height:18px}
+.target-focus .frame[aria-label="HUD"]>:not(.scene):not(.target){display:none!important}
+.target-focus .frame[aria-label="HUD"]{height:480px}
+.target-focus .target{left:50%;top:50%;transform:translate(-50%,-50%) scale(2)}
+@media(max-width:600px){.target-focus .target{transform:translate(-50%,-50%) scale(3.2)}.target-lab label{flex-wrap:wrap}.target-lab input{width:140px}}
 .dmg{position:absolute;left:810px;top:258px;display:flex;align-items:center;gap:4px;font:700 16px var(--font);color:#fff;text-shadow:0 0 1px #000,0 1px 0 var(--hurt);animation:rise 1.2s var(--ease) infinite}
 @keyframes rise{from{opacity:1;transform:none}to{opacity:0;transform:translateY(-18px)}}
 /* Bottom left: held item and armor as slots */
@@ -299,9 +331,9 @@ h2{font-weight:500;color:var(--dim);width:min(1280px,96vw)}
   *{animation:none!important;transition:none!important}
   .menu button .button-glass{transform:none!important}
 }
-.target .hp .trail{display:none}.target .hp .now{width:46%;background:var(--accent)}</style>
+</style>
 </head>
-<body>
+<body role="main">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
     <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#151027"/><stop offset=".6" stop-color="#3a2340"/><stop offset=".85" stop-color="#8a3f2e"/><stop offset="1" stop-color="#d0703a"/></linearGradient>
@@ -421,12 +453,21 @@ h2{font-weight:500;color:var(--dim);width:min(1280px,96vw)}
 
   <div class="lock"><b></b><b></b><b></b><b></b></div>
   <div class="dmg n"><svg class="px" style="width:14px;height:14px"><use href="#px-apple"/></svg>−2.5</div>
-  <div class="glass target in" style="animation-delay:120ms">
-    <span class="face"><svg viewBox="0 0 8 8" width="48" height="48" shape-rendering="crispEdges"><rect width="8" height="8" fill="#6b4a32"/><rect width="8" height="2" fill="#3b2617"/><rect y="2" width="1" height="1" fill="#3b2617"/><rect x="7" y="2" width="1" height="1" fill="#3b2617"/><rect x="1" y="3" width="2" height="1" fill="#fff"/><rect x="5" y="3" width="2" height="1" fill="#fff"/><rect x="2" y="3" width="1" height="1" fill="#3c5aa6"/><rect x="5" y="3" width="1" height="1" fill="#3c5aa6"/><rect x="3" y="5" width="2" height="1" fill="#4a2f1e"/></svg></span>
-    <div class="tx">
-      <div class="r"><b style="font-weight:700">Mirelle_</b></div><div class="r"><span class="d">2.0 m</span><span class="n">9.2 HP</span></div>
-      <div class="hp"><span class="trail"></span><span class="now"></span></div>
-
+  <div class="glass target" id="target-concept" role="group" aria-label="Target Mirelle_, 9.2 of 20 HP, 2.0 metres" data-preview-state="target" data-low="false">
+    <div class="target-portrait" aria-hidden="true">
+      <span class="face"><svg viewBox="0 0 8 8" width="44" height="44" shape-rendering="crispEdges"><rect width="8" height="8" fill="#6b4a32"/><rect width="8" height="2" fill="#3b2617"/><rect y="2" width="1" height="1" fill="#3b2617"/><rect x="7" y="2" width="1" height="1" fill="#3b2617"/><rect x="1" y="3" width="2" height="1" fill="#fff"/><rect x="5" y="3" width="2" height="1" fill="#fff"/><rect x="2" y="3" width="1" height="1" fill="#3c5aa6"/><rect x="5" y="3" width="1" height="1" fill="#3c5aa6"/><rect x="3" y="5" width="2" height="1" fill="#4a2f1e"/></svg><span class="target-monogram">M</span></span>
+      <svg class="target-contour" viewBox="0 0 68 68" width="68" height="68">
+        <path class="u-track" d="M4 5V44Q4 64 24 64H44Q64 64 64 44V5" pathLength="100"/>
+        <path class="u-echo" d="M4 5V44Q4 64 24 64H44Q64 64 64 44V5" pathLength="100"/>
+        <path class="u-current" d="M4 5V44Q4 64 24 64H44Q64 64 64 44V5" pathLength="100"/>
+      </svg>
+    </div>
+    <div class="target-details">
+      <b class="target-name">Mirelle_</b>
+      <div class="target-reading">
+        <span class="target-vitals n"><strong class="target-number" id="target-number">9.2</strong><span class="target-limit"><span>/ 20</span><span class="target-unit">HP</span></span></span>
+        <span class="target-distance n">2.0 m</span>
+      </div>
     </div>
   </div>
 
@@ -438,6 +479,14 @@ h2{font-weight:500;color:var(--dim);width:min(1280px,96vw)}
   <div class="glass np in" style="animation-delay:200ms"><span class="cover"><svg class="ic"><use href="#i-note"/></svg></span><div class="t"><b>Night Drive</b><span class="d">Lumen Lake</span><div class="bar"><i></i></div></div></div>
   <div class="glass inv in" style="animation-delay:220ms" aria-label="Inventory"><span class="slot"><svg class="px"><use href="#px-grass"/></svg><span class="q">64</span></span><span class="slot"><svg class="px"><use href="#px-plank"/></svg><span class="q">32</span></span><span class="slot"></span><span class="slot"><svg class="px"><use href="#px-arrow"/></svg><span class="q">28</span></span><span class="slot"><svg class="px"><use href="#px-steak"/></svg><span class="q">12</span></span><span class="slot"></span><span class="slot"><svg class="px"><use href="#px-pearl"/></svg><span class="q">3</span></span><span class="slot"></span><span class="slot"><svg class="px"><use href="#px-potion"/></svg></span><span class="slot"><svg class="px"><use href="#px-gold"/></svg><span class="q">9</span></span><span class="slot"></span><span class="slot"><svg class="px"><use href="#px-pick"/></svg><span class="dur" style="--v:64%"><i></i></span></span><span class="slot"></span><span class="slot"><svg class="px"><use href="#px-apple"/></svg><span class="q">5</span></span><span class="slot"></span><span class="slot"></span><span class="slot"><svg class="px"><use href="#px-grass"/></svg><span class="q">17</span></span><span class="slot"></span><span class="slot"></span><span class="slot"><svg class="px"><use href="#px-plank"/></svg><span class="q">8</span></span><span class="slot"></span><span class="slot"><svg class="px"><use href="#px-arrow"/></svg><span class="q">64</span></span><span class="slot"></span><span class="slot"></span><span class="slot"><svg class="px"><use href="#px-steak"/></svg><span class="q">4</span></span><span class="slot"></span><span class="slot"></span></div>
 </section></div>
+<section class="target-lab" id="target-lab" aria-label="Target HUD design preview controls">
+  <label for="target-health">Target HP <input id="target-health" type="range" min="0" max="20" step="0.1" value="9.2"><output id="target-health-output" class="n" for="target-health">9.2 / 20</output></label>
+  <button type="button" id="target-hit">Hit −4 HP</button>
+  <button type="button" id="target-reset">Reset</button>
+  <label for="target-state">State <select id="target-state"><option value="target">Target</option><option value="skin">Skin loading</option><option value="unavailable">Health unavailable</option><option value="none">No target</option></select></label>
+  <a class="target-focus-link" href="?f=1&amp;target=focus">Focus view</a>
+  <p class="target-preview-status" id="target-preview-status" aria-live="polite">Design preview. Sample target and values from the existing reference.</p>
+</section>
 <h2>Overlay</h2>
 <div class="fit"><section class="frame" aria-label="Overlay">
   <svg class="scene"><use href="#world"/></svg>
@@ -636,7 +685,7 @@ h2{font-weight:500;color:var(--dim);width:min(1280px,96vw)}
 const fitAll=()=>document.querySelectorAll('.fit').forEach(b=>{b.firstElementChild.style.transform=`scale(${b.clientWidth/1280})`});
 addEventListener('resize',fitAll);fitAll();
 const only=new URLSearchParams(location.search).get('f');
-if(only){document.querySelectorAll('h2').forEach(h=>h.remove());document.querySelectorAll('.fit').forEach((f,i)=>{if(i+1!=only)f.remove();else{f.style.width='1280px';f.firstElementChild.style.borderRadius='0'}});document.body.style.padding='0';fitAll()}
+if(only){document.querySelectorAll('h2').forEach(h=>h.remove());document.querySelectorAll('.fit').forEach((f,i)=>{if(i+1!=only)f.remove();else{f.style.width='min(1280px,100%)';f.firstElementChild.style.borderRadius='0'}});document.body.style.padding='0';fitAll()}
 // Category pill slides; tiles toggle on click and open settings on right click
 document.querySelectorAll('.side').forEach(s=>{const hl=s.querySelector('.hl');const place=b=>hl.style.top=b.offsetTop+'px';
   s.querySelectorAll('.cat').forEach(b=>b.addEventListener('click',()=>{s.querySelectorAll('.cat').forEach(x=>x.setAttribute('aria-selected','false'));b.setAttribute('aria-selected','true');place(b);document.getElementById('cat').textContent=b.textContent.replace(/\d+$/,'').trim();document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+b.dataset.v))}));
@@ -860,6 +909,63 @@ if (configList) {
   showActiveConfig();
 }
 
+// Reference-only controls. The game will supply these values when this concept is implemented.
+(() => {
+  const card = document.getElementById('target-concept');
+  const lab = document.getElementById('target-lab');
+  if (!card) { lab?.remove(); return; }
+  const health = document.getElementById('target-health');
+  const number = document.getElementById('target-number');
+  const output = document.getElementById('target-health-output');
+  const state = document.getElementById('target-state');
+  const hit = document.getElementById('target-hit');
+  const status = document.getElementById('target-preview-status');
+  let previous = Number(health.value), echoTimer;
+  const descriptions = {
+    target: 'Design preview. Sample target and values from the existing reference.',
+    skin: 'Skin loading: a monogram keeps the portrait space reserved.',
+    unavailable: 'Health unavailable: the card does not invent an HP value.',
+    none: 'No target: the HUD card is hidden.'
+  };
+  function update() {
+    const value = Number(health.value);
+    const known = state.value === 'target' || state.value === 'skin';
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('reduce-motion');
+    clearTimeout(echoTimer);
+    card.classList.remove('is-hit');
+    if (known && value < previous && !reduced) {
+      card.style.setProperty('--target-echo', previous / 20 * 100);
+      card.classList.add('is-hit');
+      echoTimer = setTimeout(() => card.classList.remove('is-hit'), 320);
+    }
+    card.style.setProperty('--target-health', value / 20 * 100);
+    card.dataset.previewState = state.value;
+    card.dataset.low = String(known && value <= 4);
+    number.textContent = known ? value.toFixed(1) : '?';
+    output.value = `${value.toFixed(1)} / 20`;
+    card.setAttribute('aria-label', known ? `Target Mirelle_, ${value.toFixed(1)} of 20 HP, 2.0 metres` : `Target Mirelle_, health unavailable, 2.0 metres`);
+    if (state.value === 'none') card.setAttribute('aria-hidden', 'true');
+    else card.removeAttribute('aria-hidden');
+    health.disabled = !known;
+    hit.disabled = !known || value <= 0;
+    status.textContent = descriptions[state.value];
+    previous = value;
+  }
+  health.addEventListener('input', update);
+  state.addEventListener('change', update);
+  hit.addEventListener('click', () => { health.value = Math.max(0, Number(health.value) - 4); update(); });
+  document.getElementById('target-reset').addEventListener('click', () => { state.value = 'target'; health.value = '9.2'; previous = 9.2; update(); });
+  if (new URLSearchParams(location.search).get('target') === 'focus') {
+    document.documentElement.classList.add('target-focus');
+    const host = card.closest('.fit');
+    host.style.width = 'min(1280px,96vw)';
+    host.style.aspectRatio = '1280 / 480';
+    document.querySelector('.target-focus-link').href = '?f=1';
+    document.querySelector('.target-focus-link').textContent = 'In HUD';
+    fitAll();
+  }
+  update();
+})();
 const pick=new URLSearchParams(location.search).get('cat');if(pick)[...document.querySelectorAll('.cat')].find(c=>c.textContent.trim().startsWith(pick))?.click();
 </script>
 </body>
