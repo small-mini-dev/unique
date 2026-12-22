@@ -469,12 +469,35 @@ public final class NvgCanvas {
 	/** Masks out the 4 sharp corners of a square texture so it appears cleanly rounded. */
 	public static void cornerMask(DrawContext ctx, int x, int y, int width, int height, int radius, int argb) {
 		if (width <= 0 || height <= 0 || argb >>> 24 == 0) return;
+		float r = Math.clamp(radius, 0f, Math.min(width, height) / 2f);
+		if (r <= 0f) return;
 		record(ctx, () -> {
 			try (var stack = MemoryStack.stackPush()) {
+				float x1 = x;
+				float y1 = y;
+				float x2 = x + width;
+				float y2 = y + height;
 				NanoVG.nvgBeginPath(vg);
-				NanoVG.nvgRect(vg, x, y, width, height);
-				NanoVG.nvgRoundedRect(vg, x, y, width, height, Math.clamp(radius, 0f, Math.min(width, height) / 2f));
-				NanoVG.nvgPathWinding(vg, NanoVG.NVG_HOLE);
+				// Top-left corner wedge
+				NanoVG.nvgMoveTo(vg, x1, y1);
+				NanoVG.nvgLineTo(vg, x1, y1 + r);
+				NanoVG.nvgArc(vg, x1 + r, y1 + r, r, (float) Math.PI, (float) (1.5 * Math.PI), NanoVG.NVG_CW);
+				NanoVG.nvgClosePath(vg);
+				// Top-right corner wedge
+				NanoVG.nvgMoveTo(vg, x2, y1);
+				NanoVG.nvgLineTo(vg, x2 - r, y1);
+				NanoVG.nvgArc(vg, x2 - r, y1 + r, r, (float) (-0.5 * Math.PI), 0f, NanoVG.NVG_CW);
+				NanoVG.nvgClosePath(vg);
+				// Bottom-right corner wedge
+				NanoVG.nvgMoveTo(vg, x2, y2);
+				NanoVG.nvgLineTo(vg, x2, y2 - r);
+				NanoVG.nvgArc(vg, x2 - r, y2 - r, r, 0f, (float) (0.5 * Math.PI), NanoVG.NVG_CW);
+				NanoVG.nvgClosePath(vg);
+				// Bottom-left corner wedge
+				NanoVG.nvgMoveTo(vg, x1, y2);
+				NanoVG.nvgLineTo(vg, x1 + r, y2);
+				NanoVG.nvgArc(vg, x1 + r, y2 - r, r, (float) (0.5 * Math.PI), (float) Math.PI, NanoVG.NVG_CW);
+				NanoVG.nvgClosePath(vg);
 				NanoVG.nvgFillColor(vg, color(argb, stack));
 				NanoVG.nvgFill(vg);
 			}
