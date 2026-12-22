@@ -35,12 +35,12 @@ public final class ChoiceList {
         anchor(ctx,font,box,label,value,hover,0);
     }
     public static void anchor(DrawContext ctx,TextRenderer font,Box box,String label,String value,boolean hover,int indicatorColor) {
-        if(hover)NvgCanvas.panel(ctx,box.x(),box.y(),box.w(),box.h(),5,Palette.GLASS_HI);
+        if(hover)NvgCanvas.glass(ctx,box.x(),box.y(),box.w(),box.h(),10,12.5f,0x78211C2C,.5f);
         int valueWidth=Math.min(box.w()/2-12,NvgCanvas.width(value));
-        NvgCanvas.text(ctx,font,NvgCanvas.trim(label,Math.max(0,box.w()-valueWidth-28)),box.x()+2,box.y()+7,Palette.DIM,false);
-        NvgCanvas.text(ctx,font,NvgCanvas.trim(value,Math.max(0,valueWidth)),box.right()-valueWidth-15,box.y()+7,Palette.TEXT,false);
-        if(indicatorColor!=0)Controls.colorSwatch(ctx,box.right()-valueWidth-25,box.y()+11,7,indicatorColor);
-        NvgCanvas.stroke(ctx,box.right()-11,box.y()+9,8,1.8f,Palette.DIM,new float[][]{{4,7,10,13,16,7}});
+        NvgCanvas.text(ctx,font,NvgCanvas.trim(label,Math.max(0,box.w()-valueWidth-36)),box.x()+6,box.y()+7,hover?Palette.TEXT:Palette.DIM,false);
+        NvgCanvas.text(ctx,font,NvgCanvas.trim(value,Math.max(0,valueWidth)),box.right()-valueWidth-19,box.y()+7,Palette.TEXT,false);
+        if(indicatorColor!=0)Controls.colorSwatch(ctx,box.right()-valueWidth-29,box.y()+11,7,indicatorColor);
+        NvgCanvas.stroke(ctx,box.right()-14,box.y()+9,8,1.8f,Palette.DIM,new float[][]{{4,7,10,13,16,7}});
     }
     public void draw(DrawContext ctx,TextRenderer font,int mx,int my) {
         if(!active())return;

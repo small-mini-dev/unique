@@ -1,17 +1,17 @@
 package dev.unique.gui.component;
 
 /** A finite reversible transition, with the timing curve shared by the HTML. */
-final class Transition {
+public final class Transition {
 	private final long duration;
 	private float from, to;
 	private long started;
 
-	Transition(long duration, float initial) {
+	public Transition(long duration, float initial) {
 		this.duration = duration;
 		from = to = initial;
 	}
 
-	float update(float target, boolean immediate, long now) {
+	public float update(float target, boolean immediate, long now) {
 		if (immediate) return from = to = target;
 		float current = sample(now);
 		if (target != to) {

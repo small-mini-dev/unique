@@ -168,16 +168,18 @@ public final class Controls {
 
 	public static void slider(DrawContext ctx, int x, int y, int w, int h, float fraction, UiState state) {
 		if (w <= 0 || h <= 0) return;
-		int rail = Math.min(h, 4);
+		float normalized = normalized(fraction);
+		int rail = state.down() ? Math.min(h + 2, 5) : state.hot() ? Math.min(h + 1, 4) : Math.min(h, 4);
 		int top = y + (h - rail) / 2;
 		NvgCanvas.panel(ctx, x, top, w, rail, rail / 2, surface(state, Palette.GLASS_HI));
-		int fill = Math.round(w * normalized(fraction));
+		int fill = Math.round(w * normalized);
 		NvgCanvas.panel(ctx, x, top, fill, rail, rail / 2, labelColor(state, true));
+		if (state.hot() || state.down()) NvgCanvas.circle(ctx, x + fill, y + h / 2f, state.down() ? 4f : 3.4f, Palette.TEXT);
 		if (state.focused() && !state.disabled()) focus(ctx, x, y, w, h);
 	}
 
 	static void field(DrawContext ctx, int x, int y, int w, int h, UiState state) {
-		NvgCanvas.panel(ctx, x, y, w, h, 5, surface(state, Palette.GLASS));
+		NvgCanvas.panel(ctx, x, y, w, h, 10, surface(state, Palette.GLASS));
 		if (state.focused() && !state.disabled()) focus(ctx, x, y, w, h);
 	}
 

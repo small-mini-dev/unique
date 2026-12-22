@@ -164,6 +164,55 @@ public final class NvgCanvas {
 		});
 	}
 
+	/** Rounded 2D saturation/brightness field for the clean color picker. */
+	public static void colorField(DrawContext ctx, int x, int y, int w, int h, int radius, int hueArgb) {
+		if (w <= 0 || h <= 0) return;
+		record(ctx, () -> {
+			try (var stack = MemoryStack.stackPush()) {
+				float r = Math.clamp(radius, 0, Math.min(w, h) / 2f);
+				var paint = NVGPaint.malloc(stack);
+				NanoVG.nvgLinearGradient(vg, x, y, x + w, y, color(0xFFFFFFFF, stack), color(hueArgb | 0xFF000000, stack), paint);
+				NanoVG.nvgBeginPath(vg);
+				NanoVG.nvgRoundedRect(vg, x, y, w, h, r);
+				NanoVG.nvgFillPaint(vg, paint);
+				NanoVG.nvgFill(vg);
+				NanoVG.nvgLinearGradient(vg, x, y, x, y + h, color(0x00000000, stack), color(0xFF000000, stack), paint);
+				NanoVG.nvgBeginPath(vg);
+				NanoVG.nvgRoundedRect(vg, x, y, w, h, r);
+				NanoVG.nvgFillPaint(vg, paint);
+				NanoVG.nvgFill(vg);
+			}
+		});
+	}
+
+	/** Rounded horizontal hue spectrum strip. */
+	public static void hueBar(DrawContext ctx, int x, int y, int w, int h, int radius) {
+		if (w <= 0 || h <= 0) return;
+		int[] stops = {0xFFFF0000, 0xFFFFFF00, 0xFF00FF00, 0xFF00FFFF, 0xFF0000FF, 0xFFFF00FF, 0xFFFF0000};
+		record(ctx, () -> {
+			try (var stack = MemoryStack.stackPush()) {
+				float r = Math.clamp(radius, 0, Math.min(w, h) / 2f);
+				NanoVG.nvgSave(vg);
+				try {
+					NanoVG.nvgIntersectScissor(vg, x, y, w, h);
+					var paint = NVGPaint.malloc(stack);
+					float seg = w / (float) (stops.length - 1);
+					for (int i = 0; i < stops.length - 1; i++) {
+						float x0 = x + i * seg;
+						float x1 = x + (i + 1) * seg;
+						NanoVG.nvgLinearGradient(vg, x0, y, x1, y, color(stops[i], stack), color(stops[i + 1], stack), paint);
+						NanoVG.nvgBeginPath(vg);
+						NanoVG.nvgRoundedRect(vg, x, y, w, h, r);
+						NanoVG.nvgFillPaint(vg, paint);
+						NanoVG.nvgFill(vg);
+					}
+				} finally {
+					NanoVG.nvgRestore(vg);
+				}
+			}
+		});
+	}
+
 	/** Local floating-point clipping follows hover transforms without a screen-pixel seam. */
 	public static void filledPanel(DrawContext ctx,int x,int y,int w,int h,int radius,float fraction,int argb) {
 		float amount=Math.clamp(fraction,0,1);
