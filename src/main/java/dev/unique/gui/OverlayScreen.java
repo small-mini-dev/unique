@@ -125,7 +125,8 @@ public final class OverlayScreen extends Screen {
 	private boolean collection() { return profiles() || checkpoints(); }
 	private int tileHeight() { return Math.clamp(Math.round(layout.w() * (tab.category == Category.HUD ? 88 : 112) / 960f), 38, 112); }
 	private int columns() { return tab.category == Category.HUD ? 4 : 3; }
-	private int shownTileRows() { return Math.max(1, (layout.bottom() - contentY() + GAP) / (tileHeight() + GAP)); }
+	private int tileListBottom() { return tab.category == Category.HUD ? layout.bottom() - 52 : layout.bottom(); }
+	private int shownTileRows() { return Math.max(1, (tileListBottom() - contentY() + GAP) / (tileHeight() + GAP)); }
 	private int collectionStep() { return 26; }
 
 	@Override
@@ -384,11 +385,11 @@ public final class OverlayScreen extends Screen {
 		if (modules.isEmpty()) label(ctx, "No modules", contentX(), contentY() + 4, Glass.DIM, false, contentWidth());
 		float sScroll = scrollAnim.update(scroll, InterfaceOptions.reducedMotion(), System.nanoTime());
 		scroll = Math.clamp(scroll, 0, Math.max(0, tileRows(modules.size()) - shownTileRows()));
-		ctx.enableScissor(contentX() - 4, contentY() - 4, contentX() + listWidth() + 4, layout.bottom() + 4);
+		ctx.enableScissor(contentX() - 4, contentY() - 4, contentX() + listWidth() + 4, tileListBottom() + 4);
 		try {
 			for (int i = 0; i < modules.size(); i++) {
 				Box tile = tileBox(i, sScroll);
-				if (tile.bottom() < contentY() || tile.y() > layout.bottom()) continue;
+				if (tile.bottom() < contentY() || tile.y() > tileListBottom()) continue;
 				Module module = modules.get(i);
 				UiState state = new UiState(tile.contains(mx, my), modulePress.holds(module), false, false);
 				TileMotion.Frame motion = tileMotion.computeIfAbsent(module, unused -> new TileMotion(module.isEnabled()))
@@ -399,7 +400,8 @@ public final class OverlayScreen extends Screen {
 		} finally {
 			ctx.disableScissor();
 		}
-		drawScrollbar(ctx, contentX() + listWidth() + 3, contentY(), layout.bottom() - contentY(), tileRows(modules.size()), shownTileRows(), sScroll, mx, my, draggingScroll == 1);
+		drawScrollbar(ctx, contentX() + listWidth() + 3, contentY(), tileListBottom() - contentY(), tileRows(modules.size()), shownTileRows(), sScroll, mx, my, draggingScroll == 1);
+		if (tab.category == Category.HUD) renderHudFooter(ctx, mx, my);
 		if (selected == null) return;
 		NvgCanvas.fill(ctx, paneX() - 13, layout.innerTop(),
 			paneX() - 13 + 1, layout.bottom(), HAIRLINE);
@@ -977,7 +979,84 @@ public final class OverlayScreen extends Screen {
 		}
 	}
 
+	private Box hudFooterBox(int col, int row, boolean customColorVisible, boolean isColorSwatch) {
+		int colW = (listWidth() - 6) / 2;
+		int x = contentX() + col * (colW + 6);
+		int y = layout.bottom() - (row == 0 ? 46 : 21);
+		if (col == 1 && row == 1 && customColorVisible) {
+			return isColorSwatch ? new Box(x + colW - 21, y, 21, 21) : new Box(x, y, colW - 25, 21);
+		}
+		return new Box(x, y, colW, 21);
+	}
+
+	private void renderHudFooter(DrawContext ctx, int mx, int my) {
+		InterfaceOptions options = ModuleManager.get(InterfaceOptions.class);
+		if (options == null) return;
+		long now = System.nanoTime();
+		boolean reduced = InterfaceOptions.reducedMotion();
+		boolean custom = options.hudBlurColor.is("Custom");
+		Setting<?>[] items = {options.hudScale, options.hudBlur, options.hudOpacity, options.hudBlurColor};
+		for (int idx = 0; idx < items.length; idx++) {
+			Setting<?> s = items[idx];
+			Box box = hudFooterBox(idx % 2, idx / 2, custom, false);
+			boolean hot = !choices.active() && !colorPicker.active() && box.contains(mx, my);
+			UiState state = new UiState(hot, hot && pressedSetting == s, false, false);
+			atScale(ctx, box, settingMotion.computeIfAbsent(s, unused -> new ButtonMotion()).update(state, reduced, now), () -> {
+				if (s instanceof NumberSetting number) {
+					if (hot || dragging == number) NvgCanvas.glass(ctx, box.x(), box.y(), box.w(), box.h(), 8, 12.5f, 0x681A1622, .45f);
+					int trackWidth = 44;
+					boolean showVal = hot || dragging == number;
+					String val = showVal ? String.format(Locale.ROOT, s == options.hudScale ? "%.2f" : "%.0f", number.get()) : "";
+					int valW = showVal ? Math.round(NvgCanvas.width(val) * .85f) + 4 : 0;
+					label(ctx, s.name(), box.x() + 6, box.y() + 6, hot ? Glass.TEXT : DIM, false, box.w() - trackWidth - valW - 14, .88f);
+					if (showVal) label(ctx, val, box.right() - trackWidth - valW - 3, box.y() + 7, Glass.TEXT, false, valW, .85f);
+					float shownFrac = sliderMotion.computeIfAbsent(number, n -> new Transition(90_000_000L, (float) n.fraction()))
+						.update((float) number.fraction(), reduced, now);
+					Controls.slider(ctx, box.right() - trackWidth - 6, box.y() + 9, trackWidth, 3, shownFrac, new UiState(hot, dragging == number, false, false));
+				} else if (s instanceof ModeSetting mode) {
+					ChoiceList.anchor(ctx, textRenderer, box, custom ? "Color" : "Blur color", mode.get(), hot, 0, choices.isOpenFor(mode));
+				}
+			});
+		}
+		if (custom) {
+			Box cBox = hudFooterBox(1, 1, true, true);
+			boolean hot = !choices.active() && !colorPicker.active() && cBox.contains(mx, my);
+			UiState state = new UiState(hot, hot && pressedSetting == options.hudCustomColor, false, false);
+			atScale(ctx, cBox, settingMotion.computeIfAbsent(options.hudCustomColor, unused -> new ButtonMotion()).update(state, reduced, now), () -> {
+				if (hot) NvgCanvas.glass(ctx, cBox.x(), cBox.y(), cBox.w(), cBox.h(), 8, 12.5f, 0x681A1622, .45f);
+				Controls.colorSwatch(ctx, cBox.x() + cBox.w() / 2, cBox.y() + cBox.h() / 2, 9, options.hudCustomColor.argb() | 0xFF000000);
+			});
+		}
+	}
+
 	private boolean clickModules(Click click, boolean doubled, boolean leftClick) {
+		if (tab.category == Category.HUD) {
+			InterfaceOptions options = ModuleManager.get(InterfaceOptions.class);
+			if (options != null) {
+				boolean custom = options.hudBlurColor.is("Custom");
+				Setting<?>[] items = {options.hudScale, options.hudBlur, options.hudOpacity, options.hudBlurColor};
+				for (int idx = 0; idx < items.length; idx++) {
+					Box box = hudFooterBox(idx % 2, idx / 2, custom, false);
+					if (!box.contains(click.x(), click.y())) continue;
+					Setting<?> s = items[idx];
+					pressedSetting = s;
+					if (s instanceof ModeSetting mode) choices.open(mode, box, choiceArea());
+					else if (s instanceof NumberSetting number && leftClick) {
+						dragging = number;
+						slide(click.x());
+					}
+					return true;
+				}
+				if (custom) {
+					Box cBox = hudFooterBox(1, 1, true, true);
+					if (cBox.contains(click.x(), click.y())) {
+						pressedSetting = options.hudCustomColor;
+						colorPicker.open(options.hudCustomColor, cBox, choiceArea());
+						return true;
+					}
+				}
+			}
+		}
 		List<Module> modules = ModuleManager.in(tab.category);
 		for (int i = 0; i < modules.size(); i++) {
 			Box tile = tileBox(i);
@@ -1062,6 +1141,15 @@ public final class OverlayScreen extends Screen {
 	}
 
 	private void slide(double x) {
+		InterfaceOptions options = ModuleManager.get(InterfaceOptions.class);
+		if (tab.category == Category.HUD && options != null
+			&& (dragging == options.hudScale || dragging == options.hudBlur || dragging == options.hudOpacity)) {
+			int idx = dragging == options.hudScale ? 0 : dragging == options.hudBlur ? 1 : 2;
+			Box box = hudFooterBox(idx % 2, idx / 2, options.hudBlurColor.is("Custom"), false);
+			int track = 44;
+			dragging.setFraction((x - (box.right() - track - 6)) / track);
+			return;
+		}
 		int rightEdge = misc() ? contentX() + Math.min(contentWidth(), 210) : paneX() + paneWidth();
 		int track = misc() ? 58 : 54;
 		dragging.setFraction((x - (rightEdge - track - 6)) / track);
