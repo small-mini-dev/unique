@@ -384,7 +384,7 @@ public final class OverlayScreen extends Screen {
 		if (modules.isEmpty()) label(ctx, "No modules", contentX(), contentY() + 4, Glass.DIM, false, contentWidth());
 		float sScroll = scrollAnim.update(scroll, InterfaceOptions.reducedMotion(), System.nanoTime());
 		scroll = Math.clamp(scroll, 0, Math.max(0, tileRows(modules.size()) - shownTileRows()));
-		ctx.enableScissor(contentX(), contentY(), contentX() + listWidth(), layout.bottom());
+		ctx.enableScissor(contentX() - 4, contentY() - 4, contentX() + listWidth() + 4, layout.bottom() + 4);
 		try {
 			for (int i = 0; i < modules.size(); i++) {
 				Box tile = tileBox(i, sScroll);

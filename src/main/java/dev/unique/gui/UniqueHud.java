@@ -97,48 +97,69 @@ public final class UniqueHud {
 			EffectsHud effects = ModuleManager.get(EffectsHud.class);
 			int y = EDGE;
 			if (coords != null && coords.isEnabled()) {
-				worldCard(ctx, client, EDGE, y);
-				y = 66;
+				float cScale = coords.scale.asFloat();
+				matrices.pushMatrix();
+				matrices.translate(EDGE, y).scale(cScale).translate(-EDGE, -y);
+				worldCard(ctx, client, EDGE, y, coords.showBiome.on(), coords.showDay.on());
+				matrices.popMatrix();
+				y += Math.round(54 * cScale);
 			}
 			Checkpoints.Point point = Checkpoints.tracked(client);
 			if (minimap != null && minimap.isEnabled()) {
-				minimap(ctx, client, EDGE, y, point);
-				y += MAP_SIZE + 8;
+				float mScale = minimap.scale.asFloat();
+				matrices.pushMatrix();
+				matrices.translate(EDGE, y).scale(mScale).translate(-EDGE, -y);
+				minimap(ctx, client, EDGE, y, minimap.waypoints.on() ? point : null);
+				matrices.popMatrix();
+				y += Math.round((MAP_SIZE + 8) * mScale);
 			}
-			if (effects != null && effects.isEnabled()) EFFECTS.draw(ctx, client, EDGE, y, pulse);
+			if (effects != null && effects.isEnabled()) {
+				float eScale = effects.scale.asFloat();
+				matrices.pushMatrix();
+				matrices.translate(EDGE, y).scale(eScale).translate(-EDGE, -y);
+				EFFECTS.draw(ctx, client, EDGE, y, pulse);
+				matrices.popMatrix();
+			}
 			if (compassMod != null && compassMod.isEnabled()) {
+				float compScale = compassMod.scale.asFloat();
 				int compassX = w / 2 - 100;
-				compass(ctx, client, compassX, 10, 200, point);
-				if (point != null) {
-					int marker = waypointX(client, compassX, 200, point);
-					String label = NvgCanvas.trim(point.name(), 100) + " · " + point.distance(client) + " m";
+				Checkpoints.Point cp = compassMod.waypoints.on() ? point : null;
+				matrices.pushMatrix();
+				matrices.translate(w / 2f, 10).scale(compScale).translate(-w / 2f, -10);
+				compass(ctx, client, compassX, 10, 200, cp);
+				if (cp != null) {
+					int marker = waypointX(client, compassX, 200, cp);
+					String label = NvgCanvas.trim(cp.name(), 100) + " · " + cp.distance(client) + " m";
 					int inset = NvgCanvas.width(label) / 2;
 					int labelX = Math.clamp(marker, compassX + inset, compassX + 200 - inset);
 					NvgCanvas.centeredText(ctx, client.textRenderer, label, labelX, 35, Palette.SOUL);
 				}
+				matrices.popMatrix();
 			}
-			if (inv != null && inv.isEnabled()) ItemWidgets.inventory(ctx, client, w - EDGE, h - EDGE);
-			if (equip != null && equip.isEnabled()) ItemWidgets.equipment(ctx, client, EDGE, h - EDGE, pulse, equip.heldItem.on(), equip.armor.on());
+			if (inv != null && inv.isEnabled()) ItemWidgets.inventory(ctx, client, w - EDGE, h - EDGE, inv.scale.asFloat());
+			if (equip != null && equip.isEnabled()) ItemWidgets.equipment(ctx, client, EDGE, h - EDGE, pulse, equip.heldItem.on(), equip.armor.on(), equip.scale.asFloat());
 		} finally {
 			matrices.popMatrix();
 			NvgCanvas.end();
 		}
 	}
 
-	private static void worldCard(DrawContext ctx, MinecraftClient client, int x, int y) {
+	private static void worldCard(DrawContext ctx, MinecraftClient client, int x, int y, boolean showBiome, boolean showDay) {
 		var pos = client.player.getBlockPos();
 		String coords = pos.getX() + "  " + pos.getY() + "  " + pos.getZ();
-		String biome = client.world.getBiome(pos).getKey()
-			.map(key -> Text.translatable(key.getValue().toTranslationKey("biome")).getString()).orElse("-");
+		String biome = showBiome ? client.world.getBiome(pos).getKey()
+			.map(key -> Text.translatable(key.getValue().toTranslationKey("biome")).getString()).orElse("-") : "";
 		long ticks = client.world.getTimeOfDay();
 		int minutes = (int) (Math.floorMod(ticks + 6000, 24000L) * 1440 / 24000);
-		String time = (Math.floorDiv(ticks, 24000L) + 1) + " · " + twoDigits(minutes / 60) + ":" + twoDigits(minutes % 60);
+		String time = showDay ? (Math.floorDiv(ticks, 24000L) + 1) + " · " + twoDigits(minutes / 60) + ":" + twoDigits(minutes % 60) : "";
 		biome = NvgCanvas.trim(biome, 115);
 		int length = Math.max(NvgCanvas.width(coords), Math.max(NvgCanvas.width(biome), NvgCanvas.width(time)));
-		NvgCanvas.glass(ctx, x, y, length + 40, 42, 10, InterfaceOptions.hudBlurRadius(), InterfaceOptions.hudGlassTint());
-		line(ctx, client, x, y + 5, "XYZ", coords);
-		line(ctx, client, x, y + 17, "Biome", biome);
-		line(ctx, client, x, y + 29, "Day", time);
+		int rows = 1 + (showBiome ? 1 : 0) + (showDay ? 1 : 0);
+		NvgCanvas.glass(ctx, x, y, length + 40, 6 + rows * 12, 10, InterfaceOptions.hudBlurRadius(), InterfaceOptions.hudGlassTint());
+		int ly = y + 5;
+		line(ctx, client, x, ly, "XYZ", coords);
+		if (showBiome) { ly += 12; line(ctx, client, x, ly, "Biome", biome); }
+		if (showDay) { ly += 12; line(ctx, client, x, ly, "Day", time); }
 	}
 
 	private static String twoDigits(long n) { return (n < 10 ? "0" : "") + n; }

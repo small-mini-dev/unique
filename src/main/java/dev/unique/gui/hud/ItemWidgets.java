@@ -15,10 +15,14 @@ public final class ItemWidgets {
 	private ItemWidgets() {}
 
 	public static void inventory(DrawContext ctx, MinecraftClient client, int right, int bottom) {
+		inventory(ctx, client, right, bottom, 1f);
+	}
+
+	public static void inventory(DrawContext ctx, MinecraftClient client, int right, int bottom, float widgetScale) {
 		var matrices = ctx.getMatrices();
 		matrices.pushMatrix();
 		try {
-			float scale = HudGeometry.INVENTORY_SCALE;
+			float scale = HudGeometry.INVENTORY_SCALE * 1.5f * widgetScale;
 			matrices.translate(right - HudGeometry.INVENTORY_WIDTH * scale, bottom - HudGeometry.INVENTORY_HEIGHT * scale).scale(scale);
 			NvgCanvas.glass(ctx, 0, 0, HudGeometry.INVENTORY_WIDTH, HudGeometry.INVENTORY_HEIGHT, 8, InterfaceOptions.hudBlurRadius(), InterfaceOptions.hudGlassTint());
 			for (int i = 0; i < HudGeometry.COLUMNS * HudGeometry.ROWS; i++) {
@@ -33,23 +37,34 @@ public final class ItemWidgets {
 	}
 
 	public static void equipment(DrawContext ctx, MinecraftClient client, int x, int bottom, double pulse, boolean held, boolean armor) {
-		if (armor) {
-			NvgCanvas.glass(ctx, x, bottom - 22, 79, 22, 6, InterfaceOptions.hudBlurRadius(), InterfaceOptions.hudGlassTint());
-			for (int i = 0; i < ARMOR.length; i++) {
-				ItemStack stack = client.player.getEquippedStack(ARMOR[i]);
-				slot(ctx, client, stack, x + 3 + i * 19, bottom - 19, true, pulse);
+		equipment(ctx, client, x, bottom, pulse, held, armor, 1f);
+	}
+
+	public static void equipment(DrawContext ctx, MinecraftClient client, int x, int bottom, double pulse, boolean held, boolean armor, float widgetScale) {
+		var matrices = ctx.getMatrices();
+		matrices.pushMatrix();
+		try {
+			matrices.translate(x, bottom).scale(widgetScale).translate(-x, -bottom);
+			if (armor) {
+				NvgCanvas.glass(ctx, x, bottom - 22, 79, 22, 6, InterfaceOptions.hudBlurRadius(), InterfaceOptions.hudGlassTint());
+				for (int i = 0; i < ARMOR.length; i++) {
+					ItemStack stack = client.player.getEquippedStack(ARMOR[i]);
+					slot(ctx, client, stack, x + 3 + i * 19, bottom - 19, true, pulse);
+				}
 			}
+			ItemStack stack = client.player.getMainHandStack();
+			if (!held || stack.isEmpty()) return;
+			int y = bottom - (armor ? 54 : 26);
+			String name = NvgCanvas.trim(stack.getName().getString(), 115);
+			boolean durable = stack.isDamageable() && stack.getMaxDamage() > 0;
+			int width = 32 + Math.max(durable ? 65 : 0, NvgCanvas.width(name));
+			NvgCanvas.glass(ctx, x, y, width, 25, 9, InterfaceOptions.hudBlurRadius(), InterfaceOptions.hudGlassTint());
+			slot(ctx, client, stack, x + 4, y + 4, false, 1);
+			NvgCanvas.text(ctx, client.textRenderer, name, x + 26, y + (durable ? 4 : 8), Palette.QUARTZ, false);
+			if (durable) bar(ctx, stack, x + 26, y + 16, width - 32, 2);
+		} finally {
+			matrices.popMatrix();
 		}
-		ItemStack stack = client.player.getMainHandStack();
-		if (!held || stack.isEmpty()) return;
-		int y = bottom - (armor ? 54 : 26);
-		String name = NvgCanvas.trim(stack.getName().getString(), 115);
-		boolean durable = stack.isDamageable() && stack.getMaxDamage() > 0;
-		int width = 32 + Math.max(durable ? 65 : 0, NvgCanvas.width(name));
-		NvgCanvas.glass(ctx, x, y, width, 25, 9, InterfaceOptions.hudBlurRadius(), InterfaceOptions.hudGlassTint());
-		slot(ctx, client, stack, x + 4, y + 4, false, 1);
-		NvgCanvas.text(ctx, client.textRenderer, name, x + 26, y + (durable ? 4 : 8), Palette.QUARTZ, false);
-		if (durable) bar(ctx, stack, x + 26, y + 16, width - 32, 2);
 	}
 
 	private static void slot(DrawContext ctx, MinecraftClient client, ItemStack stack, int x, int y, boolean armor, double pulse) {
