@@ -17,6 +17,7 @@ import org.lwjgl.glfw.GLFW;
 
 public final class CleanVanillaWidgets {
 	private static final Map<ClickableWidget, ButtonMotion> MOTIONS = new WeakHashMap<>();
+	private static final Map<Object, ButtonMotion> ENTRY_MOTIONS = new WeakHashMap<>();
 
 	private CleanVanillaWidgets() {}
 
@@ -62,16 +63,23 @@ public final class CleanVanillaWidgets {
 		withFrame(ctx, () -> drawGlass(ctx, x, y, w, h, 8, 0x60242030));
 	}
 
-	public static void renderEntryCard(Object key, DrawContext ctx, int x, int y, int w, int h, boolean hovered) {
-		if (w <= 0 || h <= 0) return;
+	public static float renderEntryCard(Object key, DrawContext ctx, int x, int y, int w, int h, boolean hovered) {
+		if (w <= 0 || h <= 0) return 1f;
 		var client = MinecraftClient.getInstance();
 		boolean pressed = hovered && GLFW.glfwGetMouseButton(client.getWindow().getHandle(), GLFW.GLFW_MOUSE_BUTTON_LEFT) == GLFW.GLFW_PRESS;
+		UiState state = new UiState(hovered, pressed, false, false);
+		float scale = ENTRY_MOTIONS.computeIfAbsent(key, unused -> new ButtonMotion())
+			.update(state, InterfaceOptions.reducedMotion(), System.nanoTime());
 		int tint = pressed ? 0x782C263A : hovered ? 0x62242030 : 0x421A1624;
 		withFrame(ctx, () -> drawGlass(ctx, x - 3, y - 2, w + 6, h + 4, 8, tint));
+		return scale;
 	}
 
 	public static void roundEntryIcon(DrawContext ctx, int x, int y, int size) {
-		withFrame(ctx, () -> NvgCanvas.cornerMask(ctx, x, y, size, size, 6, 0xF21B1725));
+		withFrame(ctx, () -> {
+			NvgCanvas.cornerMask(ctx, x, y, size, size, 6, 0xFF1C1826);
+			NvgCanvas.roundedOutline(ctx, x, y, size, size, 6, 1, 0x28FFFFFF);
+		});
 	}
 
 	public static void renderScrollbar(DrawContext ctx, int x, int trackY, int trackH, int thumbY, int thumbH, boolean hot) {
@@ -91,10 +99,20 @@ public final class CleanVanillaWidgets {
 		String text = widget.getMessage().getString();
 		if (text == null || text.isEmpty()) return true;
 		int x = widget.getX(), y = widget.getY(), w = widget.getWidth(), h = widget.getHeight();
-		int tw = NvgCanvas.width(text);
+		float textScale = 1.2f;
+		int tw = Math.round(NvgCanvas.width(text) * textScale);
 		int drawX = x + Math.max(0, (w - tw) / 2);
-		int drawY = y + Math.max(0, (h - 9) / 2);
-		withFrame(ctx, () -> NvgCanvas.text(ctx, client.textRenderer, text, drawX, drawY, Palette.TEXT, false));
+		int drawY = y + Math.max(0, (h - Math.round(9 * textScale)) / 2);
+		withFrame(ctx, () -> {
+			var m = ctx.getMatrices();
+			m.pushMatrix();
+			try {
+				m.translate(drawX, drawY).scale(textScale);
+				NvgCanvas.text(ctx, client.textRenderer, text, 0, 0, Palette.TEXT, false);
+			} finally {
+				m.popMatrix();
+			}
+		});
 		return true;
 	}
 
@@ -104,7 +122,16 @@ public final class CleanVanillaWidgets {
 			|| client.currentScreen instanceof dev.unique.gui.UniqueTitleScreen) return false;
 		if (text == null || text.isEmpty()) return true;
 		int argb = (color >>> 24) == 0 ? (0xFF000000 | color) : color;
-		withFrame(ctx, () -> NvgCanvas.text(ctx, font, text, x, y, argb, false));
+		withFrame(ctx, () -> {
+			var m = ctx.getMatrices();
+			m.pushMatrix();
+			try {
+				m.translate(x, y - 0.5f).scale(1.12f);
+				NvgCanvas.text(ctx, font, text, 0, 0, argb, false);
+			} finally {
+				m.popMatrix();
+			}
+		});
 		return true;
 	}
 
