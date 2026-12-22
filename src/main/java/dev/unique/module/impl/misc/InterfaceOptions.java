@@ -14,7 +14,7 @@ import dev.unique.setting.NumberSetting;
 @ModuleInfo(name = "Interface", category = Category.MISC, enabledByDefault = true, hiddenInList = true)
 public final class InterfaceOptions extends Module {
 	public final BoolSetting reduceMotion = new BoolSetting("Reduced motion", false);
-	public final NumberSetting hudScale = new NumberSetting("HUD scale", 1.0, 0.5, 1.8, 0.05);
+	public final NumberSetting hudScale = new NumberSetting("HUD scale", 0.9, 0.5, 1.8, 0.05);
 	public final NumberSetting hudBlur = new NumberSetting("HUD blur", 10, 0, 24, 1);
 	public final NumberSetting hudOpacity = new NumberSetting("HUD opacity", 12, 0, 80, 1);
 	public final ModeSetting hudBlurColor = new ModeSetting("Blur color", "White", "White", "Theme", "Custom");

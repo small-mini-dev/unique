@@ -64,9 +64,10 @@ public final class UniqueHud {
 	}
 
 	public static void render(DrawContext ctx, MinecraftClient client) {
-		if (client.player == null || client.world == null || !client.player.isAlive() || client.options.hudHidden || client.currentScreen != null) return;
+		if (client.player == null || client.world == null || !client.player.isAlive() || client.options.hudHidden
+			|| (client.currentScreen != null && !(client.currentScreen instanceof OverlayScreen))) return;
 		int actualW = client.getWindow().getScaledWidth(), actualH = client.getWindow().getScaledHeight();
-		float scale = HudGeometry.viewportScale(actualW, actualH) * InterfaceOptions.hudScale();
+		float scale = HudGeometry.viewportScale(actualW, actualH);
 		if (scale <= 0) return;
 		int w = (int) (actualW / scale), h = (int) (actualH / scale);
 		long now = System.nanoTime();

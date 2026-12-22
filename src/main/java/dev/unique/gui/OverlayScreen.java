@@ -22,6 +22,7 @@ import dev.unique.gui.overlay.OverlayLayout.Box;
 import dev.unique.module.Category;
 import dev.unique.module.Module;
 import dev.unique.module.ModuleManager;
+import dev.unique.module.impl.hud.HudModule;
 import dev.unique.module.impl.misc.InterfaceOptions;
 import dev.unique.setting.BindSetting;
 import dev.unique.setting.BoolSetting;
@@ -1148,6 +1149,12 @@ public final class OverlayScreen extends Screen {
 			Box box = hudFooterBox(idx % 2, idx / 2, options.hudBlurColor.is("Custom"), false);
 			int track = 44;
 			dragging.setFraction((x - (box.right() - track - 6)) / track);
+			if (dragging == options.hudScale) {
+				double val = options.hudScale.get();
+				for (Module m : ModuleManager.in(Category.HUD)) {
+					if (m instanceof HudModule hud) hud.scale.set(val);
+				}
+			}
 			return;
 		}
 		int rightEdge = misc() ? contentX() + Math.min(contentWidth(), 210) : paneX() + paneWidth();

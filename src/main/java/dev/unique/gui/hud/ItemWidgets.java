@@ -22,7 +22,7 @@ public final class ItemWidgets {
 		var matrices = ctx.getMatrices();
 		matrices.pushMatrix();
 		try {
-			float scale = HudGeometry.INVENTORY_SCALE * widgetScale;
+			float scale = HudGeometry.INVENTORY_SCALE * (1.3f / 0.9f) * widgetScale;
 			matrices.translate(right - HudGeometry.INVENTORY_WIDTH * scale, bottom - HudGeometry.INVENTORY_HEIGHT * scale).scale(scale);
 			NvgCanvas.glass(ctx, 0, 0, HudGeometry.INVENTORY_WIDTH, HudGeometry.INVENTORY_HEIGHT, 8, blur, tint);
 			for (int i = 0; i < HudGeometry.COLUMNS * HudGeometry.ROWS; i++) {
