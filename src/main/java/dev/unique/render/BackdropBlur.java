@@ -131,7 +131,7 @@ final class BackdropBlur {
 	}
 
 	private void freeTargets(long vg) {
-		if (image != 0) NanoVG.nvgDeleteImage(vg, image);
+		if (image != 0 && vg != 0) NanoVG.nvgDeleteImage(vg, image);
 		image = 0;
 		for (int i = 0; i < textures.length; i++) {
 			if (framebuffers[i] != 0) GL33C.glDeleteFramebuffers(framebuffers[i]);
