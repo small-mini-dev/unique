@@ -107,12 +107,12 @@ public final class TargetHudWidget {
                 25, 22, Palette.TEXT, true);
         }
         int color = fraction <= .2f ? 0xFFFF637C : Palette.LAVA;
-        NvgCanvas.stroke(ctx, 12, 8, 68, 2.5f * 20 / 68, 0x2EF4F1F6, TRACK);
+        NvgCanvas.stroke(ctx, 12, 8, 68, 4.5f * 20 / 68, 0x2EF4F1F6, TRACK);
         if (contourHealth != HEALTH.shown()) {
             contourHealth = HEALTH.shown();
             contourStroke = TargetHealthAnimation.stroke(contourHealth);
         }
-        NvgCanvas.stroke(ctx, 12, 8, 68, 2.5f * 20 / 68, color, contourStroke);
+        NvgCanvas.stroke(ctx, 12, 8, 68, 4.5f * 20 / 68, color, contourStroke);
         for (var chip : HEALTH.chips) {
             float remaining = chip.remaining();
             int tint = ((int)(remaining * 255) << 24) | ((chip.low ? 0xFF637C : Palette.LAVA) & 0xFFFFFF);

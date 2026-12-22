@@ -43,7 +43,7 @@ final class TargetHealthAnimation {
             shown = elapsed >= .45f ? target : start + (target - start) * (1 - (float)Math.pow(1 - t, 3));
             float lost = (before - shown) * LENGTH;
             if (lost > 0) {
-                float until = 1.6f - debris;
+                float until = 0.6f - debris;
                 while (until <= lost && chips.size() < 64) {
                     float fraction = before - until / LENGTH;
                     float[] p = point(fraction), a = point(fraction - .002f), b = point(fraction + .002f);
@@ -51,11 +51,11 @@ final class TargetHealthAnimation {
                     float length = Math.max(.001f, (float)Math.hypot(dx, dy));
                     float speed = 6 + random.nextFloat() * 10;
                     chips.add(new Chip(p[0], p[1], -dy / length * speed + random.nextFloat() * 6 - 3,
-                        dx / length * speed - 3, 1.2f + random.nextFloat() * 1.4f,
-                        .38f + random.nextFloat() * .32f, random.nextFloat() * 2 - 1, fraction <= .2f));
-                    until += 1.6f;
+                        dx / length * speed - 3, 1.5f + random.nextFloat() * 1.6f,
+                        .42f + random.nextFloat() * .34f, random.nextFloat() * 2 - 1, fraction <= .2f));
+                    until += 0.6f;
                 }
-                debris = (debris + lost) % 1.6f;
+                debris = (debris + lost) % 0.6f;
             }
         }
     }
