@@ -29,14 +29,14 @@ public abstract class ScreenMixin {
 		String bg = InterfaceOptions.titleBackground();
 		boolean video = VideoBackground.isVideo(bg);
 		if (video) {
-			VideoBackground.render(ctx, client, width, height, bg);
+			VideoBackground.renderBlurred(ctx, client, width, height, bg);
 			ctx.createNewRootLayer();
 		}
 		boolean ownFrame = !NvgCanvas.isActive();
 		if (ownFrame) NvgCanvas.begin(ctx);
 		try {
 			if (!video) TitleScene.render(ctx, width, height);
-			NvgCanvas.panel(ctx, 0, 0, width, height, 0, 0x68080912);
+			NvgCanvas.panel(ctx, 0, 0, width, height, 0, video ? 0x58080912 : 0x72080912);
 		} finally {
 			if (ownFrame) NvgCanvas.end();
 		}

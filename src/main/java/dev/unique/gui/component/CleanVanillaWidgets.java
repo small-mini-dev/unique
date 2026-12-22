@@ -11,6 +11,7 @@ import net.minecraft.client.gui.widget.ClickableWidget;
 import net.minecraft.client.gui.widget.PressableWidget;
 import net.minecraft.client.gui.widget.SliderWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
+import org.lwjgl.glfw.GLFW;
 
 public final class CleanVanillaWidgets {
 	private static final Map<ClickableWidget, ButtonMotion> MOTIONS = new WeakHashMap<>();
@@ -32,10 +33,7 @@ public final class CleanVanillaWidgets {
 		boolean hot = field.active && field.isHovered();
 		int tint = !field.active ? 0x2E16131E : focused ? 0x70262132 : hot ? 0x60201C2A : 0x481A1624;
 		int r = Math.min(8, h / 3);
-		withFrame(ctx, () -> {
-			NvgCanvas.glass(ctx, x, y, w, h, r, 10f, tint, .45f);
-			NvgCanvas.roundedOutline(ctx, x, y, w, h, r, 1, focused ? 0x55FFFFFF : 0x24FFFFFF);
-		});
+		withFrame(ctx, () -> NvgCanvas.glass(ctx, x, y, w, h, r, 10f, tint, .45f));
 	}
 
 	public static void renderListBg(DrawContext ctx, int x, int y, int w, int h) {
@@ -45,10 +43,7 @@ public final class CleanVanillaWidgets {
 
 	public static void renderSelection(DrawContext ctx, int x, int y, int w, int h, boolean focused) {
 		if (w <= 0 || h <= 0) return;
-		withFrame(ctx, () -> {
-			NvgCanvas.glass(ctx, x, y, w, h, 8, 10f, 0x62242030, .45f);
-			NvgCanvas.roundedOutline(ctx, x, y, w, h, 8, 1, focused ? 0x55FFFFFF : 0x30FFFFFF);
-		});
+		withFrame(ctx, () -> NvgCanvas.glass(ctx, x, y, w, h, 8, 10f, 0x5E242030, .45f));
 	}
 
 	public static void renderEntryHover(DrawContext ctx, int x, int y, int w, int h) {
@@ -57,7 +52,7 @@ public final class CleanVanillaWidgets {
 	}
 
 	public static void roundEntryIcon(DrawContext ctx, int x, int y, int size) {
-		withFrame(ctx, () -> NvgCanvas.roundedOutline(ctx, x, y, size, size, 5, 1, 0x38FFFFFF));
+		withFrame(ctx, () -> NvgCanvas.cornerMask(ctx, x, y, size, size, 6, 0xE614121C));
 	}
 
 	public static void renderScrollbar(DrawContext ctx, int x, int trackY, int trackH, int thumbY, int thumbH, boolean hot) {
@@ -85,14 +80,14 @@ public final class CleanVanillaWidgets {
 		int x = widget.getX(), y = widget.getY(), w = widget.getWidth(), h = widget.getHeight();
 		if (w <= 0 || h <= 0) return;
 		boolean hot = widget.active && widget.isHovered();
+		boolean pressed = hot && GLFW.glfwGetMouseButton(client.getWindow().getHandle(), GLFW.GLFW_MOUSE_BUTTON_LEFT) == GLFW.GLFW_PRESS;
 		boolean focus = widget.active && widget.isFocused() && client.getNavigationType().isKeyboard();
-		UiState state = new UiState(hot, false, focus, !widget.active);
+		UiState state = new UiState(hot, pressed, focus, !widget.active);
 		float scale = MOTIONS.computeIfAbsent(widget, unused -> new ButtonMotion())
 			.update(state, InterfaceOptions.reducedMotion(), System.nanoTime());
 		int r = Math.min(8, Math.max(3, h / 3));
-		int tint = !widget.active ? 0x3216131E : hot ? 0x76262132 : 0x541D1927;
-		int border = !widget.active ? 0x16FFFFFF : focus ? Palette.LAVA : hot ? 0x44FFFFFF : 0x24FFFFFF;
-		int textColor = !widget.active ? 0x66F4F1F6 : hot || focus ? 0xFFF4F1F6 : 0xD6F4F1F6;
+		int tint = !widget.active ? 0x3016131E : pressed ? 0x802C263A : hot ? 0x72242030 : 0x521B1725;
+		int textColor = !widget.active ? 0x66F4F1F6 : hot || focus ? 0xFFF4F1F6 : 0xD2F4F1F6;
 
 		withFrame(ctx, () -> {
 			var matrices = ctx.getMatrices();
@@ -101,12 +96,12 @@ public final class CleanVanillaWidgets {
 				float cx = x + w / 2f, cy = y + h / 2f;
 				matrices.translate(cx, cy).scale(scale).translate(-cx, -cy);
 				NvgCanvas.glass(ctx, x, y, w, h, r, 10f, tint, .45f);
-				NvgCanvas.roundedOutline(ctx, x, y, w, h, r, 1, border);
+				if (focus) NvgCanvas.roundedOutline(ctx, x, y, w, h, r, 1, Palette.LAVA);
 				String label = NvgCanvas.trim(widget.getMessage().getString(), Math.max(12, w - 12));
 				if (sliderValue >= 0) {
 					NvgCanvas.centeredText(ctx, client.textRenderer, label, x + w / 2, y + Math.max(2, (h - 13) / 2), textColor);
 					if (w >= 28) {
-						Controls.slider(ctx, x + 8, y + h - 5, w - 16, 2, (float) sliderValue, new UiState(hot, hot, false, !widget.active));
+						Controls.slider(ctx, x + 8, y + h - 5, w - 16, 2, (float) sliderValue, new UiState(hot, pressed, false, !widget.active));
 					}
 				} else {
 					NvgCanvas.centeredText(ctx, client.textRenderer, label, x + w / 2, y + (h - 9) / 2, textColor);

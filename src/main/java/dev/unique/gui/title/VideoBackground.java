@@ -12,18 +12,22 @@ import net.minecraft.client.texture.NativeImageBackedTexture;
 import net.minecraft.util.Identifier;
 
 public final class VideoBackground {
-	private static final int WIDTH = 960, HEIGHT = 540, FPS = 15;
+	private static final int WIDTH = 1280, HEIGHT = 720, FPS = 30;
+	private static final int BLUR_W = 160, BLUR_H = 90;
 	private static final Identifier TEX_ID = Identifier.of("unique", "gui/title_video");
+	private static final Identifier TEX_BLUR_ID = Identifier.of("unique", "gui/title_video_blur");
 	private static final long START_NS = System.nanoTime();
 
-	private static NativeImageBackedTexture texture;
+	private static NativeImageBackedTexture texture, blurTexture;
 	private static boolean registered;
 	private static String activeFolder = "";
 	private static int activeFrames;
 	private static int requestedIndex = -1;
 	private static int uploadedIndex = -1;
+	private static int uploadedBlurIndex = -1;
 	private static volatile int readyIndex = -1;
 	private static volatile int[] readyPixels;
+	private static volatile int[] readyBlurPixels;
 	private static Thread decoder;
 
 	private VideoBackground() {}
@@ -33,13 +37,22 @@ public final class VideoBackground {
 	}
 
 	public static void render(DrawContext ctx, MinecraftClient client, int screenW, int screenH, String name) {
+		renderFrame(ctx, client, screenW, screenH, name, false);
+	}
+
+	public static void renderBlurred(DrawContext ctx, MinecraftClient client, int screenW, int screenH, String name) {
+		renderFrame(ctx, client, screenW, screenH, name, true);
+	}
+
+	private static void renderFrame(DrawContext ctx, MinecraftClient client, int screenW, int screenH, String name, boolean blurred) {
 		String folder = "Portal".equals(name) ? "portal" : "aurora";
-		int count = "Portal".equals(name) ? 240 : 158;
+		int count = "Portal".equals(name) ? 480 : 315;
 		if (!folder.equals(activeFolder)) {
 			activeFolder = folder;
 			activeFrames = count;
 			requestedIndex = -1;
 			uploadedIndex = -1;
+			uploadedBlurIndex = -1;
 			readyIndex = -1;
 		}
 		int target = (int) (((System.nanoTime() - START_NS) * FPS / 1_000_000_000L) % activeFrames);
@@ -49,34 +62,112 @@ public final class VideoBackground {
 		}
 		ensureTexture(client);
 		int ready = readyIndex;
-		int[] pixels = readyPixels;
-		if (ready != uploadedIndex && pixels != null && pixels.length == WIDTH * HEIGHT && texture != null) {
-			NativeImage img = texture.getImage();
-			if (img != null) {
-				for (int y = 0; y < HEIGHT; y++) {
-					int row = y * WIDTH;
-					for (int x = 0; x < WIDTH; x++) img.setColorArgb(x, y, pixels[row + x]);
+		if (blurred) {
+			int[] pixels = readyBlurPixels;
+			if (ready != uploadedBlurIndex && pixels != null && pixels.length == BLUR_W * BLUR_H && blurTexture != null) {
+				NativeImage img = blurTexture.getImage();
+				if (img != null) {
+					for (int y = 0; y < BLUR_H; y++) {
+						int row = y * BLUR_W;
+						for (int x = 0; x < BLUR_W; x++) img.setColorArgb(x, y, pixels[row + x]);
+					}
+					blurTexture.upload();
+					uploadedBlurIndex = ready;
 				}
-				texture.upload();
-				uploadedIndex = ready;
+			}
+			if (uploadedBlurIndex >= 0) {
+				drawCover(ctx, TEX_BLUR_ID, screenW, screenH, BLUR_W, BLUR_H);
+			}
+		} else {
+			int[] pixels = readyPixels;
+			if (ready != uploadedIndex && pixels != null && pixels.length == WIDTH * HEIGHT && texture != null) {
+				NativeImage img = texture.getImage();
+				if (img != null) {
+					for (int y = 0; y < HEIGHT; y++) {
+						int row = y * WIDTH;
+						for (int x = 0; x < WIDTH; x++) img.setColorArgb(x, y, pixels[row + x]);
+					}
+					texture.upload();
+					uploadedIndex = ready;
+				}
+			}
+			if (uploadedIndex >= 0) {
+				drawCover(ctx, TEX_ID, screenW, screenH, WIDTH, HEIGHT);
 			}
 		}
-		if (uploadedIndex >= 0) {
-			double scale = Math.max(screenW / (double) WIDTH, screenH / (double) HEIGHT);
-			int drawW = (int) Math.ceil(WIDTH * scale);
-			int drawH = (int) Math.ceil(HEIGHT * scale);
-			int drawX = (screenW - drawW) / 2;
-			int drawY = (screenH - drawH) / 2;
-			ctx.drawTexture(RenderPipelines.GUI_TEXTURED, TEX_ID, drawX, drawY, 0, 0, drawW, drawH, WIDTH, HEIGHT, WIDTH, HEIGHT);
-		}
+	}
+
+	private static void drawCover(DrawContext ctx, Identifier id, int screenW, int screenH, int texW, int texH) {
+		double scale = Math.max(screenW / (double) texW, screenH / (double) texH);
+		int drawW = (int) Math.ceil(texW * scale);
+		int drawH = (int) Math.ceil(texH * scale);
+		int drawX = (screenW - drawW) / 2;
+		int drawY = (screenH - drawH) / 2;
+		ctx.drawTexture(RenderPipelines.GUI_TEXTURED, id, drawX, drawY, 0, 0, drawW, drawH, texW, texH, texW, texH);
 	}
 
 	private static void ensureTexture(MinecraftClient client) {
 		if (registered) return;
 		registered = true;
-		NativeImage blank = new NativeImage(WIDTH, HEIGHT, false);
-		texture = new NativeImageBackedTexture(() -> "Unique title video", blank);
+		texture = new NativeImageBackedTexture(() -> "Unique title video", new NativeImage(WIDTH, HEIGHT, false));
+		blurTexture = new NativeImageBackedTexture(() -> "Unique title video blur", new NativeImage(BLUR_W, BLUR_H, false));
 		client.getTextureManager().registerTexture(TEX_ID, texture);
+		client.getTextureManager().registerTexture(TEX_BLUR_ID, blurTexture);
+	}
+
+	private static int[] downsampleBlur(int[] src) {
+		int[] dst = new int[BLUR_W * BLUR_H];
+		int sx = WIDTH / BLUR_W, sy = HEIGHT / BLUR_H;
+		for (int y = 0; y < BLUR_H; y++) {
+			for (int x = 0; x < BLUR_W; x++) {
+				int r = 0, g = 0, b = 0, count = 0;
+				for (int dy = 0; dy < sy; dy += 2) {
+					int row = (y * sy + dy) * WIDTH + x * sx;
+					for (int dx = 0; dx < sx; dx += 2) {
+						int c = src[row + dx];
+						r += (c >>> 16) & 255;
+						g += (c >>> 8) & 255;
+						b += c & 255;
+						count++;
+					}
+				}
+				dst[y * BLUR_W + x] = 0xFF000000 | ((r / count) << 16) | ((g / count) << 8) | (b / count);
+			}
+		}
+		// 3-pass separable box blur at 160x90 produces a smooth frosted backdrop.
+		int[] tmp = new int[BLUR_W * BLUR_H];
+		for (int pass = 0; pass < 3; pass++) {
+			for (int y = 0; y < BLUR_H; y++) {
+				int row = y * BLUR_W;
+				for (int x = 0; x < BLUR_W; x++) {
+					int r = 0, g = 0, b = 0, n = 0;
+					for (int k = -3; k <= 3; k++) {
+						int nx = Math.clamp(x + k, 0, BLUR_W - 1);
+						int c = dst[row + nx];
+						r += (c >>> 16) & 255;
+						g += (c >>> 8) & 255;
+						b += c & 255;
+						n++;
+					}
+					tmp[row + x] = 0xFF000000 | ((r / n) << 16) | ((g / n) << 8) | (b / n);
+				}
+			}
+			for (int y = 0; y < BLUR_H; y++) {
+				for (int x = 0; x < BLUR_W; x++) {
+					int r = 0, g = 0, b = 0, n = 0;
+					for (int k = -3; k <= 3; k++) {
+						int ny = Math.clamp(y + k, 0, BLUR_H - 1);
+						int c = tmp[ny * BLUR_W + x];
+						r += (c >>> 16) & 255;
+						g += (c >>> 8) & 255;
+						b += c & 255;
+						n++;
+					}
+					dst[y * BLUR_W + x] = 0xFF000000 | ((r / n) << 16) | ((g / n) << 8) | (b / n);
+				}
+			}
+		}
+		return dst;
 	}
 
 	private static synchronized void scheduleDecode(String folder, int index) {
@@ -92,6 +183,7 @@ public final class VideoBackground {
 						if (bi != null && bi.getWidth() == WIDTH && bi.getHeight() == HEIGHT) {
 							int[] argb = bi.getRGB(0, 0, WIDTH, HEIGHT, null, 0, WIDTH);
 							readyPixels = argb;
+							readyBlurPixels = downsampleBlur(argb);
 							readyIndex = curFolderIndex;
 						}
 					}

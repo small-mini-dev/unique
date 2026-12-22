@@ -464,6 +464,21 @@ public final class NvgCanvas {
 		});
 	}
 
+	/** Masks out the 4 sharp corners of a square texture so it appears cleanly rounded. */
+	public static void cornerMask(DrawContext ctx, int x, int y, int width, int height, int radius, int argb) {
+		if (width <= 0 || height <= 0 || argb >>> 24 == 0) return;
+		record(ctx, () -> {
+			try (var stack = MemoryStack.stackPush()) {
+				NanoVG.nvgBeginPath(vg);
+				NanoVG.nvgRect(vg, x, y, width, height);
+				NanoVG.nvgRoundedRect(vg, x, y, width, height, Math.clamp(radius, 0f, Math.min(width, height) / 2f));
+				NanoVG.nvgPathWinding(vg, NanoVG.NVG_HOLE);
+				NanoVG.nvgFillColor(vg, color(argb, stack));
+				NanoVG.nvgFill(vg);
+			}
+		});
+	}
+
 	public static int width(String text) {
 		return (int) Math.ceil(FONT.getStringBounds(text, METRICS).getWidth());
 	}

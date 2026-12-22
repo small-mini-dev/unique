@@ -112,7 +112,7 @@ public final class UniqueTitleScreen extends Screen {
 		NvgCanvas.begin(ctx);
 		try {
 			if (!video) TitleScene.render(ctx, width, height);
-			else NvgCanvas.horizontalGradient(ctx, 0, 0, (int) (width * .55f), height, 0xB8080912, 0x20080912);
+			else NvgCanvas.horizontalGradient(ctx, 0, 0, (int) (width * .65f), height, 0xA8080912, 0x00080912);
 			int wordmarkX = layout.left() + layout.px(72);
 			float logoSize = 80 * layout.scale();
 			float logoWidth = Math.max(1, Math.min(248 * layout.scale(), layout.newsX() - wordmarkX - layout.px(16)));
