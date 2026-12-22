@@ -2,13 +2,20 @@ package dev.unique.gui;
 
 import dev.unique.gui.component.ButtonMotion;
 import dev.unique.gui.component.Controls;
+import dev.unique.gui.component.Transition;
 import dev.unique.gui.component.UiState;
+import dev.unique.gui.component.icons.CategoryIcon;
 import dev.unique.gui.title.TitleChangelog;
 import dev.unique.gui.title.TitleLayout;
 import dev.unique.gui.title.TitleScene;
 import dev.unique.gui.title.TitleText;
+import dev.unique.module.ModuleManager;
 import dev.unique.module.impl.misc.InterfaceOptions;
 import dev.unique.render.NvgCanvas;
+import dev.unique.setting.NumberSetting;
+import java.util.IdentityHashMap;
+import java.util.Locale;
+import java.util.Map;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
@@ -27,10 +34,20 @@ import org.lwjgl.glfw.GLFW;
 public final class UniqueTitleScreen extends Screen {
 	private static final int TEXT = 0xFFF4F1F6, DIM = 0x9EF4F1F6;
 	private static final float[][] PLAY_MARK = {{6, 4, 16, 10, 6, 16, 6, 4}};
+	private static final float[][] BG_ICON = {
+		{3, 4, 17, 4, 17, 16, 3, 16, 3, 4},
+		{4, 14, 8, 10, 11, 13, 14, 9, 16, 14}
+	};
+	private enum CornerPanel { NONE, SETTINGS, BACKGROUNDS }
 	private final String versions = versionLabel();
 	private TitleLayout layout;
 	private TitleChangelog changelog;
 	private MenuButton play, pressedButton;
+	private CornerPanel activePanel = CornerPanel.NONE;
+	private NumberSetting draggingSetting;
+	private final ButtonMotion leftCircleMotion = new ButtonMotion();
+	private final ButtonMotion rightCircleMotion = new ButtonMotion();
+	private final Map<NumberSetting, Transition> sliderMotion = new IdentityHashMap<>();
 
 	public UniqueTitleScreen() {
 		super(Text.literal("Unique"));
@@ -38,8 +55,10 @@ public final class UniqueTitleScreen extends Screen {
 
 	@Override
 	protected void init() {
-		layout = TitleLayout.fit(width, height, client.getWindow().getScaleFactor());
+		layout = TitleLayout.fit(width, height, client.getWindow().getScaleFactor(), InterfaceOptions.titleButtonScale());
 		pressedButton = null;
+		draggingSetting = null;
+		clearChildren();
 		int y = layout.menuY();
 		play = addDrawableChild(new MenuButton(y, layout.playHeight(), "Play", true, this::openMultiplayer));
 		updateMultiplayerButton();
@@ -99,6 +118,7 @@ public final class UniqueTitleScreen extends Screen {
 			TitleText.draw(ctx, textRenderer, versions, layout.left(), layout.footerY(),
 				footerSize, footerCompression, DIM, false);
 			super.render(ctx, mouseX, mouseY, delta);
+			renderCornerControls(ctx, mouseX, mouseY);
 		} finally {
 			NvgCanvas.end();
 		}
@@ -107,14 +127,148 @@ public final class UniqueTitleScreen extends Screen {
 		Glass.logo(ctx, client, layout.left(), layout.logoY() + layout.px(20), layout.px(56));
 	}
 
+	private int cornerMargin() { return Math.max(10, layout.px(16)); }
+	private int cornerSize() { return Math.max(20, layout.px(26)); }
+	private boolean inCircle(double mx, double my, int x, int y, int s) {
+		return mx >= x && mx <= x + s && my >= y && my <= y + s;
+	}
+
+	private void renderCornerControls(DrawContext ctx, int mx, int my) {
+		int m = cornerMargin(), s = cornerSize();
+		int rx = width - m - s;
+		long now = System.nanoTime();
+		boolean reduced = InterfaceOptions.reducedMotion();
+		float blur = InterfaceOptions.titleBlurRadius() * layout.scale();
+		int tint = InterfaceOptions.titleGlassTint(false);
+
+		boolean leftHot = inCircle(mx, my, m, m, s);
+		float leftScale = leftCircleMotion.update(new UiState(leftHot, false, activePanel == CornerPanel.SETTINGS, false), reduced, now);
+		ctx.getMatrices().pushMatrix();
+		ctx.getMatrices().translate(m + s / 2f, m + s / 2f).scale(leftScale).translate(-(m + s / 2f), -(m + s / 2f));
+		Controls.glass(ctx, m, m, s, s, s / 2, blur, activePanel == CornerPanel.SETTINGS || leftHot ? 0x30FFFFFF : tint);
+		CategoryIcon.MISC.draw(ctx, m + s / 2 - 6, m + s / 2 - 6, 12, activePanel == CornerPanel.SETTINGS || leftHot ? TEXT : DIM);
+		ctx.getMatrices().popMatrix();
+
+		boolean rightHot = inCircle(mx, my, rx, m, s);
+		float rightScale = rightCircleMotion.update(new UiState(rightHot, false, activePanel == CornerPanel.BACKGROUNDS, false), reduced, now);
+		ctx.getMatrices().pushMatrix();
+		ctx.getMatrices().translate(rx + s / 2f, m + s / 2f).scale(rightScale).translate(-(rx + s / 2f), -(m + s / 2f));
+		Controls.glass(ctx, rx, m, s, s, s / 2, blur, activePanel == CornerPanel.BACKGROUNDS || rightHot ? 0x30FFFFFF : tint);
+		NvgCanvas.stroke(ctx, rx + s / 2 - 6, m + s / 2 - 6, 12, 1.4f, activePanel == CornerPanel.BACKGROUNDS || rightHot ? TEXT : DIM, BG_ICON);
+		ctx.getMatrices().popMatrix();
+
+		if (activePanel == CornerPanel.SETTINGS) renderSettingsPanel(ctx, mx, my, m, m + s + 6, blur, now, reduced);
+		else if (activePanel == CornerPanel.BACKGROUNDS) renderBackgroundPanel(ctx, rx + s, m + s + 6, blur);
+	}
+
+	private int settingsPanelW() { return Math.max(176, layout.px(200)); }
+	private int settingsPanelH() { return 84; }
+
+	private void renderSettingsPanel(DrawContext ctx, int mx, int my, int px, int py, float blur, long now, boolean reduced) {
+		InterfaceOptions options = ModuleManager.get(InterfaceOptions.class);
+		if (options == null) return;
+		int pw = settingsPanelW(), ph = settingsPanelH();
+		NvgCanvas.glass(ctx, px, py, pw, ph, 12, Math.max(12f, blur), 0x7016131E, .45f);
+		NumberSetting[] items = {options.titleOpacity, options.titleBlur, options.titleButtonScale};
+		String[] names = {"Opacity", "Blur", "Button size"};
+		for (int i = 0; i < items.length; i++) {
+			NumberSetting n = items[i];
+			int ry = py + 8 + i * 24;
+			boolean hot = draggingSetting == n || (mx >= px + 6 && mx <= px + pw - 6 && my >= ry && my <= ry + 20);
+			if (hot) NvgCanvas.glass(ctx, px + 6, ry, pw - 12, 20, 7, 10f, 0x551A1622, .45f);
+			NvgCanvas.text(ctx, textRenderer, names[i], px + 12, ry + 6, hot ? TEXT : DIM, false);
+			String val = String.format(Locale.ROOT, i == 2 ? "%.2f" : "%.0f", n.get());
+			int trackW = 54;
+			int trackX = px + pw - trackW - 14;
+			int valW = NvgCanvas.width(val);
+			NvgCanvas.text(ctx, textRenderer, val, trackX - valW - 6, ry + 6, hot ? TEXT : DIM, false);
+			float frac = sliderMotion.computeIfAbsent(n, k -> new Transition(90_000_000L, (float) k.fraction()))
+				.update((float) n.fraction(), reduced, now);
+			Controls.slider(ctx, trackX, ry + 9, trackW, 3, frac, new UiState(hot, draggingSetting == n, false, false));
+		}
+	}
+
+	private void renderBackgroundPanel(DrawContext ctx, int rightEdge, int py, float blur) {
+		int pw = Math.max(124, layout.px(138)), ph = 48;
+		int px = rightEdge - pw;
+		NvgCanvas.glass(ctx, px, py, pw, ph, 12, Math.max(12f, blur), 0x7016131E, .45f);
+		NvgCanvas.text(ctx, textRenderer, "Background", px + 12, py + 8, DIM, false);
+		NvgCanvas.glass(ctx, px + 6, py + 22, pw - 12, 20, 7, 10f, 0x551A1622, .45f);
+		NvgCanvas.text(ctx, textRenderer, "Default", px + 12, py + 28, TEXT, false);
+		NvgCanvas.panel(ctx, px + pw - 18, py + 30, 5, 5, 2, Palette.LAVA);
+	}
+
+	private void slideTitleSetting(double mx) {
+		if (draggingSetting == null) return;
+		int px = cornerMargin();
+		int pw = settingsPanelW();
+		int trackW = 54;
+		int trackX = px + pw - trackW - 14;
+		draggingSetting.setFraction((mx - trackX) / trackW);
+		InterfaceOptions options = ModuleManager.get(InterfaceOptions.class);
+		if (options != null && draggingSetting == options.titleButtonScale) {
+			layout = TitleLayout.fit(width, height, client.getWindow().getScaleFactor(), InterfaceOptions.titleButtonScale());
+			init();
+			draggingSetting = options.titleButtonScale;
+		}
+	}
+
 	@Override
 	public boolean mouseClicked(Click click, boolean doubled) {
-		if (click.button() == GLFW.GLFW_MOUSE_BUTTON_LEFT) pressedButton = null;
+		double mx = click.x(), my = click.y();
+		boolean leftClick = click.button() == GLFW.GLFW_MOUSE_BUTTON_LEFT;
+		if (leftClick) {
+			pressedButton = null;
+			int m = cornerMargin(), s = cornerSize();
+			int rx = width - m - s;
+			if (inCircle(mx, my, m, m, s)) {
+				activePanel = activePanel == CornerPanel.SETTINGS ? CornerPanel.NONE : CornerPanel.SETTINGS;
+				return true;
+			}
+			if (inCircle(mx, my, rx, m, s)) {
+				activePanel = activePanel == CornerPanel.BACKGROUNDS ? CornerPanel.NONE : CornerPanel.BACKGROUNDS;
+				return true;
+			}
+			if (activePanel == CornerPanel.SETTINGS) {
+				int px = m, py = m + s + 6, pw = settingsPanelW(), ph = settingsPanelH();
+				if (mx >= px && mx <= px + pw && my >= py && my <= py + ph) {
+					InterfaceOptions options = ModuleManager.get(InterfaceOptions.class);
+					if (options != null) {
+						NumberSetting[] items = {options.titleOpacity, options.titleBlur, options.titleButtonScale};
+						for (int i = 0; i < items.length; i++) {
+							int ry = py + 8 + i * 24;
+							if (my >= ry && my <= ry + 20) {
+								draggingSetting = items[i];
+								slideTitleSetting(mx);
+								return true;
+							}
+						}
+					}
+					return true;
+				}
+				activePanel = CornerPanel.NONE;
+			} else if (activePanel == CornerPanel.BACKGROUNDS) {
+				int pw = Math.max(124, layout.px(138)), ph = 48;
+				int px = rx + s - pw, py = m + s + 6;
+				if (mx >= px && mx <= px + pw && my >= py && my <= py + ph) return true;
+				activePanel = CornerPanel.NONE;
+			}
+		}
 		return super.mouseClicked(click, doubled);
 	}
 
 	@Override
+	public boolean mouseDragged(Click click, double dx, double dy) {
+		if (draggingSetting != null) {
+			slideTitleSetting(click.x());
+			return true;
+		}
+		return super.mouseDragged(click, dx, dy);
+	}
+
+	@Override
 	public boolean mouseReleased(Click click) {
+		draggingSetting = null;
 		if (click.button() != GLFW.GLFW_MOUSE_BUTTON_LEFT || pressedButton == null) return super.mouseReleased(click);
 		// Release belongs to the button that received the press, even when the pointer leaves it.
 		MenuButton button = pressedButton;
@@ -164,12 +318,12 @@ public final class UniqueTitleScreen extends Screen {
 			matrices.pushMatrix();
 			try {
 				matrices.translate(centerX, centerY).scale(scale).translate(-centerX, -centerY);
-				int tint = primary ? 0x24FFFFFF : 0x14FFFFFF;
+				int tint = InterfaceOptions.titleGlassTint(primary);
 				if (keyboardFocus && active) {
 					int ring = Math.max(1, layout.px(2));
 					NvgCanvas.roundedOutline(ctx, x - ring, y - ring, w + ring * 2, h + ring * 2, radius + ring, ring, Palette.LAVA);
 				}
-				Controls.glass(ctx, x, y, w, h, radius, 16 * layout.scale(), tint);
+				Controls.glass(ctx, x, y, w, h, radius, InterfaceOptions.titleBlurRadius() * layout.scale(), tint);
 				int labelX = x + layout.px(16);
 				if (primary) {
 					int icon = layout.px(20);

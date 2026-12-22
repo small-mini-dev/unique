@@ -2,6 +2,7 @@ package dev.unique.gui.title;
 import dev.unique.gui.Palette;
 
 import dev.unique.gui.component.Controls;
+import dev.unique.module.impl.misc.InterfaceOptions;
 import dev.unique.render.NvgCanvas;
 import java.util.ArrayList;
 import java.util.List;
@@ -76,7 +77,7 @@ public final class TitleChangelog extends ClickableWidget {
 	@Override
 	protected void renderWidget(DrawContext ctx, int mouseX, int mouseY, float delta) {
 		int x = getX(), y = getY(), width = getWidth(), height = getHeight();
-		Controls.glass(ctx, x, y, width, height, layout.px(20), 20 * layout.scale(), 0x14FFFFFF);
+		Controls.glass(ctx, x, y, width, height, layout.px(20), InterfaceOptions.titleBlurRadius() * layout.scale(), InterfaceOptions.titleGlassTint(false));
 		if (isFocused()) {
 			int mark = layout.px(3);
 			NvgCanvas.panel(ctx, x + layout.px(10), y + layout.px(23), mark, layout.px(18), mark, Palette.LAVA);

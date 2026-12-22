@@ -21,6 +21,26 @@ public final class InterfaceOptions extends Module {
 	public final ColorSetting hudCustomColor = new ColorSetting("Custom color", 0xFFFFFFFF).visibleWhen(() -> hudBlurColor.is("Custom"));
 	public final ModeSetting theme = new ModeSetting("Theme", "Original", "Original", "Mint", "Lilac", "Ocean", "Rose", "Amber", "Custom");
 	public final ColorSetting customAccent = new ColorSetting("Custom accent", 0xFFFF8F4A);
+	public final NumberSetting titleOpacity = new NumberSetting("Title opacity", 12, 0, 80, 1);
+	public final NumberSetting titleBlur = new NumberSetting("Title blur", 16, 0, 24, 1);
+	public final NumberSetting titleButtonScale = new NumberSetting("Title button size", 1.0, 0.70, 1.25, 0.05);
+
+	public static float titleBlurRadius() {
+		InterfaceOptions options = ModuleManager.get(InterfaceOptions.class);
+		return options == null ? 16f : options.titleBlur.asFloat();
+	}
+
+	public static int titleGlassTint(boolean primary) {
+		InterfaceOptions options = ModuleManager.get(InterfaceOptions.class);
+		int baseAlpha = options == null ? 0x1F : (int) Math.round(options.titleOpacity.get() / 100.0 * 255);
+		int alpha = primary ? Math.min(255, baseAlpha + 16) : baseAlpha;
+		return (Math.clamp(alpha, 0, 255) << 24) | 0xFFFFFF;
+	}
+
+	public static float titleButtonScale() {
+		InterfaceOptions options = ModuleManager.get(InterfaceOptions.class);
+		return options == null ? 1f : options.titleButtonScale.asFloat();
+	}
 
 	public static float hudScale() {
 		InterfaceOptions options = ModuleManager.get(InterfaceOptions.class);
