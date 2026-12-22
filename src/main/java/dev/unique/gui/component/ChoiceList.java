@@ -24,10 +24,14 @@ public final class ChoiceList {
         this.setting=setting;
         focus=Math.max(0,setting.modes().indexOf(setting.get()));
         int rows=Math.min(6,setting.modes().size()), height=rows*ROW+INSET*2;
-        int width=Math.min(Math.max(100,anchor.w()),area.w());
+        boolean isTheme = "Theme".equals(setting.name());
+        int textPad = isTheme ? 42 : 30;
+        int longest = 0;
+        for (String mode : setting.modes()) longest = Math.max(longest, NvgCanvas.width(mode));
+        int width=Math.min(area.w(), Math.min(Math.max(76, longest + textPad), Math.max(100, anchor.w())));
         int y=anchor.bottom()+3;
         if(y+height>area.bottom())y=anchor.y()-height-3;
-        bounds=new Box(Math.clamp(anchor.x(),area.x(),Math.max(area.x(),area.right()-width)),
+        bounds=new Box(Math.clamp(anchor.right()-width,area.x(),Math.max(area.x(),area.right()-width)),
             Math.clamp(y,area.y(),Math.max(area.y(),area.bottom()-height)),width,Math.min(height,area.h()));
         first=Math.clamp(focus-rows+1,0,Math.max(0,setting.modes().size()-rows));
         pointer.cancel();

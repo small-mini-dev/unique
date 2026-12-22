@@ -204,9 +204,9 @@ public final class OverlayScreen extends Screen {
 
 	private Box themeBox() { return new Box(paneX(), layout.bottom() - ROW, Math.max(80, paneWidth() - 62), ROW); }
 	private Box customThemeBox() { return new Box(paneX() + paneWidth() - 56, layout.bottom() - ROW, 56, ROW); }
-	private Box optionsBox() { return new Box(contentX(), contentY(), Math.min(230, contentWidth()), ROW); }
+	private Box optionsBox() { return new Box(contentX(), contentY(), Math.min(contentWidth(), NvgCanvas.width("Minecraft options") + 24), ROW); }
 	private Box choiceArea() {return new Box(layout.x()+layout.rail()+4,layout.innerTop(),layout.w()-layout.rail()-8,layout.y()+layout.h()-6-layout.innerTop());}
-	private Box miscBox() { return new Box(contentX(), contentY(), Math.min(200, contentWidth()), ROW); }
+	private Box miscBox() { return new Box(contentX(), contentY(), Math.min(contentWidth(), NvgCanvas.width("Reduced motion") + 46), ROW); }
 
 	private void renderMisc(DrawContext ctx, int mx, int my) {
 		InterfaceOptions options = ModuleManager.get(InterfaceOptions.class);
