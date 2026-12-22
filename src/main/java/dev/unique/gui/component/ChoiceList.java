@@ -11,7 +11,7 @@ import org.lwjgl.glfw.GLFW;
 
 /** Reusable glass option list for module modes, themes, or any ModeSetting. */
 public final class ChoiceList {
-    private static final int ROW=20, INSET=3;
+    private static final int ROW=21, INSET=4;
     private final PointerCapture<Integer> pointer = new PointerCapture<>();
     private ModeSetting setting;
     private Box bounds;
@@ -54,7 +54,7 @@ public final class ChoiceList {
                 String option = setting.modes().get(i);
                 Box row=row(i); boolean hot=row.contains(mx,my), selected=setting.is(option);
                 int accent = isTheme ? ("Custom".equals(option) ? Palette.LAVA : Theme.named(option).accent) : Palette.LAVA;
-                if(hot||i==focus)NvgCanvas.panel(ctx,row.x(),row.y(),row.w(),row.h(),9,isTheme&&(selected||hot)?((accent&0xFFFFFF)|0x22000000):Palette.GLASS);
+                if(hot||i==focus)NvgCanvas.panel(ctx,row.x(),row.y(),row.w(),row.h(),8,isTheme&&(selected||hot)?((accent&0xFFFFFF)|0x22000000):Palette.GLASS);
                 int textX = row.x() + (isTheme ? 20 : 8);
                 if(isTheme)Controls.colorSwatch(ctx,row.x()+11,row.y()+ROW/2,7,accent);
                 NvgCanvas.text(ctx,font,NvgCanvas.trim(option,row.right()-textX-14),textX,row.y()+(ROW-9)/2,

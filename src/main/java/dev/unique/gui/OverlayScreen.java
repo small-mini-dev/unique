@@ -462,8 +462,7 @@ public final class OverlayScreen extends Screen {
 					NvgCanvas.glass(ctx, custom.x(), custom.y(), custom.w(), custom.h(), 10, 12.5f,
 						hotCustom || options.theme.is("Custom") ? 0x78211C2C : 0x48211C2C, .5f);
 					Controls.colorSwatch(ctx, custom.x() + 10, custom.y() + custom.h() / 2, 7, options.customAccent.argb() | 0xFF000000);
-					label(ctx, "Custom", custom.x() + 18, custom.y() + 7, hotCustom || options.theme.is("Custom") ? Glass.TEXT : DIM, options.theme.is("Custom"), custom.w() - 22);
-					if (options.theme.is("Custom")) NvgCanvas.roundedOutline(ctx, custom.x(), custom.y(), custom.w(), custom.h(), 10, 1, Palette.LAVA);
+					label(ctx, "Custom", custom.x() + 18, custom.y() + 8, hotCustom || options.theme.is("Custom") ? Glass.TEXT : DIM, options.theme.is("Custom"), custom.w() - 22);
 				});
 			}
 		} else {
