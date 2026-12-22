@@ -12,6 +12,7 @@ final class BackdropBlur {
 	private final int[] textures = new int[3];
 	private final int[] framebuffers = new int[3];
 	private int width, height, program, vao, sampler, image, stepUniform;
+	private long ownerVg;
 	private int tapsUniform, countUniform, centerUniform;
 	private BlurKernel kernel=BlurKernel.of(1);
 
@@ -103,8 +104,9 @@ final class BackdropBlur {
 	}
 
 	private void resize(long vg, int w, int h) {
-		if (w == width && h == height) return;
+		if (w == width && h == height && vg == ownerVg) return;
 		freeTargets(vg);
+		ownerVg = vg;
 		for (int i = 0; i < textures.length; i++) {
 			textures[i] = GL33C.glGenTextures();
 			GL33C.glBindTexture(GL33C.GL_TEXTURE_2D, textures[i]);

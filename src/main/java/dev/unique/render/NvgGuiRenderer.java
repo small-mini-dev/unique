@@ -114,7 +114,6 @@ public final class NvgGuiRenderer extends SpecialGuiElementRenderer<NvgGuiRender
 	public void close() {
 		try {
 			blur.close(NvgCanvas.currentContext());
-			NvgCanvas.close();
 		} finally {
 			super.close();
 		}
