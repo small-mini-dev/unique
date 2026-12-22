@@ -7,9 +7,14 @@ import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Objects;
 import java.util.function.IntConsumer;
 import net.minecraft.client.font.TextRenderer;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.texture.GlTexture;
+import net.minecraft.util.Identifier;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.ScreenRect;
 import net.minecraft.text.Text;
@@ -18,11 +23,14 @@ import org.lwjgl.nanovg.NVGColor;
 import org.lwjgl.nanovg.NVGPaint;
 import org.lwjgl.nanovg.NanoVG;
 import org.lwjgl.nanovg.NanoVGGL3;
+import org.lwjgl.opengl.GL33C;
 import org.lwjgl.system.MemoryStack;
 import org.lwjgl.system.MemoryUtil;
 
 /** Drawing and font helpers adapted from Noamm9/NVGRenderer NVG.kt. */
 public final class NvgCanvas {
+	private record TextureImage(GlTexture source,int image) {}
+	private static final Map<Identifier,TextureImage> TEXTURE_IMAGES=new HashMap<>();
 	private static final float FONT_SIZE = 8.5f;
 	private static final FontRenderContext METRICS = new FontRenderContext(new AffineTransform(), true, true);
 	private static final Font FONT = loadFont();
@@ -146,6 +154,82 @@ public final class NvgCanvas {
 	}
 
 	/** Filled vector artwork, including pre-intersected rounded preview masks. */
+	public static void circle(DrawContext ctx,float centerX,float centerY,float radius,int argb) {
+		if(!(radius>0)||argb>>>24==0)return;
+		record(ctx,()->{
+			try(var stack=MemoryStack.stackPush()) {
+				NanoVG.nvgBeginPath(vg);NanoVG.nvgCircle(vg,centerX,centerY,radius);
+				NanoVG.nvgFillColor(vg,color(argb,stack));NanoVG.nvgFill(vg);
+			}
+		});
+	}
+
+	/** Local floating-point clipping follows hover transforms without a screen-pixel seam. */
+	public static void filledPanel(DrawContext ctx,int x,int y,int w,int h,int radius,float fraction,int argb) {
+		float amount=Math.clamp(fraction,0,1);
+		if(amount<=0||w<=0||h<=0)return;
+		if(amount>=1){panel(ctx,x,y,w,h,radius,argb);return;}
+		record(ctx,()->{
+			try(var stack=MemoryStack.stackPush()) {
+				float fill=h*amount;
+				NanoVG.nvgIntersectScissor(vg,x-1,y+h-fill,w+2,fill+1);
+				NanoVG.nvgBeginPath(vg);
+				NanoVG.nvgRoundedRect(vg,x,y,w,h,Math.min(radius,Math.min(w,h)/2f));
+				NanoVG.nvgFillColor(vg,color(argb,stack));
+				NanoVG.nvgFill(vg);
+			}
+		});
+	}
+
+	/** Samples a cached GPU copy with nearest filtering and clips its UV region to a rounded rect. */
+	public static void roundedTexture(DrawContext ctx,Identifier texture,int x,int y,int w,int h,int radius,
+			int u,int v,int regionWidth,int regionHeight) {
+		if(w<=0||h<=0||regionWidth<=0||regionHeight<=0)return;
+		record(ctx,()->{
+			var source=MinecraftClient.getInstance().getTextureManager().getTexture(texture).getGlTexture();
+			if(!(source instanceof GlTexture gl)||gl.isClosed())return;
+			TextureImage cached=TEXTURE_IMAGES.get(texture);
+			if(cached==null||cached.source()!=gl) {
+				if(cached!=null)NanoVG.nvgDeleteImage(vg,cached.image());
+				int handle=copyPixelTexture(gl);
+				if(handle==0)return;
+				cached=new TextureImage(gl,handle);TEXTURE_IMAGES.put(texture,cached);
+			}
+			try(var stack=MemoryStack.stackPush()) {
+				var paint=NVGPaint.malloc(stack);
+				float sx=w/(float)regionWidth,sy=h/(float)regionHeight;
+				NanoVG.nvgImagePattern(vg,x-u*sx,y-v*sy,gl.getWidth(0)*sx,gl.getHeight(0)*sy,0,cached.image(),1,paint);
+				NanoVG.nvgBeginPath(vg);
+				NanoVG.nvgRoundedRect(vg,x,y,w,h,Math.min(radius,Math.min(w,h)/2f));
+				NanoVG.nvgFillPaint(vg,paint);NanoVG.nvgFill(vg);
+			}
+		});
+	}
+
+	private static int copyPixelTexture(GlTexture source) {
+		// Native NanoVG accepts null image data for allocation; the Java buffer overload does not.
+		int image=NanoVG.nnvgCreateImageRGBA(vg,source.getWidth(0),source.getHeight(0),NanoVG.NVG_IMAGE_NEAREST,0L);
+		if(image==0)return 0;
+		int read=GL33C.glGetInteger(GL33C.GL_READ_FRAMEBUFFER_BINDING);
+		int texture=GL33C.glGetInteger(GL33C.GL_TEXTURE_BINDING_2D);
+		int fbo=GL33C.glGenFramebuffers();
+		try {
+			GL33C.glBindFramebuffer(GL33C.GL_READ_FRAMEBUFFER,fbo);
+			GL33C.glFramebufferTexture2D(GL33C.GL_READ_FRAMEBUFFER,GL33C.GL_COLOR_ATTACHMENT0,GL33C.GL_TEXTURE_2D,source.getGlId(),0);
+			if(GL33C.glCheckFramebufferStatus(GL33C.GL_READ_FRAMEBUFFER)!=GL33C.GL_FRAMEBUFFER_COMPLETE) {
+				NanoVG.nvgDeleteImage(vg,image);return 0;
+			}
+			GL33C.glReadBuffer(GL33C.GL_COLOR_ATTACHMENT0);
+			GL33C.glBindTexture(GL33C.GL_TEXTURE_2D,NanoVGGL3.nvglImageHandle(vg,image));
+			GL33C.glCopyTexSubImage2D(GL33C.GL_TEXTURE_2D,0,0,0,0,0,source.getWidth(0),source.getHeight(0));
+			return image;
+		} finally {
+			GL33C.glBindFramebuffer(GL33C.GL_READ_FRAMEBUFFER,read);
+			GL33C.glBindTexture(GL33C.GL_TEXTURE_2D,texture);
+			GL33C.glDeleteFramebuffers(fbo);
+		}
+	}
+
 	public static void shape(DrawContext ctx, java.awt.Shape shape, int argb) {
 		shapeGradient(ctx, shape, 0, 1, argb, argb);
 	}
@@ -352,6 +436,8 @@ public final class NvgCanvas {
 	}
 
 	public static void close() {
+		if(vg!=0)for(var texture:TEXTURE_IMAGES.values())NanoVG.nvgDeleteImage(vg,texture.image());
+		TEXTURE_IMAGES.clear();
 		if (vg != 0) NanoVGGL3.nvgDelete(vg);
 		vg = 0;
 		fontId = -1;

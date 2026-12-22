@@ -1,13 +1,13 @@
 package dev.unique.gui.hud;
 
 import dev.unique.gui.Palette;
+import dev.unique.gui.component.PlayerAvatar;
 import dev.unique.module.ModuleManager;
 import dev.unique.module.impl.hud.TargetHud;
 import dev.unique.render.NvgCanvas;
 import java.util.Locale;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.PlayerSkinDrawer;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.text.Text;
@@ -92,7 +92,7 @@ public final class TargetHudWidget {
         NvgCanvas.glassWithScreenBlur(ctx, 0, 0, 300, 84, 20, screenBlur, GLASS);
         NvgCanvas.panel(ctx, 24, 16, 44, 44, 8, 0x14FFFFFF);
         if (entity instanceof AbstractClientPlayerEntity player) {
-            PlayerSkinDrawer.draw(ctx, player.getSkin(), 24, 16, 44);
+            PlayerAvatar.draw(ctx, player.getSkin(), 24, 16, 44, 8);
         } else {
             String initial = entity.getDisplayName().getString().strip();
             initial = initial.isEmpty() ? "?" : initial.substring(0, initial.offsetByCodePoints(0, 1));

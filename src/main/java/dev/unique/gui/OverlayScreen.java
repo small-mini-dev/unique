@@ -5,6 +5,8 @@ import com.google.gson.JsonObject;
 import dev.unique.config.Checkpoints;
 import dev.unique.config.ProfileManager;
 import dev.unique.gui.component.ButtonMotion;
+import dev.unique.gui.component.KeyboardMap;
+import dev.unique.gui.component.PlayerAvatar;
 import dev.unique.gui.component.ChoiceList;
 import dev.unique.gui.component.MenuOpening;
 import dev.unique.gui.component.PointerCapture;
@@ -34,7 +36,6 @@ import java.util.Locale;
 import java.util.Map;
 import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.PlayerSkinDrawer;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.option.OptionsScreen;
 import net.minecraft.client.gui.widget.TextFieldWidget;
@@ -49,9 +50,6 @@ public final class OverlayScreen extends Screen {
 	private record Tab(String name, Category category, CategoryIcon icon) {}
 	private static final int ROW = 25, GAP = 5, GLASS = 0x14FFFFFF, GLASS_HI = 0x24FFFFFF;
 	private static final int DIM = 0x9EF4F1F6, HAIRLINE = 0x10FFFFFF;
-	private static final int[][] LETTER_ROWS = {
-		{'Q','W','E','R','T','Y','U','I','O','P'}, {'A','S','D','F','G','H','J','K','L'}, {'Z','X','C','V','B','N','M'}
-	};
 	private static final List<Tab> TABS = List.of(
 		new Tab("Home", null, CategoryIcon.HOME),
 		new Tab("Combat", Category.COMBAT, CategoryIcon.COMBAT),
@@ -177,7 +175,7 @@ public final class OverlayScreen extends Screen {
 				if (collection()) renderCollections(ctx, mouseX, mouseY);
 				else if (misc()) renderMisc(ctx, mouseX, mouseY);
 				else if (tab.category != null) renderModules(ctx, mouseX, mouseY);
-				else renderAppearance(ctx,mouseX,mouseY);
+				else row(ctx,optionsBox(),"Minecraft options","",false,optionsBox().contains(mouseX,mouseY),false);
 			}
 			super.render(ctx, mouseX, mouseY, delta);
 			choices.draw(ctx,textRenderer,mouseX,mouseY);
@@ -187,15 +185,9 @@ public final class OverlayScreen extends Screen {
 		}
 	}
 
-	private Box themeBox() {return new Box(contentX(),contentY()+18,Math.min(230,contentWidth()),ROW);}
-	private Box optionsBox() { return new Box(contentX(), contentY()+ROW+38, Math.min(230, contentWidth()), ROW); }
+	private Box themeBox() {var preview=previewPanel();return new Box(preview.x(),preview.bottom()+27,preview.w(),ROW);}
+	private Box optionsBox() { return new Box(contentX(), contentY(), Math.min(230, contentWidth()), ROW); }
 	private Box choiceArea() {return new Box(layout.x()+layout.rail()+4,layout.innerTop(),layout.w()-layout.rail()-8,layout.bottom()-layout.innerTop());}
-	private void renderAppearance(DrawContext ctx,int mx,int my) {
-		label(ctx,"Appearance",contentX(),contentY()+2,DIM,false,contentWidth());
-		var options=ModuleManager.get(InterfaceOptions.class);
-		if(options!=null)ChoiceList.anchor(ctx,textRenderer,themeBox(),"Theme",options.theme.get(),themeBox().contains(mx,my),Palette.LAVA);
-		row(ctx,optionsBox(),"Minecraft options","",false,optionsBox().contains(mx,my),false);
-	}
 	private Box miscBox() { return new Box(contentX(), contentY(), Math.min(200, contentWidth()), ROW); }
 
 	private void renderMisc(DrawContext ctx, int mx, int my) {
@@ -246,7 +238,7 @@ public final class OverlayScreen extends Screen {
             title(ctx,"Home",x,y,cw);
             label(ctx,"Join a world to see your session",x,y+23,DIM,false,cw);return;
         }
-        PlayerSkinDrawer.draw(ctx,client.player.getSkin(),x,y,25);
+        PlayerAvatar.draw(ctx,client.player.getSkin(),x,y,25,8);
         title(ctx,client.player.getName().getString(),x+33,y,cw-33);
         var handler=client.getNetworkHandler();
         var info=handler==null?null:handler.getPlayerListEntry(client.player.getUuid());
@@ -274,9 +266,7 @@ public final class OverlayScreen extends Screen {
                 .update(module.isEnabled(),state,InterfaceOptions.reducedMotion(),System.nanoTime());
             atScale(ctx,box,motion.scale(),()->{
             Glass.panel(ctx,box.x(),box.y(),box.w(),box.h(),8,hot?GLASS_HI:GLASS);
-            int fill=Math.round(box.h()*motion.charge());
-            if(fill>0) {ctx.enableScissor(box.x(),box.bottom()-fill,box.right(),box.bottom());
-                Glass.panel(ctx,box.x(),box.y(),box.w(),box.h(),8,Palette.LAVA_SOFT);ctx.disableScissor();}
+            Controls.charge(ctx,box.x(),box.y(),box.w(),box.h(),8,motion.charge(),false);
             Glass.panel(ctx,box.x()+8,box.y()+10,20,20,10,module.isEnabled()?Palette.LAVA:GLASS);
             moduleIcon(module).draw(ctx,box.x()+11,box.y()+13,14,module.isEnabled()?Palette.ON_GLYPH:DIM);
             label(ctx,moduleLabel(module),box.x()+36,box.y()+16,module.isEnabled()?Glass.TEXT:DIM,false,box.w()-41);
@@ -287,14 +277,7 @@ public final class OverlayScreen extends Screen {
             bindings.computeIfAbsent(module.bind().key(),unused->new ArrayList<>()).add(module.name());
         int keysX=x+homeLeftWidth()+15,keysY=preset.y()+2,keysW=cw-homeLeftWidth()-15;
         label(ctx,"Keys",keysX,preset.y()-15,DIM,false,keysW);
-        for(int line=0;line<LETTER_ROWS.length;line++)for(int i=0;i<LETTER_ROWS[line].length;i++) {
-            int key=LETTER_ROWS[line][i];
-            var box=new Box(keysX+Math.round(line*7.5f+i*22.5f),keysY+line*22,20,20);
-            boolean bound=bindings.containsKey(key);
-            Glass.panel(ctx,box.x(),box.y(),box.w(),box.h(),5,bound?(Palette.LAVA&0xFFFFFF)|0x38000000:GLASS);
-            String letter=Character.toString((char)key);
-            label(ctx,letter,box.x()+(20-NvgCanvas.width(letter))/2,box.y()+6,bound?Glass.TEXT:DIM,false,20);
-        }
+        KeyboardMap.draw(ctx,textRenderer,new Box(keysX,keysY,keysW,66),bindings);
         int by=keysY+78;
         if(bindings.isEmpty())label(ctx,"No keys bound",keysX,by,DIM,false,keysW);
         int i=0;
@@ -358,7 +341,7 @@ public final class OverlayScreen extends Screen {
 					new UiState(new Box(paneX(), sy, paneWidth(), ROW).contains(mx, my), false, false, false));
 			} else if (setting instanceof ColorSetting color) {
 				pair(ctx, sy, setting.name(), "", false);
-				NvgCanvas.fill(ctx, paneX() + paneWidth() - 13, sy + 7, paneX() + paneWidth(), sy + 15, color.argb() | 0xFF000000);
+				Controls.colorSwatch(ctx,paneX()+paneWidth()-7,sy+12,9,color.argb()|0xFF000000);
 			} else if(setting instanceof ModeSetting mode) {
 				Box box=new Box(paneX(),sy,paneWidth(),ROW);
 				ChoiceList.anchor(ctx,textRenderer,box,setting.name(),mode.get(),box.contains(mx,my)||settingsFocus==i);
@@ -418,6 +401,8 @@ public final class OverlayScreen extends Screen {
 		if (profiles()) {
 			String name = preview >= 0 ? profileNames.get(preview) : active;
 			drawProfilePreview(ctx, name);
+			var options=ModuleManager.get(InterfaceOptions.class);
+			if(options!=null)ChoiceList.anchor(ctx,textRenderer,themeBox(),"Theme",options.theme.get(),themeBox().contains(mx,my),Palette.LAVA);
 		} else {
 			drawCheckpointPreview(ctx, preview >= 0 ? points.get(preview) : tracked, tracked);
 		}
@@ -670,7 +655,7 @@ public final class OverlayScreen extends Screen {
 		}
 		if (tab.category != null && !leftClick && click.button() != GLFW.GLFW_MOUSE_BUTTON_RIGHT) return false;
 		if (tab.category != null) return clickModules(click, doubled, leftClick);
-		if(tab.icon==CategoryIcon.SETTINGS&&themeBox().contains(mx,my)) {
+		if(profiles()&&themeBox().contains(mx,my)) {
 			var options=ModuleManager.get(InterfaceOptions.class);
 			if(options!=null)choices.open(options.theme,themeBox(),choiceArea());
 			return true;
@@ -836,7 +821,7 @@ public final class OverlayScreen extends Screen {
 	public boolean keyPressed(KeyInput input) {
 		int key = input.key();
 		if(choices.key(key)){InterfaceOptions.syncTheme();return true;}
-		if(tab.icon==CategoryIcon.SETTINGS&&(key==GLFW.GLFW_KEY_ENTER||key==GLFW.GLFW_KEY_SPACE)) {
+		if(profiles()&&!nameField.isFocused()&&collectionFocus<0&&(key==GLFW.GLFW_KEY_ENTER||key==GLFW.GLFW_KEY_SPACE)) {
 			var options=ModuleManager.get(InterfaceOptions.class);
 			if(options!=null)choices.open(options.theme,themeBox(),choiceArea());
 			return true;

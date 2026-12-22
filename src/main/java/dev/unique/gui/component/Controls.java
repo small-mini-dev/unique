@@ -96,17 +96,7 @@ public final class Controls {
 			String label, String key, CategoryIcon icon, boolean enabled, boolean selected, UiState state, float charge) {
 		if (w <= 0 || h <= 0) return;
 		NvgCanvas.panel(ctx, x, y, w, h, 8, surface(state, Palette.GLASS));
-		int fill = Math.round(h * normalized(charge));
-		if (fill > 0) {
-			// Clip a complete round-rect, rather than rounding the top line as it rises.
-			ctx.enableScissor(x, y + h - fill, x + w, y + h);
-			try {
-				NvgCanvas.panel(ctx, x, y, w, h, 8,
-					state.disabled() ? (Palette.LAVA&0xFFFFFF)|0x18000000 : Palette.LAVA_SOFT);
-			} finally {
-				ctx.disableScissor();
-			}
-		}
+		charge(ctx,x,y,w,h,8,charge,state.disabled());
 		int padding = Math.min(8, pad(h));
 		int badge = Math.min(h <= 55 ? 20 : 23, Math.min(h - 2 * padding - 9, w - 2 * padding));
 		if (icon != null && badge >= 10) {
@@ -127,6 +117,14 @@ public final class Controls {
 			label, true, labelColor(state, enabled));
 		if (state.focused() && !state.disabled()) focus(ctx, x, y, w, h);
 		else if (selected) outline(ctx, x, y, w, h, Palette.TILE_SELECTED);
+	}
+
+	public static void colorSwatch(DrawContext ctx,int centerX,int centerY,int diameter,int color) {
+		NvgCanvas.circle(ctx,centerX,centerY,diameter/2f,color);
+	}
+
+	public static void charge(DrawContext ctx,int x,int y,int w,int h,int radius,float fraction,boolean disabled) {
+		NvgCanvas.filledPanel(ctx,x,y,w,h,radius,normalized(fraction),disabled?(Palette.LAVA&0xFFFFFF)|0x18000000:Palette.LAVA_SOFT);
 	}
 
 	public static void toggle(DrawContext ctx, int x, int y, int w, int h, boolean on, UiState state) {

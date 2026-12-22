@@ -66,7 +66,7 @@ Mockup CSS `docs/mockups/unique.html` (`:root`) and Java `src/main/java/dev/uniq
 ## Signature ledger
 - Item sprites in glass slots (HUD).
 - Charge tiles: a module fills with orange from the bottom when it turns on (overlay).
-- Choice lists: the same imported ChoiceList opens module mode options with right click and theme choices in Settings. Selected value and a small accent dot identify the choice; Escape/outside click cancels.
+- Choice lists: the same imported ChoiceList opens module mode options with right click and theme choices below the config preview in Presets. Outer radius 12 and row radius 9, translucent 0x78211C2C tint, backdrop brightness .5; current selection has a circular accent marker. Escape/outside click cancels.
 - Key map: a mini keyboard on Home shows which keys do something (overlay Home).
 - Presets: each config can be identified by the arrangement of its HUD elements in a miniature viewfinder.
 - Checkpoints: the selected point shifts along a compass strip at the same relative position as its HUD marker.
@@ -81,10 +81,12 @@ Mockup CSS `docs/mockups/unique.html` (`:root`) and Java `src/main/java/dev/uniq
 - 2026-12-20, rejected: SF Pro, because its license forbids shipping it; Rubik is the user's pick.
 
 ### Appearance and interaction
-- Settings contains Appearance > Theme, with Original (orange), Mint and Lilac accent themes. Glass, Rubik typography and geometry remain consistent. Theme is part of the Interface module's normal config data.
+- Presets contains a compact Theme row below its HUD preview, with Original (orange), Mint and Lilac accent themes. Settings keeps Minecraft options. Glass, Rubik typography and geometry remain consistent. Theme is part of the Interface module's normal config data; color samples are actual circles.
 - Module activation occurs once on release inside the original hit region. Pressing outside or releasing outside cancels. Visual hover grows to 1.035, held press shrinks to .97, and release returns to hover. The former hover lift is removed.
 - Opening the overlay reveals it upward by 6 logical pixels over 220ms; pointer coordinates follow the same transform. Reduced motion resolves immediately.
 - Shared components are imported from gui.component: ChoiceList for options, PointerCapture for activation, MenuOpening for reveal, and existing TileMotion/ButtonMotion for feedback. Theme owns accent definitions centrally.
+- Home keyboard uses imported KeyboardMap: equal square keys and gaps, each row centered on one axis. PlayerAvatar uses the actual skin and hat layers, nearest sampling and rounded clipping, shared with the Target HUD. Charge fills clip in local floating-point coordinates; full charge draws the whole rounded shape without a screen-space seam.
+- A hold key temporarily overrides a module and restores its previous manually selected state on release. Idle hold binds do not reset manually activated Home tiles such as Zoom.
 
 ## Sources
 - docs/mockups/unique.html | a1274f76713b

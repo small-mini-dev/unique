@@ -39,20 +39,20 @@ public final class ChoiceList {
         int valueWidth=Math.min(box.w()/2-12,NvgCanvas.width(value));
         NvgCanvas.text(ctx,font,NvgCanvas.trim(label,Math.max(0,box.w()-valueWidth-28)),box.x()+2,box.y()+7,Palette.DIM,false);
         NvgCanvas.text(ctx,font,NvgCanvas.trim(value,Math.max(0,valueWidth)),box.right()-valueWidth-15,box.y()+7,Palette.TEXT,false);
-        if(indicatorColor!=0)NvgCanvas.panel(ctx,box.right()-valueWidth-27,box.y()+9,5,5,3,indicatorColor);
+        if(indicatorColor!=0)Controls.colorSwatch(ctx,box.right()-valueWidth-25,box.y()+11,7,indicatorColor);
         NvgCanvas.stroke(ctx,box.right()-11,box.y()+9,8,1.8f,Palette.DIM,new float[][]{{4,7,10,13,16,7}});
     }
     public void draw(DrawContext ctx,TextRenderer font,int mx,int my) {
         if(!active())return;
         if(!setting.isVisible()){close();return;}
-        NvgCanvas.glass(ctx,bounds.x(),bounds.y(),bounds.w(),bounds.h(),8,12.5f,0xC9211C2C,.38f);
+        NvgCanvas.glass(ctx,bounds.x(),bounds.y(),bounds.w(),bounds.h(),12,12.5f,0x78211C2C,.5f);
         ctx.enableScissor(bounds.x(),bounds.y(),bounds.right(),bounds.bottom());
         try {
             for(int i=first;i<setting.modes().size()&&i<first+rows();i++) {
                 Box row=row(i); boolean hot=row.contains(mx,my), selected=setting.is(setting.modes().get(i));
-                if(hot||i==focus)NvgCanvas.panel(ctx,row.x(),row.y(),row.w(),row.h(),5,Palette.GLASS);
+                if(hot||i==focus)NvgCanvas.panel(ctx,row.x(),row.y(),row.w(),row.h(),9,Palette.GLASS);
                 NvgCanvas.text(ctx,font,NvgCanvas.trim(setting.modes().get(i),row.w()-18),row.x()+7,row.y()+7,
-                    selected?Palette.LAVA:Palette.TEXT,false);
+                    Palette.TEXT,false);
                 if(selected)NvgCanvas.panel(ctx,row.right()-9,row.y()+9,3,3,2,Palette.LAVA);
             }
         } finally {ctx.disableScissor();}

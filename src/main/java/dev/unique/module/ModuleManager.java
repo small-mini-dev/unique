@@ -33,6 +33,7 @@ public final class ModuleManager {
 	private static final Map<String, Module> BY_NAME = new LinkedHashMap<>();
 	private static final Map<Category, List<Module>> BY_CATEGORY = new EnumMap<>(Category.class);
 	private static final Map<Module, BindInput> BINDS = new LinkedHashMap<>();
+	private static final Map<Module, HoldState> HOLDS = new LinkedHashMap<>();
 	private static boolean initialized;
 
 	private ModuleManager() {}
@@ -89,6 +90,7 @@ public final class ModuleManager {
 			BY_NAME.put(key, m);
 			BY_CATEGORY.get(m.category()).add(m);
 			BINDS.put(m, new BindInput());
+			HOLDS.put(m,new HoldState());
 		} catch (ReflectiveOperationException | LinkageError e) {
 			LOG.error("Unique: could not create module {}", className, e);
 		}
@@ -119,8 +121,8 @@ public final class ModuleManager {
 			boolean down = allowed && bind.isBound() && InputUtil.isKeyPressed(client.getWindow(), bind.key());
 			switch (BINDS.get(module).update(bind.key(), bind.mode() == BindSetting.Mode.HOLD, allowed, down)) {
 				case TOGGLE -> module.toggle();
-				case HOLD -> module.setEnabled(true);
-				case RELEASE -> module.setEnabled(false);
+				case HOLD -> module.setEnabled(HOLDS.get(module).hold(module.isEnabled()));
+				case RELEASE -> module.setEnabled(HOLDS.get(module).release(module.isEnabled()));
 				case NONE -> { }
 			}
 			if (inGame && module.isEnabled()) module.onTick();
