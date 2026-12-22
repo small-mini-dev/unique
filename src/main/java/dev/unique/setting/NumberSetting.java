@@ -22,6 +22,10 @@ public class NumberSetting extends Setting<Double> {
 		value = Math.max(min, Math.min(max, snapped));
 	}
 
+	public double step() {
+		return step;
+	}
+
 	/** 0..1 position for drawing. */
 	public double fraction() {
 		return (value - min) / (max - min);

@@ -74,12 +74,15 @@ public final class OverlayScreen extends Screen {
 	private final Map<Tab, ButtonMotion> tabMotion = new HashMap<>();
 	private final Map<Module, TileMotion> tileMotion = new IdentityHashMap<>();
 	private final ButtonMotion saveMotion = new ButtonMotion();
+	private final ButtonMotion actionMotion = new ButtonMotion();
 	private TextFieldWidget nameField;
 	private String status = "";
 	private final Map<String, JsonObject> previewCache = new HashMap<>();
 	private List<String> profileNames = List.of();
 	private final ChoiceList choices = new ChoiceList();
 	private final PointerCapture<Module> modulePress = new PointerCapture<>();
+	private final PointerCapture<String> profilePress = new PointerCapture<>();
+	private final PointerCapture<String> actionPress = new PointerCapture<>();
 	private final MenuOpening opening = new MenuOpening();
 	private float openingOffset;
 	private int settingsFocus=-1;
@@ -92,8 +95,8 @@ public final class OverlayScreen extends Screen {
 	private int contentX() { return layout.contentX() - (tab.category != null && !misc() ? 5 : 0); }
 	private int contentWidth() { return layout.contentW(); }
 	private int listWidth() {
-        return tab.category == null ? 140 : 285;
-    }
+		return tab.category == null ? 162 : 285;
+	}
 	private int contentY() { return layout.innerTop() + 25; }
 	private int footerY() {
 		if (collection()) return Math.min(layout.bottom() - ROW,
@@ -113,7 +116,7 @@ public final class OverlayScreen extends Screen {
 
 	@Override
 	protected void init() {
-		modulePress.cancel();choices.close();
+		modulePress.cancel();profilePress.cancel();actionPress.cancel();choices.close();
 		viewportScale = Math.min(width / 800f, height / 450f);
 		layout = OverlayLayout.of(Math.round(width / viewportScale), Math.round(height / viewportScale));
 		String draft = nameField == null ? "" : nameField.getText();
@@ -175,7 +178,13 @@ public final class OverlayScreen extends Screen {
 				if (collection()) renderCollections(ctx, mouseX, mouseY);
 				else if (misc()) renderMisc(ctx, mouseX, mouseY);
 				else if (tab.category != null) renderModules(ctx, mouseX, mouseY);
-				else row(ctx,optionsBox(),"Minecraft options","",false,optionsBox().contains(mouseX,mouseY),false);
+				else {
+					Box box = optionsBox();
+					boolean hot = box.contains(mouseX, mouseY);
+					UiState state = new UiState(hot, hot && actionPress.holds("options"), false, false);
+					atScale(ctx, box, actionMotion.update(state, InterfaceOptions.reducedMotion(), System.nanoTime()),
+						() -> row(ctx, box, "Minecraft options", "", false, hot, false));
+				}
 			}
 			super.render(ctx, mouseX, mouseY, delta);
 			choices.draw(ctx,textRenderer,mouseX,mouseY);
@@ -194,9 +203,11 @@ public final class OverlayScreen extends Screen {
 		InterfaceOptions options = ModuleManager.get(InterfaceOptions.class);
 		if (options == null) return;
 		Box box = miscBox();
-		label(ctx, "Reduced motion", box.x() + 2, box.y() + 6, DIM, false, box.w() - 30);
+		boolean hot = box.contains(mx, my);
+		if (hot) NvgCanvas.panel(ctx, box.x(), box.y(), box.w(), box.h(), 5, GLASS_HI);
+		label(ctx, "Reduced motion", box.x() + 4, box.y() + 7, hot ? Glass.TEXT : DIM, false, box.w() - 32);
 		boolean on = options.reduceMotion.on();
-		Controls.toggle(ctx, box.right() - 23, box.y() + 6, 23, 13, on, new UiState(box.contains(mx, my), false, false, false));
+		Controls.toggle(ctx, box.right() - 25, box.y() + 6, 23, 13, on, new UiState(hot, hot && actionPress.holds("misc"), false, false));
 	}
 
 
@@ -253,8 +264,9 @@ public final class OverlayScreen extends Screen {
         for(int i=0;i<names.size();i++) {
             var box=homeProfileChoice(i);boolean active=names.get(i).equals(ProfileManager.current());
             if(active||box.contains(mx,my))Glass.panel(ctx,box.x(),box.y(),box.w(),box.h(),11,GLASS_HI);
-            String text=NvgCanvas.trim(names.get(i),box.w()-12);
-            label(ctx,text,box.x()+(box.w()-NvgCanvas.width(text))/2,box.y()+6,active?Glass.TEXT:DIM,active,box.w()-6);
+            String fitted=fitText(names.get(i),active,box.w()-10);
+            int tw=NvgCanvas.width(styled(fitted,active));
+            NvgCanvas.text(ctx,textRenderer,styled(fitted,active),box.x()+(box.w()-tw)/2,box.y()+6,active?Glass.TEXT:DIM,false);
         }
         label(ctx,"Pinned",x,y+89,DIM,false,homeLeftWidth());
         var pins=homePins();
@@ -264,13 +276,7 @@ public final class OverlayScreen extends Screen {
             var state=new UiState(hot,modulePress.holds(module),false,false);
             var motion=tileMotion.computeIfAbsent(module,m->new TileMotion(m.isEnabled()))
                 .update(module.isEnabled(),state,InterfaceOptions.reducedMotion(),System.nanoTime());
-            atScale(ctx,box,motion.scale(),()->{
-            Glass.panel(ctx,box.x(),box.y(),box.w(),box.h(),8,hot?GLASS_HI:GLASS);
-            Controls.charge(ctx,box.x(),box.y(),box.w(),box.h(),8,motion.charge(),false);
-            Glass.panel(ctx,box.x()+8,box.y()+10,20,20,10,module.isEnabled()?Palette.LAVA:GLASS);
-            moduleIcon(module).draw(ctx,box.x()+11,box.y()+13,14,module.isEnabled()?Palette.ON_GLYPH:DIM);
-            label(ctx,moduleLabel(module),box.x()+36,box.y()+16,module.isEnabled()?Glass.TEXT:DIM,false,box.w()-41);
-            });
+            Controls.pinTile(ctx,textRenderer,box.x(),box.y(),box.w(),box.h(),moduleLabel(module),moduleIcon(module),module.isEnabled(),state,motion);
         }
         var bindings=new LinkedHashMap<Integer,List<String>>();
         for(var module:ModuleManager.all())if(module.bind().isBound())
@@ -284,8 +290,9 @@ public final class OverlayScreen extends Screen {
         for(var entry:bindings.entrySet()) {
             if(i>=3)break;
             String key=entry.getKey()>=32&&entry.getKey()<127?Character.toString((char)(int)entry.getKey()):keyName(entry.getKey());
-            label(ctx,key,keysX,by+i*14,Palette.LAVA,true,20);
-            label(ctx,String.join(", ",entry.getValue()),keysX+14,by+i*14,Glass.TEXT,false,keysW-14);i++;
+            int keyW=Math.max(16,NvgCanvas.width(styled(key,true))+6);
+            label(ctx,key,keysX,by+i*14,Palette.LAVA,true,keyW);
+            label(ctx,String.join(", ",entry.getValue()),keysX+keyW,by+i*14,Glass.TEXT,false,keysW-keyW);i++;
         }
         long seconds=UniqueHud.sessionSeconds();
         var pos=client.player.getBlockPos();
@@ -314,6 +321,7 @@ public final class OverlayScreen extends Screen {
 			Controls.tile(ctx, textRenderer, tile.x(), tile.y(), tile.w(), tile.h(), moduleLabel(module),
 				module.bind().isBound() ? keyName(module.bind().key()) : "", moduleIcon(module), module.isEnabled(), module == selected, state, motion);
 		}
+		drawScrollbar(ctx, contentX() + listWidth() + 3, contentY(), layout.bottom() - contentY(), tileRows(modules.size()), shownTileRows(), scroll);
 		if (selected == null) return;
 		NvgCanvas.fill(ctx, paneX() - 13, layout.innerTop(),
 			paneX() - 13 + 1, layout.bottom(), HAIRLINE);
@@ -322,32 +330,47 @@ public final class OverlayScreen extends Screen {
 		int y = contentY();
 		var bind = selected.bind();
 		String key = listening ? "Press a key" : (bind.isBound() ? keyName(bind.key()) : "None") + " / " + bind.mode().name().toLowerCase(Locale.ROOT);
+		Box bindBox = new Box(paneX(), y, paneWidth(), ROW);
+		if (!choices.active() && bindBox.contains(mx, my)) NvgCanvas.panel(ctx, bindBox.x(), bindBox.y(), bindBox.w(), bindBox.h(), 5, GLASS_HI);
 		pair(ctx, y, "Bind", key, listening);
 		List<Setting<?>> visible = selected.settings().stream().filter(Setting::isVisible).toList();
 		settingsScroll = Math.min(settingsScroll, Math.max(0, visible.size() - visibleSettings()));
 		for (int i = settingsScroll; i < visible.size() && i < settingsScroll + visibleSettings(); i++) {
 			Setting<?> setting = visible.get(i);
 			int sy = y + ROW * (i - settingsScroll + 1);
+			Box box = new Box(paneX(), sy, paneWidth(), ROW);
+			boolean hot = !choices.active() && box.contains(mx, my);
+			boolean focused = keyboardSettingsFocus && settingsFocus == i;
 			if (setting instanceof NumberSetting number) {
-                boolean hot=new Box(paneX(),sy,paneWidth(),ROW).contains(mx,my);
-                int trackWidth=70;
-                label(ctx,setting.name(),paneX(),sy+7,DIM,false,paneWidth()-trackWidth-12,.9f);
-                Controls.slider(ctx,paneX()+paneWidth()-trackWidth,sy+11,trackWidth,3,(float)number.fraction(),
-                    new UiState(hot,dragging==number,false,false));
-                if(hot||dragging==number)label(ctx,String.format(Locale.ROOT,"%.1f",number.get()),paneX()+paneWidth()-30,sy-1,Glass.TEXT,false,30,.8f);
+				if (hot || focused) NvgCanvas.panel(ctx, box.x(), box.y(), box.w(), box.h(), 5, GLASS_HI);
+				int trackWidth = 62;
+				boolean showVal = hot || dragging == number || focused;
+				String val = showVal ? String.format(Locale.ROOT, "%.1f", number.get()) : "";
+				int valW = showVal ? Math.round(NvgCanvas.width(val) * .85f) + 6 : 0;
+				label(ctx, setting.name(), paneX() + 2, sy + 7, hot || focused ? Glass.TEXT : DIM, false, paneWidth() - trackWidth - valW - 10, .9f);
+				if (showVal) {
+					label(ctx, val, paneX() + paneWidth() - trackWidth - valW, sy + 8, Glass.TEXT, false, valW, .85f);
+				}
+				Controls.slider(ctx, paneX() + paneWidth() - trackWidth - 2, sy + 11, trackWidth, 3, (float) number.fraction(),
+					new UiState(hot, dragging == number, false, false));
 			} else if (setting instanceof BoolSetting bool) {
-				label(ctx, setting.name(), paneX(), sy + 7, DIM, false, paneWidth() - 32);
-				Controls.toggle(ctx, paneX() + paneWidth() - 23, sy + 6, 23, 13, bool.on(),
-					new UiState(new Box(paneX(), sy, paneWidth(), ROW).contains(mx, my), false, false, false));
+				if (hot || focused) NvgCanvas.panel(ctx, box.x(), box.y(), box.w(), box.h(), 5, GLASS_HI);
+				label(ctx, setting.name(), paneX() + 2, sy + 7, hot || focused ? Glass.TEXT : DIM, false, paneWidth() - 34);
+				Controls.toggle(ctx, paneX() + paneWidth() - 25, sy + 6, 23, 13, bool.on(),
+					new UiState(hot, false, false, false));
 			} else if (setting instanceof ColorSetting color) {
+				if (hot || focused) NvgCanvas.panel(ctx, box.x(), box.y(), box.w(), box.h(), 5, GLASS_HI);
 				pair(ctx, sy, setting.name(), "", false);
-				Controls.colorSwatch(ctx,paneX()+paneWidth()-7,sy+12,9,color.argb()|0xFF000000);
-			} else if(setting instanceof ModeSetting mode) {
-				Box box=new Box(paneX(),sy,paneWidth(),ROW);
-				ChoiceList.anchor(ctx,textRenderer,box,setting.name(),mode.get(),box.contains(mx,my)||settingsFocus==i);
-				if(keyboardSettingsFocus&&settingsFocus==i)NvgCanvas.roundedOutline(ctx,box.x(),box.y(),box.w(),box.h(),5,1,Palette.FOCUS);
-			} else pair(ctx, sy, setting.name(), String.valueOf(setting.get()), false);
+				Controls.colorSwatch(ctx, paneX() + paneWidth() - 9, sy + 12, 9, color.argb() | 0xFF000000);
+			} else if (setting instanceof ModeSetting mode) {
+				ChoiceList.anchor(ctx, textRenderer, box, setting.name(), mode.get(), hot || settingsFocus == i);
+			} else {
+				if (hot || focused) NvgCanvas.panel(ctx, box.x(), box.y(), box.w(), box.h(), 5, GLASS_HI);
+				pair(ctx, sy, setting.name(), String.valueOf(setting.get()), false);
+			}
+			if (focused) NvgCanvas.roundedOutline(ctx, box.x(), box.y(), box.w(), box.h(), 5, 1, Palette.FOCUS);
 		}
+		drawScrollbar(ctx, paneX() + paneWidth() + 3, y + ROW, visibleSettings() * ROW, visible.size(), visibleSettings(), settingsScroll);
 	}
 
 	private int visibleSettings() { return Math.max(0, (layout.bottom() - contentY()) / ROW - 1); }
@@ -408,7 +431,7 @@ public final class OverlayScreen extends Screen {
 		}
 		Box save = saveBox();
 		boolean hoveredSave = save.contains(mx, my);
-		String action = profiles() ? (save.w() >= 53 ? "Save config" : "Save") : "Add here";
+		String action = saveLabel();
 		UiState state = new UiState(hoveredSave, hoveredSave && savePressed, false, false);
 		atScale(ctx, save, saveMotion.update(state, InterfaceOptions.reducedMotion(), System.nanoTime()),
 			() -> row(ctx, save, action, "", true, hoveredSave, false));
@@ -417,12 +440,15 @@ public final class OverlayScreen extends Screen {
 
 	private void drawListScroll(DrawContext ctx, int size) {
 		int shown = collectionRows();
-		if (shown <= 0 || size <= shown) return;
-		int track = shown * collectionStep() - 3;
-		int length = Math.max(6, track * shown / size), offset = (track - length) * scroll / (size - shown);
-		int x = contentX() + listWidth() + 2;
-		NvgCanvas.panel(ctx, x, contentY(), 2, track, 1, GLASS);
-		NvgCanvas.panel(ctx, x, contentY() + offset, 2, length, 1, GLASS_HI);
+		drawScrollbar(ctx, contentX() + listWidth() + 2, contentY(), shown * collectionStep() - 3, size, shown, scroll);
+	}
+
+	private static void drawScrollbar(DrawContext ctx, int x, int y, int track, int total, int shown, int offset) {
+		if (shown <= 0 || total <= shown || track <= 0) return;
+		int length = Math.max(6, track * shown / total);
+		int thumb = (track - length) * Math.clamp(offset, 0, total - shown) / (total - shown);
+		NvgCanvas.panel(ctx, x, y, 2, track, 1, GLASS);
+		NvgCanvas.panel(ctx, x, y + thumb, 2, length, 1, GLASS_HI);
 	}
 
 	private Box previewPanel() {
@@ -507,8 +533,8 @@ public final class OverlayScreen extends Screen {
 	private void previewHeader(DrawContext ctx, Box panel, String name, String caption) {
 		Glass.panel(ctx, paneX(), layout.innerTop(), paneWidth(), panel.h() + 65, 13, GLASS);
 		int captionWidth = NvgCanvas.width(caption);
-		label(ctx, name, panel.x(), layout.innerTop() + 10, Glass.TEXT, true, panel.w() - captionWidth - 10, 1.8f);
-		label(ctx, caption, panel.right() - captionWidth, layout.innerTop() + 16, DIM, false, captionWidth);
+		label(ctx, name, panel.x(), layout.innerTop() + 10, Glass.TEXT, true, panel.w() - captionWidth - 10, 1.35f);
+		label(ctx, caption, panel.right() - captionWidth, layout.innerTop() + 12, DIM, false, captionWidth);
 	}
 
 	private void drawViewfinder(DrawContext ctx, Box panel) {
@@ -527,8 +553,10 @@ public final class OverlayScreen extends Screen {
 		label(ctx, text, panel.x() + dx + 2, panel.y() + dy + 1, Glass.TEXT, false, width - 3);
 	}
 
+	private String saveLabel() { return profiles() ? "Save config" : "Add here"; }
+
 	private Box saveBox() {
-		int w = Math.min(62, listWidth() * 48 / 100);
+		int w = Math.min(listWidth() - 40, Math.max(54, NvgCanvas.width(saveLabel()) + 16));
 		return new Box(contentX() + listWidth() - w, footerY(), w, ROW);
 	}
 
@@ -573,16 +601,8 @@ public final class OverlayScreen extends Screen {
 
 	private void label(DrawContext ctx, String value, int x, int y, int color, boolean bold, int maxWidth, float scale) {
 		if (maxWidth <= 0 || value.isEmpty()) return;
-		Text text = styled(value, bold);
-		int max = (int) (maxWidth / scale);
-		if (NvgCanvas.width(text) > max) {
-			int end = value.length();
-			do {
-				end = value.offsetByCodePoints(end, -1);
-				text = styled(value.substring(0, end) + "…", bold);
-			} while (end > 0 && NvgCanvas.width(text) > max);
-			if (NvgCanvas.width(text) > max) return;
-		}
+		Text text = styled(fitText(value, bold, (int) (maxWidth / scale)), bold);
+		if (text.getString().isEmpty()) return;
 		if (scale == 1) {
 			NvgCanvas.text(ctx, textRenderer, text, x, y, color, false);
 			return;
@@ -597,6 +617,18 @@ public final class OverlayScreen extends Screen {
 		}
 	}
 
+	private static String fitText(String value, boolean bold, int maxWidth) {
+		if (maxWidth <= 0 || value.isEmpty()) return "";
+		if (NvgCanvas.width(styled(value, bold)) <= maxWidth) return value;
+		int end = value.length();
+		String candidate;
+		do {
+			end = value.offsetByCodePoints(end, -1);
+			candidate = value.substring(0, end) + "…";
+		} while (end > 0 && NvgCanvas.width(styled(candidate, bold)) > maxWidth);
+		return NvgCanvas.width(styled(candidate, bold)) <= maxWidth ? candidate : "";
+	}
+
 	private static Text styled(String text, boolean bold) {
 		var literal = Text.literal(text);
 		return bold ? literal.formatted(Formatting.BOLD) : literal;
@@ -608,7 +640,7 @@ public final class OverlayScreen extends Screen {
 	}
 
 	private void changeTab(Tab next) {
-		choices.close();modulePress.cancel();
+		choices.close();modulePress.cancel();profilePress.cancel();actionPress.cancel();
 		settingsFocus=-1;
 		tab = next;
 		selected = tab.category == null || misc() ? null : ModuleManager.in(tab.category).stream().findFirst().orElse(null);
@@ -618,6 +650,7 @@ public final class OverlayScreen extends Screen {
 		dragging = null;
 		status = "";
 		nameField.setText("");
+		nameField.setWidth(Math.max(18, listWidth() - saveBox().w() - 3));
 		nameField.setVisible(collection());
 		updatePlaceholder();
 		if (profiles()) refreshProfiles();
@@ -637,18 +670,30 @@ public final class OverlayScreen extends Screen {
 				return true;
 			}
 		}
-        if (tab == TABS.getFirst() && leftClick) {
-            var names=homeProfiles();
-            for(int i=0;i<names.size();i++)if(homeProfileChoice(i).contains(mx,my)) {
-                ProfileManager.loadResult(names.get(i));return true;
+        if (tab == TABS.getFirst()) {
+            if (leftClick) {
+                var names = homeProfiles();
+                for (int i = 0; i < names.size(); i++) if (homeProfileChoice(i).contains(mx, my)) {
+                    profilePress.press(names.get(i), homeProfileChoice(i), click.button());
+                    return true;
+                }
             }
-            var pins=homePins();
-            for(int i=0;i<pins.size();i++)if(homePinBox(i).contains(mx,my)) {modulePress.press(pins.get(i),homePinBox(i),click.button());return true;}
+            var pins = homePins();
+            for (int i = 0; i < pins.size(); i++) if (homePinBox(i).contains(mx, my)) {
+                if (leftClick) modulePress.press(pins.get(i), homePinBox(i), click.button());
+                else if (click.button() == GLFW.GLFW_MOUSE_BUTTON_RIGHT) {
+                    Module target = pins.get(i);
+                    TABS.stream().filter(t -> t.category == target.category()).findFirst().ifPresent(t -> {
+                        changeTab(t);
+                        selected = target;
+                    });
+                }
+                return true;
+            }
         }
 		if (misc()) {
 			if (leftClick && miscBox().contains(mx, my)) {
-				InterfaceOptions options = ModuleManager.get(InterfaceOptions.class);
-				if (options != null) options.reduceMotion.toggle();
+				actionPress.press("misc", miscBox(), click.button());
 				return true;
 			}
 			return super.mouseClicked(click, doubled);
@@ -661,7 +706,7 @@ public final class OverlayScreen extends Screen {
 			return true;
 		}
 		if (leftClick && tab.icon == CategoryIcon.SETTINGS && optionsBox().contains(mx, my)) {
-			client.setScreen(new OptionsScreen(this, client.options));
+			actionPress.press("options", optionsBox(), click.button());
 			return true;
 		}
 		if (leftClick && collection()) {
@@ -778,7 +823,7 @@ public final class OverlayScreen extends Screen {
 		return true;
 	}
 
-	private void slide(double x) { dragging.setFraction((x - (paneX() + paneWidth() - 70)) / 70); }
+	private void slide(double x) { dragging.setFraction((x - (paneX() + paneWidth() - 64)) / 62); }
 
 	@Override
 	public boolean mouseDragged(Click click, double dx, double dy) {
@@ -795,6 +840,24 @@ public final class OverlayScreen extends Screen {
 		if(modulePress.active()&&click.button()==GLFW.GLFW_MOUSE_BUTTON_LEFT){
 			Module activated=modulePress.release(click.x(),click.y(),click.button());
 			if(activated!=null)activated.toggle();
+			return true;
+		}
+		if (profilePress.active() && click.button() == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
+			String name = profilePress.release(click.x(), click.y(), click.button());
+			if (name != null && !name.equals(ProfileManager.current())) {
+				ProfileManager.loadResult(name);
+				previewCache.clear();
+			}
+			return true;
+		}
+		if (actionPress.active() && click.button() == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
+			String action = actionPress.release(click.x(), click.y(), click.button());
+			if ("misc".equals(action)) {
+				InterfaceOptions options = ModuleManager.get(InterfaceOptions.class);
+				if (options != null) options.reduceMotion.toggle();
+			} else if ("options".equals(action)) {
+				client.setScreen(new OptionsScreen(this, client.options));
+			}
 			return true;
 		}
 		if (click.button() == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
@@ -826,14 +889,30 @@ public final class OverlayScreen extends Screen {
 			if(options!=null)choices.open(options.theme,themeBox(),choiceArea());
 			return true;
 		}
+		if (misc() && (key == GLFW.GLFW_KEY_ENTER || key == GLFW.GLFW_KEY_KP_ENTER || key == GLFW.GLFW_KEY_SPACE)) {
+			InterfaceOptions options = ModuleManager.get(InterfaceOptions.class);
+			if (options != null) options.reduceMotion.toggle();
+			return true;
+		}
+		if (tab.icon == CategoryIcon.SETTINGS && (key == GLFW.GLFW_KEY_ENTER || key == GLFW.GLFW_KEY_KP_ENTER || key == GLFW.GLFW_KEY_SPACE)) {
+			client.setScreen(new OptionsScreen(this, client.options));
+			return true;
+		}
 		if(tab.category!=null&&!misc()&&selected!=null&&!listening) {
 			var visible=selected.settings().stream().filter(Setting::isVisible).toList();
 			if(!visible.isEmpty()&&(key==GLFW.GLFW_KEY_TAB||key==GLFW.GLFW_KEY_DOWN||key==GLFW.GLFW_KEY_UP)) {
 				keyboardSettingsFocus=true;
-				settingsFocus=Math.floorMod(settingsFocus+(key==GLFW.GLFW_KEY_UP?-1:1),visible.size());
+				boolean backwards = key == GLFW.GLFW_KEY_UP || (key == GLFW.GLFW_KEY_TAB && (input.modifiers() & GLFW.GLFW_MOD_SHIFT) != 0);
+				settingsFocus=Math.floorMod(settingsFocus+(backwards?-1:1),visible.size());
 				if(settingsFocus<settingsScroll)settingsScroll=settingsFocus;
 				if(settingsFocus>=settingsScroll+visibleSettings())settingsScroll=settingsFocus-visibleSettings()+1;
 				return true;
+			}
+			if(keyboardSettingsFocus&&settingsFocus>=0&&settingsFocus<visible.size()&&(key==GLFW.GLFW_KEY_LEFT||key==GLFW.GLFW_KEY_RIGHT)) {
+				if(visible.get(settingsFocus) instanceof NumberSetting number) {
+					number.set(number.get()+(key==GLFW.GLFW_KEY_RIGHT?number.step():-number.step()));
+					return true;
+				}
 			}
 			if(settingsFocus>=0&&settingsFocus<visible.size()&&(key==GLFW.GLFW_KEY_ENTER||key==GLFW.GLFW_KEY_SPACE)) {
 				var setting=visible.get(settingsFocus);

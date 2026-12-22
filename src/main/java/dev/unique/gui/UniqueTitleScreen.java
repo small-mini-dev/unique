@@ -166,12 +166,8 @@ public final class UniqueTitleScreen extends Screen {
 				matrices.translate(centerX, centerY).scale(scale).translate(-centerX, -centerY);
 				int tint = primary ? 0x24FFFFFF : 0x14FFFFFF;
 				if (keyboardFocus && active) {
-					int ring = layout.px(2);
-					// Translucent surface must not cover an opaque focus background.
-					NvgCanvas.fill(ctx, x + radius, y - ring, x + w - radius, y, Palette.LAVA);
-					NvgCanvas.fill(ctx, x + radius, y + h, x + w - radius, y + h + ring, Palette.LAVA);
-					NvgCanvas.fill(ctx, x - ring, y + radius, x, y + h - radius, Palette.LAVA);
-					NvgCanvas.fill(ctx, x + w, y + radius, x + w + ring, y + h - radius, Palette.LAVA);
+					int ring = Math.max(1, layout.px(2));
+					NvgCanvas.roundedOutline(ctx, x - ring, y - ring, w + ring * 2, h + ring * 2, radius + ring, ring, Palette.LAVA);
 				}
 				Controls.glass(ctx, x, y, w, h, radius, 16 * layout.scale(), tint);
 				int labelX = x + layout.px(16);

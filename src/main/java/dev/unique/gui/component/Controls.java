@@ -119,6 +119,29 @@ public final class Controls {
 		else if (selected) outline(ctx, x, y, w, h, Palette.TILE_SELECTED);
 	}
 
+	public static void pinTile(DrawContext ctx, TextRenderer font, int x, int y, int w, int h,
+			String label, CategoryIcon icon, boolean enabled, UiState state, TileMotion.Frame motion) {
+		if (w <= 0 || h <= 0) return;
+		var matrix = ctx.getMatrices();
+		matrix.pushMatrix();
+		try {
+			float cx = x + w / 2f, cy = y + h / 2f;
+			matrix.translate(cx, cy).scale(motion.scale()).translate(-cx, -cy);
+			NvgCanvas.panel(ctx, x, y, w, h, 8, surface(state, Palette.GLASS));
+			charge(ctx, x, y, w, h, 8, motion.charge(), state.disabled());
+			NvgCanvas.panel(ctx, x + 8, y + (h - 20) / 2, 20, 20, 10,
+				enabled && !state.disabled() ? Palette.LAVA : Palette.GLASS);
+			if (icon != null) {
+				icon.draw(ctx, x + 11, y + (h - 14) / 2, 14,
+					enabled && !state.disabled() ? Palette.ON_GLYPH : labelColor(state, false));
+			}
+			drawLabel(ctx, font, x + 36, middle(y, h), w - 41, label, false, labelColor(state, enabled));
+		} finally {
+			matrix.popMatrix();
+		}
+		if (state.focused() && !state.disabled()) focus(ctx, x, y, w, h);
+	}
+
 	public static void colorSwatch(DrawContext ctx,int centerX,int centerY,int diameter,int color) {
 		NvgCanvas.circle(ctx,centerX,centerY,diameter/2f,color);
 	}

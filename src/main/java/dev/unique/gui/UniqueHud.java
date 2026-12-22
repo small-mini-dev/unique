@@ -119,7 +119,7 @@ public final class UniqueHud {
 		var pos = client.player.getBlockPos();
 		String coords = pos.getX() + "  " + pos.getY() + "  " + pos.getZ();
 		String biome = client.world.getBiome(pos).getKey()
-			.map(key -> Text.translatable(key.getValue().toTranslationKey("biome")).getString()).orElse("—");
+			.map(key -> Text.translatable(key.getValue().toTranslationKey("biome")).getString()).orElse("-");
 		long ticks = client.world.getTimeOfDay();
 		int minutes = (int) (Math.floorMod(ticks + 6000, 24000L) * 1440 / 24000);
 		String time = (Math.floorDiv(ticks, 24000L) + 1) + " · " + twoDigits(minutes / 60) + ":" + twoDigits(minutes % 60);
@@ -155,7 +155,7 @@ public final class UniqueHud {
 		Text label = Text.literal(text.toString()).styled(style -> style.withBold(true));
 		int labelWidth = NvgCanvas.width(label);
 		int length = 27 + labelWidth + (ping >= 0 ? 17 + NvgCanvas.width(pingText) : 0)
-			+ (serverName.isEmpty() ? 0 : 7 + NvgCanvas.width(serverName));
+			+ (serverName.isEmpty() ? 0 : (ping >= 0 ? 11 : 7) + NvgCanvas.width(serverName));
 		int x = width - EDGE - length;
 		int background = (int) Math.round(watermark.backgroundOpacity() * 96) << 24 | 0x211C2C;
 		NvgCanvas.glass(ctx, x, y, length, 18, 9, 10, background);
@@ -171,7 +171,7 @@ public final class UniqueHud {
 			NvgCanvas.text(ctx, client.textRenderer, pingText, at, y + 4, Glass.TEXT, false);
 			at += NvgCanvas.width(pingText);
 		}
-		if (!serverName.isEmpty()) NvgCanvas.text(ctx, client.textRenderer, serverName, at + 2, y + 4, DIM, false);
+		if (!serverName.isEmpty()) NvgCanvas.text(ctx, client.textRenderer, serverName, at + (ping >= 0 ? 6 : 2), y + 4, DIM, false);
 		return y + 24;
 	}
 
