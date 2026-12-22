@@ -8,5 +8,6 @@ public enum Theme {
     public final int accent;
     Theme(String label,int accent){this.label=label;this.accent=accent;}
     public static Theme named(String label){for(var theme:values())if(theme.label.equals(label))return theme;return ORIGINAL;}
-    public void apply(){Palette.LAVA=accent;Palette.LAVA_SOFT=(accent&0xFFFFFF)|0x29000000;Palette.FOCUS=accent;Palette.SELECTION=(accent&0xFFFFFF)|0x60000000;}
+    public void apply(){applyAccent(accent);}
+    public static void applyAccent(int accent){Palette.LAVA=accent;Palette.LAVA_SOFT=(accent&0xFFFFFF)|0x29000000;Palette.FOCUS=accent;Palette.SELECTION=(accent&0xFFFFFF)|0x60000000;}
 }

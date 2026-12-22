@@ -202,7 +202,8 @@ public final class OverlayScreen extends Screen {
 		}
 	}
 
-	private Box themeBox() {var preview=previewPanel();return new Box(preview.x(),preview.bottom()+22,preview.w(),ROW);}
+	private Box themeBox() { return new Box(paneX(), layout.bottom() - ROW, Math.max(80, paneWidth() - 62), ROW); }
+	private Box customThemeBox() { return new Box(paneX() + paneWidth() - 56, layout.bottom() - ROW, 56, ROW); }
 	private Box optionsBox() { return new Box(contentX(), contentY(), Math.min(230, contentWidth()), ROW); }
 	private Box choiceArea() {return new Box(layout.x()+layout.rail()+4,layout.innerTop(),layout.w()-layout.rail()-8,layout.y()+layout.h()-6-layout.innerTop());}
 	private Box miscBox() { return new Box(contentX(), contentY(), Math.min(200, contentWidth()), ROW); }
@@ -360,7 +361,7 @@ public final class OverlayScreen extends Screen {
 			atScale(ctx, box, scale, () -> {
 				if (setting instanceof NumberSetting number) {
 					if (hot || focused) NvgCanvas.glass(ctx, box.x(), box.y(), box.w(), box.h(), 10, 12.5f, 0x78211C2C, .5f);
-					int trackWidth = 62;
+					int trackWidth = 54;
 					boolean showVal = hot || dragging == number || focused;
 					String val = showVal ? String.format(Locale.ROOT, "%.1f", number.get()) : "";
 					int valW = showVal ? Math.round(NvgCanvas.width(val) * .85f) + 6 : 0;
@@ -368,8 +369,8 @@ public final class OverlayScreen extends Screen {
 					if (showVal) {
 						label(ctx, val, paneX() + paneWidth() - trackWidth - valW - 4, sy + 8, Glass.TEXT, false, valW, .85f);
 					}
-					float shownFrac = sliderMotion.computeIfAbsent(number, n -> new Transition(140_000_000L, (float) n.fraction()))
-						.update((float) number.fraction(), reduced || dragging == number, now);
+					float shownFrac = sliderMotion.computeIfAbsent(number, n -> new Transition(90_000_000L, (float) n.fraction()))
+						.update((float) number.fraction(), reduced, now);
 					Controls.slider(ctx, paneX() + paneWidth() - trackWidth - 6, sy + 11, trackWidth, 3, shownFrac,
 						new UiState(hot, dragging == number, false, false));
 				} else if (setting instanceof BoolSetting bool) {
@@ -452,7 +453,19 @@ public final class OverlayScreen extends Screen {
 			String name = preview >= 0 ? profileNames.get(preview) : active;
 			drawProfilePreview(ctx, name);
 			var options=ModuleManager.get(InterfaceOptions.class);
-			if(options!=null)ChoiceList.anchor(ctx,textRenderer,themeBox(),"Theme",options.theme.get(),themeBox().contains(mx,my),Palette.LAVA);
+			if(options!=null) {
+				ChoiceList.anchor(ctx,textRenderer,themeBox(),"Theme",options.theme.get(),!colorPicker.active()&&themeBox().contains(mx,my),Palette.LAVA);
+				Box custom = customThemeBox();
+				boolean hotCustom = !choices.active() && custom.contains(mx, my);
+				float customScale = actionMotion.update(new UiState(hotCustom, false, options.theme.is("Custom"), false), InterfaceOptions.reducedMotion(), System.nanoTime());
+				atScale(ctx, custom, customScale, () -> {
+					NvgCanvas.glass(ctx, custom.x(), custom.y(), custom.w(), custom.h(), 10, 12.5f,
+						hotCustom || options.theme.is("Custom") ? 0x78211C2C : 0x48211C2C, .5f);
+					Controls.colorSwatch(ctx, custom.x() + 10, custom.y() + custom.h() / 2, 7, options.customAccent.argb() | 0xFF000000);
+					label(ctx, "Custom", custom.x() + 18, custom.y() + 7, hotCustom || options.theme.is("Custom") ? Glass.TEXT : DIM, options.theme.is("Custom"), custom.w() - 22);
+					if (options.theme.is("Custom")) NvgCanvas.roundedOutline(ctx, custom.x(), custom.y(), custom.w(), custom.h(), 10, 1, Palette.LAVA);
+				});
+			}
 		} else {
 			drawCheckpointPreview(ctx, preview >= 0 ? points.get(preview) : tracked, tracked);
 		}
@@ -480,7 +493,7 @@ public final class OverlayScreen extends Screen {
 
 	private Box previewPanel() {
 		int maxW = paneWidth() - 20;
-		int h = Math.max(0, Math.min(maxW * 9 / 16, layout.bottom() - layout.innerTop() - 120));
+		int h = Math.max(0, Math.min(maxW * 9 / 16, layout.bottom() - layout.innerTop() - 105));
 		return new Box(paneX() + 10, layout.innerTop() + 35, maxW, h);
 	}
 
@@ -695,8 +708,8 @@ public final class OverlayScreen extends Screen {
 		click = localClick(click);
 		double mx = click.x(), my = click.y();
 		boolean leftClick = click.button() == GLFW.GLFW_MOUSE_BUTTON_LEFT;
-		if(choices.press(mx,my,click.button()))return true;
-		if(colorPicker.press(mx,my,click.button()))return true;
+		if(choices.press(mx,my,click.button())){InterfaceOptions.syncTheme();return true;}
+		if(colorPicker.press(mx,my,click.button())){InterfaceOptions.syncTheme();return true;}
 		for (int i = 0; leftClick && i < TABS.size(); i++) {
 			if (layout.tab(i).contains(mx, my)) {
 				pressedTab = TABS.get(i);
@@ -736,6 +749,15 @@ public final class OverlayScreen extends Screen {
 		if(profiles()&&themeBox().contains(mx,my)) {
 			var options=ModuleManager.get(InterfaceOptions.class);
 			if(options!=null)choices.open(options.theme,themeBox(),choiceArea());
+			return true;
+		}
+		if (profiles() && customThemeBox().contains(mx, my)) {
+			var options = ModuleManager.get(InterfaceOptions.class);
+			if (options != null) {
+				options.theme.set("Custom");
+				InterfaceOptions.syncTheme();
+				colorPicker.open(options.customAccent, customThemeBox(), choiceArea());
+			}
 			return true;
 		}
 		if (leftClick && tab.icon == CategoryIcon.SETTINGS && optionsBox().contains(mx, my)) {
@@ -857,12 +879,12 @@ public final class OverlayScreen extends Screen {
 		return true;
 	}
 
-	private void slide(double x) { dragging.setFraction((x - (paneX() + paneWidth() - 68)) / 62); }
+	private void slide(double x) { dragging.setFraction((x - (paneX() + paneWidth() - 60)) / 54); }
 
 	@Override
 	public boolean mouseDragged(Click click, double dx, double dy) {
 		click = localClick(click);
-		if (colorPicker.drag(click.x(), click.y())) return true;
+		if (colorPicker.drag(click.x(), click.y())) { InterfaceOptions.syncTheme(); return true; }
 		if (dragging == null) return super.mouseDragged(click, dx / viewportScale, dy / viewportScale);
 		slide(click.x());
 		return true;
@@ -872,7 +894,7 @@ public final class OverlayScreen extends Screen {
 	public boolean mouseReleased(Click click) {
 		click = localClick(click);
 		pressedSetting = null;
-		if (colorPicker.release(click.button())) return true;
+		if (colorPicker.release(click.button())) { InterfaceOptions.syncTheme(); return true; }
 		if(choices.active()){choices.release(click.x(),click.y(),click.button());InterfaceOptions.syncTheme();return true;}
 		if(modulePress.active()&&click.button()==GLFW.GLFW_MOUSE_BUTTON_LEFT){
 			Module activated=modulePress.release(click.x(),click.y(),click.button());

@@ -174,13 +174,12 @@ public final class Controls {
 		NvgCanvas.panel(ctx, x, top, w, rail, rail / 2, surface(state, Palette.GLASS_HI));
 		int fill = Math.round(w * normalized);
 		NvgCanvas.panel(ctx, x, top, fill, rail, rail / 2, labelColor(state, true));
-		if (state.hot() || state.down()) {
-			int thumbW = state.down() ? 13 : 11, thumbH = state.down() ? 8 : 7;
-			int tx = Math.clamp(x + fill - thumbW / 2, x, x + w - thumbW);
-			int ty = y + (h - thumbH) / 2;
-			NvgCanvas.panel(ctx, tx - 1, ty - 1, thumbW + 2, thumbH + 2, (thumbH + 2) / 2, 0x45000000);
-			NvgCanvas.panel(ctx, tx, ty, thumbW, thumbH, thumbH / 2, Palette.TEXT);
-		}
+		int thumbW = state.down() ? 12 : state.hot() ? 11 : 10;
+		int thumbH = state.down() ? 8 : state.hot() ? 7 : 6;
+		int tx = Math.clamp(x + fill - thumbW / 2, x, x + w - thumbW);
+		int ty = y + (h - thumbH) / 2;
+		NvgCanvas.panel(ctx, tx - 1, ty - 1, thumbW + 2, thumbH + 2, (thumbH + 2) / 2, 0x45000000);
+		NvgCanvas.panel(ctx, tx, ty, thumbW, thumbH, thumbH / 2, Palette.TEXT);
 		if (state.focused() && !state.disabled()) focus(ctx, x, y, w, h);
 	}
 

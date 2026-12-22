@@ -11,7 +11,7 @@ import org.lwjgl.glfw.GLFW;
 
 /** Reusable glass option list for module modes, themes, or any ModeSetting. */
 public final class ChoiceList {
-    private static final int ROW=22, INSET=4;
+    private static final int ROW=20, INSET=3;
     private final PointerCapture<Integer> pointer = new PointerCapture<>();
     private ModeSetting setting;
     private Box bounds;
@@ -53,13 +53,13 @@ public final class ChoiceList {
             for(int i=first;i<setting.modes().size()&&i<first+rows();i++) {
                 String option = setting.modes().get(i);
                 Box row=row(i); boolean hot=row.contains(mx,my), selected=setting.is(option);
-                int accent = isTheme ? Theme.named(option).accent : Palette.LAVA;
+                int accent = isTheme ? ("Custom".equals(option) ? Palette.LAVA : Theme.named(option).accent) : Palette.LAVA;
                 if(hot||i==focus)NvgCanvas.panel(ctx,row.x(),row.y(),row.w(),row.h(),9,isTheme&&(selected||hot)?((accent&0xFFFFFF)|0x22000000):Palette.GLASS);
-                int textX = row.x() + (isTheme ? 20 : 7);
-                if(isTheme)Controls.colorSwatch(ctx,row.x()+11,row.y()+11,7,accent);
-                NvgCanvas.text(ctx,font,NvgCanvas.trim(option,row.right()-textX-14),textX,row.y()+7,
+                int textX = row.x() + (isTheme ? 20 : 8);
+                if(isTheme)Controls.colorSwatch(ctx,row.x()+11,row.y()+ROW/2,7,accent);
+                NvgCanvas.text(ctx,font,NvgCanvas.trim(option,row.right()-textX-14),textX,row.y()+(ROW-9)/2,
                     Palette.TEXT,false);
-                if(selected)NvgCanvas.panel(ctx,row.right()-9,row.y()+9,3,3,2,accent);
+                if(selected)NvgCanvas.panel(ctx,row.right()-9,row.y()+(ROW-3)/2,3,3,2,accent);
             }
         } finally {ctx.disableScissor();}
     }
