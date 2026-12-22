@@ -195,9 +195,9 @@ public final class UniqueHud {
 			double remaining = (1 - t) * (1 - t) * (1 - t);
 			int len = entry.width + 19, x = w - EDGE - len + (int) Math.round(remaining * 6);
 			int alpha = (int) Math.round((1 - remaining) * 255);
-			NvgCanvas.panel(ctx, x, y, len, 14, 7, ((alpha * 115 / 255) << 24) | 0x140E1A);
+			NvgCanvas.glass(ctx, x, y, len, 14, 7, 10, ((alpha * 96 / 255) << 24) | 0x211C2C);
 			NvgCanvas.text(ctx, client.textRenderer, entry.module.name(), x + 6, y + 3, (alpha << 24) | 0xF4F1F6, false);
-			NvgCanvas.panel(ctx, x + len - 8, y + 5, 4, 4, 2, (alpha << 24) | 0xFF8F4A);
+			NvgCanvas.panel(ctx, x + len - 8, y + 5, 4, 4, 2, (alpha << 24) | (Palette.LAVA & 0xFFFFFF));
 			y += 16;
 		}
 	}

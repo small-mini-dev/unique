@@ -51,7 +51,8 @@ def logicChecks = [
 	'dev.unique.render.BlurKernelChecks',
 	'dev.unique.gui.hud.TargetMemoryChecks',
 	'dev.unique.gui.hud.TargetHealthAnimationChecks',
-	'dev.unique.gui.hud.TargetPlacementChecks'
+	'dev.unique.gui.hud.TargetPlacementChecks',
+	'dev.unique.gui.component.ChoiceListChecks'
 ].collect { checkClass ->
 	tasks.register(checkClass.tokenize('.').last(), JavaExec) {
 		dependsOn testClasses

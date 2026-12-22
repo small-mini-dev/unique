@@ -1,4 +1,5 @@
 package dev.unique.gui.title;
+import dev.unique.gui.Palette;
 
 import dev.unique.gui.component.Controls;
 import dev.unique.render.NvgCanvas;
@@ -14,7 +15,7 @@ import org.lwjgl.glfw.GLFW;
 
 /** Changes available in the bundled client. */
 public final class TitleChangelog extends ClickableWidget {
-	private static final int TEXT = 0xFFF4F1F6, DIM = 0x9EF4F1F6, ACCENT = 0xFFFF8F4A;
+	private static final int TEXT = 0xFFF4F1F6, DIM = 0x9EF4F1F6;
 	private static final List<Release> RELEASES = List.of(
 		new Release("0.1.0", List.of("Glass menu with config and checkpoint previews.",
 			"Compact inventory, equipment and armor durability warnings.",
@@ -48,7 +49,7 @@ public final class TitleChangelog extends ClickableWidget {
 				y += layout.px(13);
 			}
 			int sectionTop = y;
-			content.add(new Row(release.version(), 0, y, i == 0 ? ACCENT : TEXT, true));
+			content.add(new Row(release.version(), 0, y, i == 0 ? Palette.LAVA : TEXT, true));
 			for (int j = 0; j < release.changes().size(); j++) {
 				if (j != 0) y += layout.px(4);
 				for (String line : wrap(release.changes().get(j), lineWidth)) {
@@ -78,7 +79,7 @@ public final class TitleChangelog extends ClickableWidget {
 		Controls.glass(ctx, x, y, width, height, layout.px(20), 20 * layout.scale(), 0x14FFFFFF);
 		if (isFocused()) {
 			int mark = layout.px(3);
-			NvgCanvas.panel(ctx, x + layout.px(10), y + layout.px(23), mark, layout.px(18), mark, ACCENT);
+			NvgCanvas.panel(ctx, x + layout.px(10), y + layout.px(23), mark, layout.px(18), mark, Palette.LAVA);
 		}
 		int textX = x + layout.px(24);
 		int right = x + width - layout.px(12);

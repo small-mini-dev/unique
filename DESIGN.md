@@ -44,7 +44,7 @@ Mockup CSS `docs/mockups/unique.html` (`:root`) and Java `src/main/java/dev/uniq
 - Approved and kept: world card (XYZ, biome, day and time), compass tape with waypoints, now playing card, hotbar.
 - Real Minecraft item sprites (8x8 pixel art, crisp) sit in 32 px slots with a count and a durability line. This is what keeps the HUD from feeling sterile.
 - Watermark: Unique's supplied mark in an orange badge, FPS, ping as signal bars, server, red LIVE pill in streamer mode.
-- Module list: small dark pills, name plus the module glyph in orange, they slide in from the right.
+- Module list: small frosted pills use the same 0x60211C2C tint and blur as the rest of the HUD, with a name and active-accent dot. They slide in from the right and share the existing frame blur.
 - Minimap: a round frosted surface with faint terrain, cardinal labels, a player arrow, waypoint and last target.
 - Effects: potion sprite inside a ring that drains with the time left; the last 10 seconds pulse.
 - Target card: elongated 300×84 reference pixels. A real player head sits inside an open U health contour, echoing Unique's mark. Name and large current HP sit beside maximum HP and unit. No distance. Health changes ease for 450 ms; lost contour segments crumble into small chips that fall, shrink and fade within 700 ms. Healing emits no debris; reduced motion resolves immediately. Orange remaining health, warning pink below 20%. Same 0x60211C2C glass tint and screen-space blur as the other HUD elements. Placement: Screen is fixed; Entity is a camera-facing card beside the target, following interpolated movement with a 1.25-block world width and perspective size. Shared HUD blur avoids additional full-screen passes when the card scales.
@@ -66,6 +66,7 @@ Mockup CSS `docs/mockups/unique.html` (`:root`) and Java `src/main/java/dev/uniq
 ## Signature ledger
 - Item sprites in glass slots (HUD).
 - Charge tiles: a module fills with orange from the bottom when it turns on (overlay).
+- Choice lists: the same imported ChoiceList opens module mode options with right click and theme choices in Settings. Selected value and a small accent dot identify the choice; Escape/outside click cancels.
 - Key map: a mini keyboard on Home shows which keys do something (overlay Home).
 - Presets: each config can be identified by the arrangement of its HUD elements in a miniature viewfinder.
 - Checkpoints: the selected point shifts along a compass strip at the same relative position as its HUD marker.
@@ -78,6 +79,12 @@ Mockup CSS `docs/mockups/unique.html` (`:root`) and Java `src/main/java/dev/uniq
 - 2026-12-20, rejected: the 400 px list-only overlay with text tabs, because it was too small and had no icons.
 - 2026-12-20, rejected: cooldown ring and keystrokes (user removed them); the first full HUD was too clean, so items became real sprites.
 - 2026-12-20, rejected: SF Pro, because its license forbids shipping it; Rubik is the user's pick.
+
+### Appearance and interaction
+- Settings contains Appearance > Theme, with Original (orange), Mint and Lilac accent themes. Glass, Rubik typography and geometry remain consistent. Theme is part of the Interface module's normal config data.
+- Module activation occurs once on release inside the original hit region. Pressing outside or releasing outside cancels. Visual hover grows to 1.035, held press shrinks to .97, and release returns to hover. The former hover lift is removed.
+- Opening the overlay reveals it upward by 6 logical pixels over 220ms; pointer coordinates follow the same transform. Reduced motion resolves immediately.
+- Shared components are imported from gui.component: ChoiceList for options, PointerCapture for activation, MenuOpening for reveal, and existing TileMotion/ButtonMotion for feedback. Theme owns accent definitions centrally.
 
 ## Sources
 - docs/mockups/unique.html | a1274f76713b

@@ -32,7 +32,7 @@ public final class RadarWidget {
             NvgCanvas.panel(ctx,px-1,py-1,3,3,2,Palette.SOUL);
         }
 
-        NvgCanvas.panel(ctx,cx-5,cy-5,10,10,5,0x20FF8F4A);
+        NvgCanvas.panel(ctx,cx-5,cy-5,10,10,5,(Palette.LAVA&0xFFFFFF)|0x20000000);
         var matrices=ctx.getMatrices();
         matrices.pushMatrix();
         try {

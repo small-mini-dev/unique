@@ -30,11 +30,13 @@ public final class MotionCheck {
 		value(0, tile.update(true, HOVER, false, 0).charge(), "fill begins empty");
 		TileMotion.Frame charging = tile.update(true, HOVER, false, 90 * MS);
 		inRange(0, 1, charging.charge(), "fill interpolates");
-		inRange(0, 2, charging.lift(), "hover lift interpolates");
+		inRange(1, 1.035f, charging.scale(), "hover scale interpolates");
 		value(1f, tile.update(true, HOVER, false, 280 * MS).charge(), "fill endpoint");
 		value(0f, tile.update(false, HOVER, true, 285 * MS).charge(), "reduced motion snaps fill");
-		value(0f, tile.update(true, HOVER, true, 290 * MS).lift(), "reduced motion disables lift");
-		System.out.println("18 motion checks passed");
+		value(1f, tile.update(true, HOVER, true, 290 * MS).scale(), "reduced motion disables scale");
+		tile.update(true,HELD,false,300*MS);
+		value(.97f,tile.update(true,HELD,false,450*MS).scale(),"module press endpoint");
+		System.out.println("19 motion checks passed");
 	}
 
 	private static void value(float expected, float actual, String label) {

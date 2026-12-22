@@ -20,6 +20,8 @@
   --ease:cubic-bezier(.2,.8,.2,1);
   --t:180ms var(--ease);
 }
+:root[data-theme="Mint"]{--accent:#76dcc0}
+:root[data-theme="Lilac"]{--accent:#c1a6f5}
 *{box-sizing:border-box;margin:0;padding:0}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 body{background:#060409;color:var(--text);font:500 13px/18px var(--font);padding:32px 0 64px;display:grid;gap:16px;justify-items:center}
@@ -57,7 +59,7 @@ h2{font-weight:500;color:var(--dim);width:min(1280px,96vw)}
 @keyframes pulse{50%{opacity:.55}}
 /* Module list: small glass pills with the module glyph, they slide in from the right */
 .mods{position:absolute;right:24px;top:72px;display:grid;gap:4px;justify-items:end}
-.mods span{display:flex;align-items:center;gap:8px;padding:4px 8px 4px 12px;border-radius:var(--pill);background:rgba(20,14,26,.45);animation:slidein 360ms var(--ease) both}
+.mods span{display:flex;align-items:center;gap:8px;padding:4px 8px 4px 12px;border-radius:var(--pill);background:rgba(33,28,44,.3765);backdrop-filter:blur(20px);animation:slidein 360ms var(--ease) both}
 .mods .ic{width:16px;height:16px;color:var(--accent)}
 @keyframes slidein{from{opacity:0;transform:translateX(12px)}}
 /* Compass (kept) */
@@ -169,6 +171,22 @@ h2{font-weight:500;color:var(--dim);width:min(1280px,96vw)}
 /* Overlay: one panel, text tabs, a list */
 .veil{position:absolute;inset:0;background:rgba(6,4,9,.35);backdrop-filter:blur(6px)}
 .ov{left:160px;top:96px;width:960px;height:528px;display:grid;grid-template-columns:200px 1fr;grid-template-rows:528px;overflow:hidden}
+.ov.in{animation-duration:220ms}
+.appearance{padding:24px;max-width:440px}
+.appearance h4{margin:18px 0 12px;color:var(--dim);font-size:14px;font-weight:500}
+.choice-field{position:relative;width:100%}
+.choice-trigger{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:44px;padding:8px;border-radius:8px}
+.choice-trigger:hover,.choice-trigger[aria-expanded=true]{background:var(--glass-hi)}
+.choice-trigger .choice-value{margin-left:auto;color:var(--text);font-weight:500}
+.choice-trigger::after{content:'';width:6px;height:6px;border-right:1.5px solid var(--dim);border-bottom:1.5px solid var(--dim);transform:rotate(45deg);margin:0 4px 4px}
+.choice-swatch{width:7px;height:7px;border-radius:50%;background:var(--accent);margin-left:auto}
+.choice-swatch+.choice-value{margin-left:0}
+.choice-menu{position:absolute;z-index:5;left:0;top:calc(100% + 4px);width:100%;padding:6px;background:rgba(33,28,44,.79);backdrop-filter:blur(20px);border-radius:12px}
+.choice-menu[hidden]{display:none}
+.choice-option{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:44px;padding:10px;border-radius:8px;text-align:left}
+.choice-option:hover,.choice-option:focus-visible{background:var(--glass)}
+.choice-option[aria-selected=true]{color:var(--accent)}
+.choice-option[aria-selected=true]::after{content:'';width:5px;height:5px;border-radius:50%;background:var(--accent)}
 .view{display:none;min-width:0;border-left:1px solid rgba(255,255,255,.06)}
 .view.on{display:grid;min-height:0;animation:in 260ms var(--ease) both}
 #v-mods{grid-template-columns:1fr 272px}
@@ -272,9 +290,10 @@ h2{font-weight:500;color:var(--dim);width:min(1280px,96vw)}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 /* A tile charges up from the bottom when it turns on */
 .tile{height:112px;border-radius:var(--r-s);padding:12px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;text-align:left;color:var(--dim);
-  background:linear-gradient(to top,rgba(255,143,74,.22),rgba(255,143,74,.10)) no-repeat bottom/100% 0%,var(--glass);
+  background:linear-gradient(to top,color-mix(in srgb,var(--accent) 22%,transparent),color-mix(in srgb,var(--accent) 10%,transparent)) no-repeat bottom/100% 0%,var(--glass);
   transition:background-size 280ms var(--ease),color var(--t),transform var(--t);position:relative}
-.tile:hover{transform:translateY(-2px)}
+.tile:hover{transform:scale(1.035)}
+.tile:active{transform:scale(.97)}
 .tile[aria-pressed=true]{background-size:100% 100%,auto;color:var(--text)}
 .tile .ico{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--glass);transition:background var(--t),color var(--t)}
 .tile[aria-pressed=true] .ico{background:var(--accent);color:#1a1020}
@@ -503,7 +522,7 @@ h2{font-weight:500;color:var(--dim);width:min(1280px,96vw)}
       <button class="cat" role="tab" aria-selected="false" data-v="mods"><svg class="ic"><use href="#i-unique-stream"/></svg>Streamer mode</button>
       <button class="cat" role="tab" aria-selected="false" aria-controls="v-presets" id="tab-presets" data-v="presets"><svg class="ic" aria-hidden="true"><use href="#i-unique-presets"/></svg>Presets</button>
       <button class="cat" role="tab" aria-selected="false" aria-controls="v-checkpoints" id="tab-checkpoints" data-v="checkpoints"><svg class="ic" aria-hidden="true"><use href="#i-unique-checkpoints"/></svg>Checkpoints</button>
-      <button class="cat" role="tab" aria-selected="false" data-v="mods"><svg class="ic"><use href="#i-unique-gear"/></svg>Settings</button>
+      <button class="cat" role="tab" aria-selected="false" aria-controls="v-settings" data-v="settings"><svg class="ic"><use href="#i-unique-gear"/></svg>Settings</button>
     </nav>
     <section class="view on" id="v-home" aria-label="Home">
       <div class="me"><svg class="head" viewBox="0 0 8 8"><rect width="8" height="8" fill="#6b4a32"/><rect y="0" width="8" height="2" fill="#3b2617"/><rect x="1" y="3" width="2" height="1" fill="#fff"/><rect x="5" y="3" width="2" height="1" fill="#fff"/><rect x="2" y="3" width="1" height="1" fill="#3c5aa6"/><rect x="5" y="3" width="1" height="1" fill="#3c5aa6"/><rect x="3" y="5" width="2" height="1" fill="#4a2f1e"/></svg>
@@ -609,6 +628,11 @@ h2{font-weight:500;color:var(--dim);width:min(1280px,96vw)}
         <div class="checkpoint-status"><span>Tracking</span><span class="n">214 m</span></div>
       </div>
     </section>
+    <section class="view" id="v-settings" role="tabpanel" aria-label="Settings">
+      <div class="appearance"><h3>Settings</h3><h4>Appearance</h4>
+        <div class="choice-field"><button class="choice-trigger" id="theme-choice" data-choices='["Original","Mint","Lilac"]' data-value="Original" aria-haspopup="listbox" aria-expanded="false"><span>Theme</span><i class="choice-swatch" aria-hidden="true"></i><span class="choice-value">Original</span></button></div>
+      </div>
+    </section>
     <section class="view" id="v-misc" role="tabpanel" aria-labelledby="tab-misc">
       <h3>Misc</h3>
       <div class="s">Reduced motion<button class="sw" id="reduce-motion" role="switch" aria-checked="false" aria-label="Reduced motion"></button></div>
@@ -627,7 +651,7 @@ h2{font-weight:500;color:var(--dim);width:min(1280px,96vw)}
       <h4 id="pn"><svg class="ic"><use href="#i-lock"/></svg>Lock</h4>
       <div class="body" id="pb">
         <div class="s">Key<b>R</b></div>
-        <div class="s">Style<b>Corners</b></div>
+        <div class="choice-field"><button class="choice-trigger" id="style-choice" data-choices='["Corners","Box"]' data-value="Corners" aria-haspopup="listbox" aria-expanded="false"><span>Style</span><span class="choice-value">Corners</span></button></div>
         <div class="s">Speed<span class="slide"><i></i></span></div>
         <div class="s">Show distance<button class="sw" role="switch" aria-checked="true" aria-label="Show distance"></button></div>
         <div class="s">Show HP<button class="sw" role="switch" aria-checked="false" aria-label="Show HP"></button></div>
@@ -946,7 +970,7 @@ if (configList) {
       const node = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
       node.setAttribute('x', -size / 2); node.setAttribute('y', -size / 2);
       node.setAttribute('width', size); node.setAttribute('height', size);
-      node.setAttribute('fill', position / pathLength <= .2 ? '#ff637c' : '#ff8f4a');
+      node.setAttribute('fill', position / pathLength <= .2 ? '#ff637c' : getComputedStyle(card).getPropertyValue('--accent').trim());
       debris.append(node);
       particles.push({node, x:p.x, y:p.y, vx:-dy / length * speed + Math.random() * 6 - 3,
         vy:dx / length * speed - 3, age:0, life:.38 + Math.random() * .32, spin:Math.random() * 2 - 1});
@@ -1023,6 +1047,42 @@ if (configList) {
   }
   update(true);
 })();
+// Shared reference widget. Native menus use the imported ChoiceList component.
+class ReferenceChoiceList {
+  constructor(button) {
+    this.button=button;this.field=button.parentElement;this.values=JSON.parse(button.dataset.choices);
+    this.menu=document.createElement('div');this.menu.className='choice-menu';this.menu.role='listbox';this.menu.hidden=true;
+    this.menu.setAttribute('aria-label',button.firstElementChild.textContent+' options');
+    this.field.append(this.menu);
+    this.items=this.values.map(value=>{const option=document.createElement('button');option.type='button';option.className='choice-option';option.role='option';option.textContent=value;option.addEventListener('click',()=>this.select(value));this.menu.append(option);return option;});
+    button.addEventListener('click',()=>this.open());
+    button.addEventListener('contextmenu',event=>{event.preventDefault();this.open();});
+    this.field.addEventListener('keydown',event=>{
+      if((event.key==='Enter'||event.key===' ')&&!this.menu.hidden&&this.items.includes(document.activeElement)){
+        event.preventDefault();this.select(this.values[this.items.indexOf(document.activeElement)]);return;
+      }
+      if(event.key==='Escape'){event.preventDefault();this.close();button.focus();}
+      if(event.key==='ArrowDown'||event.key==='ArrowUp'){
+        event.preventDefault();if(this.menu.hidden){this.open();return;}
+        const index=this.items.indexOf(document.activeElement);this.items[(index+(event.key==='ArrowDown'?1:-1)+this.items.length)%this.items.length].focus();
+      }
+    });
+    document.addEventListener('pointerdown',event=>{if(!this.field.contains(event.target))this.close();});
+    document.querySelectorAll('.cat').forEach(tab=>tab.addEventListener('click',()=>this.close()));
+    this.sync();
+  }
+  sync(){this.items.forEach((item,index)=>item.setAttribute('aria-selected',String(this.values[index]===this.button.dataset.value)));}
+  open(){this.menu.hidden=false;this.button.setAttribute('aria-expanded','true');this.sync();this.items[Math.max(0,this.values.indexOf(this.button.dataset.value))].focus();}
+  close(){this.menu.hidden=true;this.button.setAttribute('aria-expanded','false');}
+  select(value){this.button.dataset.value=value;this.button.querySelector('.choice-value').textContent=value;this.sync();this.close();this.button.focus();this.button.dispatchEvent(new Event('change',{bubbles:true}));}
+}
+document.querySelectorAll('[data-choices]').forEach(button=>new ReferenceChoiceList(button));
+const themeChoice=document.getElementById('theme-choice');
+function applyReferenceTheme(value){document.documentElement.dataset.theme=value;}
+if(themeChoice){
+  themeChoice.addEventListener('change',()=>{applyReferenceTheme(themeChoice.dataset.value);try{localStorage.setItem('unique.mockup.theme',themeChoice.dataset.value);}catch{}});
+  try{const saved=localStorage.getItem('unique.mockup.theme');if(['Original','Mint','Lilac'].includes(saved)){themeChoice.dataset.value=saved;themeChoice.querySelector('.choice-value').textContent=saved;applyReferenceTheme(saved);}}catch{}
+}
 const pick=new URLSearchParams(location.search).get('cat');if(pick)[...document.querySelectorAll('.cat')].find(c=>c.textContent.trim().startsWith(pick))?.click();
 </script>
 </body>

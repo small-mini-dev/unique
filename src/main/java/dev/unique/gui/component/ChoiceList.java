@@ -1,0 +1,91 @@
+package dev.unique.gui.component;
+
+import dev.unique.gui.Palette;
+import dev.unique.gui.overlay.OverlayLayout.Box;
+import dev.unique.render.NvgCanvas;
+import dev.unique.setting.ModeSetting;
+import net.minecraft.client.font.TextRenderer;
+import net.minecraft.client.gui.DrawContext;
+import org.lwjgl.glfw.GLFW;
+
+/** Reusable glass option list for module modes, themes, or any ModeSetting. */
+public final class ChoiceList {
+    private static final int ROW=22, INSET=4;
+    private final PointerCapture<Integer> pointer = new PointerCapture<>();
+    private ModeSetting setting;
+    private Box bounds;
+    private int focus, first;
+
+    public boolean active() { return setting != null; }
+    public Box bounds() { return bounds; }
+    public void close() { setting=null; pointer.cancel(); }
+    public void open(ModeSetting setting, Box anchor, Box area) {
+        this.setting=setting;
+        focus=Math.max(0,setting.modes().indexOf(setting.get()));
+        int rows=Math.min(6,setting.modes().size()), height=rows*ROW+INSET*2;
+        int width=Math.min(Math.max(100,anchor.w()),area.w());
+        int y=anchor.bottom()+3;
+        if(y+height>area.bottom())y=anchor.y()-height-3;
+        bounds=new Box(Math.clamp(anchor.x(),area.x(),Math.max(area.x(),area.right()-width)),
+            Math.clamp(y,area.y(),Math.max(area.y(),area.bottom()-height)),width,Math.min(height,area.h()));
+        first=Math.clamp(focus-rows+1,0,Math.max(0,setting.modes().size()-rows));
+        pointer.cancel();
+    }
+    public static void anchor(DrawContext ctx, TextRenderer font, Box box, String label, String value, boolean hover) {
+        anchor(ctx,font,box,label,value,hover,0);
+    }
+    public static void anchor(DrawContext ctx,TextRenderer font,Box box,String label,String value,boolean hover,int indicatorColor) {
+        if(hover)NvgCanvas.panel(ctx,box.x(),box.y(),box.w(),box.h(),5,Palette.GLASS_HI);
+        int valueWidth=Math.min(box.w()/2-12,NvgCanvas.width(value));
+        NvgCanvas.text(ctx,font,NvgCanvas.trim(label,Math.max(0,box.w()-valueWidth-28)),box.x()+2,box.y()+7,Palette.DIM,false);
+        NvgCanvas.text(ctx,font,NvgCanvas.trim(value,Math.max(0,valueWidth)),box.right()-valueWidth-15,box.y()+7,Palette.TEXT,false);
+        if(indicatorColor!=0)NvgCanvas.panel(ctx,box.right()-valueWidth-27,box.y()+9,5,5,3,indicatorColor);
+        NvgCanvas.stroke(ctx,box.right()-11,box.y()+9,8,1.8f,Palette.DIM,new float[][]{{4,7,10,13,16,7}});
+    }
+    public void draw(DrawContext ctx,TextRenderer font,int mx,int my) {
+        if(!active())return;
+        if(!setting.isVisible()){close();return;}
+        NvgCanvas.glass(ctx,bounds.x(),bounds.y(),bounds.w(),bounds.h(),8,12.5f,0xC9211C2C,.38f);
+        ctx.enableScissor(bounds.x(),bounds.y(),bounds.right(),bounds.bottom());
+        try {
+            for(int i=first;i<setting.modes().size()&&i<first+rows();i++) {
+                Box row=row(i); boolean hot=row.contains(mx,my), selected=setting.is(setting.modes().get(i));
+                if(hot||i==focus)NvgCanvas.panel(ctx,row.x(),row.y(),row.w(),row.h(),5,Palette.GLASS);
+                NvgCanvas.text(ctx,font,NvgCanvas.trim(setting.modes().get(i),row.w()-18),row.x()+7,row.y()+7,
+                    selected?Palette.LAVA:Palette.TEXT,false);
+                if(selected)NvgCanvas.panel(ctx,row.right()-9,row.y()+9,3,3,2,Palette.LAVA);
+            }
+        } finally {ctx.disableScissor();}
+    }
+    private int rows(){return Math.max(1,(bounds.h()-INSET*2)/ROW);}
+    private Box row(int index){return new Box(bounds.x()+INSET,bounds.y()+INSET+(index-first)*ROW,bounds.w()-INSET*2,ROW);}
+    public boolean press(double x,double y,int button) {
+        if(!active())return false;
+        if(!bounds.contains(x,y)){close();return true;}
+        for(int i=first;i<setting.modes().size()&&i<first+rows();i++)if(row(i).contains(x,y)) {
+            focus=i; pointer.press(i,row(i),button); break;
+        }
+        return true;
+    }
+    public boolean release(double x,double y,int button) {
+        if(!active())return false;
+        Integer choice=pointer.release(x,y,button);
+        if(choice!=null){setting.set(setting.modes().get(choice));close();}
+        return true;
+    }
+    public boolean scroll(double amount) {
+        if(!active())return false;
+        first=Math.clamp(first+(amount<0?1:-1),0,Math.max(0,setting.modes().size()-rows()));
+        return true;
+    }
+    public boolean key(int key) {
+        if(!active())return false;
+        if(key==GLFW.GLFW_KEY_ESCAPE||key==GLFW.GLFW_KEY_TAB){close();return true;}
+        if(key==GLFW.GLFW_KEY_ENTER||key==GLFW.GLFW_KEY_KP_ENTER||key==GLFW.GLFW_KEY_SPACE){setting.set(setting.modes().get(focus));close();return true;}
+        if(key==GLFW.GLFW_KEY_UP||key==GLFW.GLFW_KEY_DOWN){
+            focus=Math.floorMod(focus+(key==GLFW.GLFW_KEY_DOWN?1:-1),setting.modes().size());
+            if(focus<first)first=focus;else if(focus>=first+rows())first=focus-rows()+1;
+        }
+        return true;
+    }
+}

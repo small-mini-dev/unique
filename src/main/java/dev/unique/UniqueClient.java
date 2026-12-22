@@ -9,6 +9,7 @@ import net.minecraft.entity.LivingEntity;
 import net.minecraft.util.ActionResult;
 import dev.unique.gui.UniqueTitleScreen;
 import dev.unique.module.ModuleManager;
+import dev.unique.module.impl.misc.InterfaceOptions;
 import dev.unique.render.NvgGuiRenderer;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
@@ -51,6 +52,7 @@ public final class UniqueClient implements ClientModInitializer {
 			UniqueHud.render(context, MinecraftClient.getInstance()));
 
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
+			InterfaceOptions.syncTheme();
 			if (client.currentScreen != null && client.currentScreen.getClass() == TitleScreen.class) {
 				client.setScreen(new UniqueTitleScreen());
 			}

@@ -84,7 +84,8 @@ public final class Controls {
 		var matrix = ctx.getMatrices();
 		matrix.pushMatrix();
 		try {
-			matrix.translate(0, -motion.lift());
+			float cx=x+w/2f,cy=y+h/2f;
+			matrix.translate(cx,cy).scale(motion.scale()).translate(-cx,-cy);
 			tile(ctx, font, x, y, w, h, label, key, icon, enabled, selected, state, motion.charge());
 		} finally {
 			matrix.popMatrix();
@@ -101,7 +102,7 @@ public final class Controls {
 			ctx.enableScissor(x, y + h - fill, x + w, y + h);
 			try {
 				NvgCanvas.panel(ctx, x, y, w, h, 8,
-					state.disabled() ? 0x18FF8F4A : Palette.LAVA_SOFT);
+					state.disabled() ? (Palette.LAVA&0xFFFFFF)|0x18000000 : Palette.LAVA_SOFT);
 			} finally {
 				ctx.disableScissor();
 			}

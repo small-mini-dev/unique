@@ -25,7 +25,7 @@ import net.minecraft.text.Text;
 import org.lwjgl.glfw.GLFW;
 
 public final class UniqueTitleScreen extends Screen {
-	private static final int TEXT = 0xFFF4F1F6, DIM = 0x9EF4F1F6, ACCENT = 0xFFFF8F4A;
+	private static final int TEXT = 0xFFF4F1F6, DIM = 0x9EF4F1F6;
 	private static final float[][] PLAY_MARK = {{6, 4, 16, 10, 6, 16, 6, 4}};
 	private final String versions = versionLabel();
 	private TitleLayout layout;
@@ -168,17 +168,17 @@ public final class UniqueTitleScreen extends Screen {
 				if (keyboardFocus && active) {
 					int ring = layout.px(2);
 					// Translucent surface must not cover an opaque focus background.
-					NvgCanvas.fill(ctx, x + radius, y - ring, x + w - radius, y, ACCENT);
-					NvgCanvas.fill(ctx, x + radius, y + h, x + w - radius, y + h + ring, ACCENT);
-					NvgCanvas.fill(ctx, x - ring, y + radius, x, y + h - radius, ACCENT);
-					NvgCanvas.fill(ctx, x + w, y + radius, x + w + ring, y + h - radius, ACCENT);
+					NvgCanvas.fill(ctx, x + radius, y - ring, x + w - radius, y, Palette.LAVA);
+					NvgCanvas.fill(ctx, x + radius, y + h, x + w - radius, y + h + ring, Palette.LAVA);
+					NvgCanvas.fill(ctx, x - ring, y + radius, x, y + h - radius, Palette.LAVA);
+					NvgCanvas.fill(ctx, x + w, y + radius, x + w + ring, y + h - radius, Palette.LAVA);
 				}
 				Controls.glass(ctx, x, y, w, h, radius, 16 * layout.scale(), tint);
 				int labelX = x + layout.px(16);
 				if (primary) {
 					int icon = layout.px(20);
 					NvgCanvas.stroke(ctx, labelX, y + (h - icon) / 2, icon, 1.8f,
-						active ? ACCENT : DIM, PLAY_MARK);
+						active ? Palette.LAVA : DIM, PLAY_MARK);
 					labelX += layout.px(32);
 				}
 				float size = (primary ? 22 : 18) * layout.scale();

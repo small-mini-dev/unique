@@ -5,6 +5,9 @@ import com.google.gson.JsonObject;
 import dev.unique.config.Checkpoints;
 import dev.unique.config.ProfileManager;
 import dev.unique.gui.component.ButtonMotion;
+import dev.unique.gui.component.ChoiceList;
+import dev.unique.gui.component.MenuOpening;
+import dev.unique.gui.component.PointerCapture;
 import dev.unique.gui.component.TileMotion;
 import dev.unique.gui.component.icons.CategoryIcon;
 import dev.unique.gui.component.Controls;
@@ -36,6 +39,7 @@ import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.option.OptionsScreen;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.client.input.KeyInput;
+import net.minecraft.client.input.MouseInput;
 import net.minecraft.client.util.InputUtil;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
@@ -76,6 +80,12 @@ public final class OverlayScreen extends Screen {
 	private String status = "";
 	private final Map<String, JsonObject> previewCache = new HashMap<>();
 	private List<String> profileNames = List.of();
+	private final ChoiceList choices = new ChoiceList();
+	private final PointerCapture<Module> modulePress = new PointerCapture<>();
+	private final MenuOpening opening = new MenuOpening();
+	private float openingOffset;
+	private int settingsFocus=-1;
+	private boolean keyboardSettingsFocus;
 
 	public OverlayScreen() {
 		super(Text.literal("Unique"));
@@ -105,6 +115,7 @@ public final class OverlayScreen extends Screen {
 
 	@Override
 	protected void init() {
+		modulePress.cancel();choices.close();
 		viewportScale = Math.min(width / 800f, height / 450f);
 		layout = OverlayLayout.of(Math.round(width / viewportScale), Math.round(height / viewportScale));
 		String draft = nameField == null ? "" : nameField.getText();
@@ -129,13 +140,15 @@ public final class OverlayScreen extends Screen {
 
 	@Override
 	public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
+		openingOffset=opening.offset(InterfaceOptions.reducedMotion(),System.nanoTime());
 		mouseX = Math.round(mouseX / viewportScale);
-		mouseY = Math.round(mouseY / viewportScale);
+		mouseY = Math.round(mouseY / viewportScale-openingOffset);
 		NvgCanvas.begin(ctx);
 		NvgCanvas.glass(ctx, 0, 0, width, height, 0, 3.75f * viewportScale, 0x59060409);
 		ctx.getMatrices().pushMatrix();
 		try {
 			ctx.getMatrices().scale(viewportScale);
+			ctx.getMatrices().translate(0,openingOffset);
 			NvgCanvas.glass(ctx, layout.x(), layout.y(), layout.w(), layout.h(), layout.corner(), 12.5f, GLASS, .38f);
 			int brandX = layout.x() + layout.inset(), brandY = layout.innerTop();
 			int mark = 13;
@@ -164,16 +177,25 @@ public final class OverlayScreen extends Screen {
 				if (collection()) renderCollections(ctx, mouseX, mouseY);
 				else if (misc()) renderMisc(ctx, mouseX, mouseY);
 				else if (tab.category != null) renderModules(ctx, mouseX, mouseY);
-				else row(ctx, optionsBox(), "Minecraft options", "", false, optionsBox().contains(mouseX, mouseY), false);
+				else renderAppearance(ctx,mouseX,mouseY);
 			}
 			super.render(ctx, mouseX, mouseY, delta);
+			choices.draw(ctx,textRenderer,mouseX,mouseY);
 		} finally {
 			ctx.getMatrices().popMatrix();
 			NvgCanvas.end();
 		}
 	}
 
-	private Box optionsBox() { return new Box(contentX(), contentY(), Math.min(140, contentWidth()), ROW); }
+	private Box themeBox() {return new Box(contentX(),contentY()+18,Math.min(230,contentWidth()),ROW);}
+	private Box optionsBox() { return new Box(contentX(), contentY()+ROW+38, Math.min(230, contentWidth()), ROW); }
+	private Box choiceArea() {return new Box(layout.x()+layout.rail()+4,layout.innerTop(),layout.w()-layout.rail()-8,layout.bottom()-layout.innerTop());}
+	private void renderAppearance(DrawContext ctx,int mx,int my) {
+		label(ctx,"Appearance",contentX(),contentY()+2,DIM,false,contentWidth());
+		var options=ModuleManager.get(InterfaceOptions.class);
+		if(options!=null)ChoiceList.anchor(ctx,textRenderer,themeBox(),"Theme",options.theme.get(),themeBox().contains(mx,my),Palette.LAVA);
+		row(ctx,optionsBox(),"Minecraft options","",false,optionsBox().contains(mx,my),false);
+	}
 	private Box miscBox() { return new Box(contentX(), contentY(), Math.min(200, contentWidth()), ROW); }
 
 	private void renderMisc(DrawContext ctx, int mx, int my) {
@@ -247,9 +269,10 @@ public final class OverlayScreen extends Screen {
         for(int i=0;i<pins.size();i++) {
             var module=pins.get(i);var box=homePinBox(i);
             boolean hot=box.contains(mx,my);
-            var state=new UiState(hot,false,false,false);
+            var state=new UiState(hot,modulePress.holds(module),false,false);
             var motion=tileMotion.computeIfAbsent(module,m->new TileMotion(m.isEnabled()))
                 .update(module.isEnabled(),state,InterfaceOptions.reducedMotion(),System.nanoTime());
+            atScale(ctx,box,motion.scale(),()->{
             Glass.panel(ctx,box.x(),box.y(),box.w(),box.h(),8,hot?GLASS_HI:GLASS);
             int fill=Math.round(box.h()*motion.charge());
             if(fill>0) {ctx.enableScissor(box.x(),box.bottom()-fill,box.right(),box.bottom());
@@ -257,6 +280,7 @@ public final class OverlayScreen extends Screen {
             Glass.panel(ctx,box.x()+8,box.y()+10,20,20,10,module.isEnabled()?Palette.LAVA:GLASS);
             moduleIcon(module).draw(ctx,box.x()+11,box.y()+13,14,module.isEnabled()?Palette.ON_GLYPH:DIM);
             label(ctx,moduleLabel(module),box.x()+36,box.y()+16,module.isEnabled()?Glass.TEXT:DIM,false,box.w()-41);
+            });
         }
         var bindings=new LinkedHashMap<Integer,List<String>>();
         for(var module:ModuleManager.all())if(module.bind().isBound())
@@ -267,7 +291,7 @@ public final class OverlayScreen extends Screen {
             int key=LETTER_ROWS[line][i];
             var box=new Box(keysX+Math.round(line*7.5f+i*22.5f),keysY+line*22,20,20);
             boolean bound=bindings.containsKey(key);
-            Glass.panel(ctx,box.x(),box.y(),box.w(),box.h(),5,bound?0x38FF8F4A:GLASS);
+            Glass.panel(ctx,box.x(),box.y(),box.w(),box.h(),5,bound?(Palette.LAVA&0xFFFFFF)|0x38000000:GLASS);
             String letter=Character.toString((char)key);
             label(ctx,letter,box.x()+(20-NvgCanvas.width(letter))/2,box.y()+6,bound?Glass.TEXT:DIM,false,20);
         }
@@ -301,7 +325,7 @@ public final class OverlayScreen extends Screen {
 		for (int i = scroll * columns(); i < modules.size() && i < (scroll + shownTileRows()) * columns(); i++) {
 			Box tile = tileBox(i);
 			Module module = modules.get(i);
-			UiState state = new UiState(tile.contains(mx, my), false, false, false);
+			UiState state = new UiState(tile.contains(mx, my), modulePress.holds(module), false, false);
 			TileMotion.Frame motion = tileMotion.computeIfAbsent(module, unused -> new TileMotion(module.isEnabled()))
 				.update(module.isEnabled(), state, InterfaceOptions.reducedMotion(), System.nanoTime());
 			Controls.tile(ctx, textRenderer, tile.x(), tile.y(), tile.w(), tile.h(), moduleLabel(module),
@@ -335,6 +359,10 @@ public final class OverlayScreen extends Screen {
 			} else if (setting instanceof ColorSetting color) {
 				pair(ctx, sy, setting.name(), "", false);
 				NvgCanvas.fill(ctx, paneX() + paneWidth() - 13, sy + 7, paneX() + paneWidth(), sy + 15, color.argb() | 0xFF000000);
+			} else if(setting instanceof ModeSetting mode) {
+				Box box=new Box(paneX(),sy,paneWidth(),ROW);
+				ChoiceList.anchor(ctx,textRenderer,box,setting.name(),mode.get(),box.contains(mx,my)||settingsFocus==i);
+				if(keyboardSettingsFocus&&settingsFocus==i)NvgCanvas.roundedOutline(ctx,box.x(),box.y(),box.w(),box.h(),5,1,Palette.FOCUS);
 			} else pair(ctx, sy, setting.name(), String.valueOf(setting.get()), false);
 		}
 	}
@@ -595,6 +623,8 @@ public final class OverlayScreen extends Screen {
 	}
 
 	private void changeTab(Tab next) {
+		choices.close();modulePress.cancel();
+		settingsFocus=-1;
 		tab = next;
 		selected = tab.category == null || misc() ? null : ModuleManager.in(tab.category).stream().findFirst().orElse(null);
 		scroll = settingsScroll = 0;
@@ -611,9 +641,11 @@ public final class OverlayScreen extends Screen {
 
 	@Override
 	public boolean mouseClicked(Click click, boolean doubled) {
+		keyboardSettingsFocus=false;
 		click = localClick(click);
 		double mx = click.x(), my = click.y();
 		boolean leftClick = click.button() == GLFW.GLFW_MOUSE_BUTTON_LEFT;
+		if(choices.press(mx,my,click.button()))return true;
 		for (int i = 0; leftClick && i < TABS.size(); i++) {
 			if (layout.tab(i).contains(mx, my)) {
 				pressedTab = TABS.get(i);
@@ -626,7 +658,7 @@ public final class OverlayScreen extends Screen {
                 ProfileManager.loadResult(names.get(i));return true;
             }
             var pins=homePins();
-            for(int i=0;i<pins.size();i++)if(homePinBox(i).contains(mx,my)) {pins.get(i).toggle();return true;}
+            for(int i=0;i<pins.size();i++)if(homePinBox(i).contains(mx,my)) {modulePress.press(pins.get(i),homePinBox(i),click.button());return true;}
         }
 		if (misc()) {
 			if (leftClick && miscBox().contains(mx, my)) {
@@ -638,6 +670,11 @@ public final class OverlayScreen extends Screen {
 		}
 		if (tab.category != null && !leftClick && click.button() != GLFW.GLFW_MOUSE_BUTTON_RIGHT) return false;
 		if (tab.category != null) return clickModules(click, doubled, leftClick);
+		if(tab.icon==CategoryIcon.SETTINGS&&themeBox().contains(mx,my)) {
+			var options=ModuleManager.get(InterfaceOptions.class);
+			if(options!=null)choices.open(options.theme,themeBox(),choiceArea());
+			return true;
+		}
 		if (leftClick && tab.icon == CategoryIcon.SETTINGS && optionsBox().contains(mx, my)) {
 			client.setScreen(new OptionsScreen(this, client.options));
 			return true;
@@ -679,10 +716,11 @@ public final class OverlayScreen extends Screen {
 		for (int i = 0; i < modules.size(); i++) {
 			Box tile = tileBox(i);
 			if (tile.y() < contentY() || tile.bottom() > layout.bottom() || !tile.contains(click.x(), click.y())) continue;
-			if (leftClick) modules.get(i).toggle();
+			if (leftClick) modulePress.press(modules.get(i),tile,click.button());
 			else {
 				selected = modules.get(i);
 				settingsScroll = 0;
+				settingsFocus=-1;
 			}
 			listening = false;
 			return true;
@@ -699,8 +737,12 @@ public final class OverlayScreen extends Screen {
 		for (int i = settingsScroll; i < settings.size() && i < settingsScroll + visibleSettings(); i++) {
 			if (!new Box(paneX(), bindY + ROW * (i - settingsScroll + 1), paneWidth(), ROW).contains(click.x(), click.y())) continue;
 			Setting<?> s = settings.get(i);
-			if (s instanceof BoolSetting bool) bool.toggle();
-			else if (s instanceof ModeSetting mode) mode.cycle(leftClick ? 1 : -1);
+			settingsFocus=i;
+			if (s instanceof BoolSetting bool && leftClick) bool.toggle();
+			else if (s instanceof ModeSetting mode) {
+				if(leftClick)mode.cycle(1);
+				else choices.open(mode,new Box(paneX(),bindY+ROW*(i-settingsScroll+1),paneWidth(),ROW),choiceArea());
+			}
 			else if (s instanceof NumberSetting number && leftClick) {
 				dragging = number;
 				slide(click.x());
@@ -731,8 +773,9 @@ public final class OverlayScreen extends Screen {
 
 	@Override
 	public boolean mouseScrolled(double x, double y, double h, double v) {
+		if(choices.active())return choices.scroll(v);
 		x /= viewportScale;
-		y /= viewportScale;
+		y = y/viewportScale-openingOffset;
 		if (v == 0) return false;
 		int step = v < 0 ? 1 : -1;
 		if (x < contentX() || x >= contentX() + contentWidth() || y < contentY() || y >= layout.bottom()) return false;
@@ -763,6 +806,12 @@ public final class OverlayScreen extends Screen {
 	@Override
 	public boolean mouseReleased(Click click) {
 		click = localClick(click);
+		if(choices.active()){choices.release(click.x(),click.y(),click.button());InterfaceOptions.syncTheme();return true;}
+		if(modulePress.active()&&click.button()==GLFW.GLFW_MOUSE_BUTTON_LEFT){
+			Module activated=modulePress.release(click.x(),click.y(),click.button());
+			if(activated!=null)activated.toggle();
+			return true;
+		}
 		if (click.button() == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
 			if (pressedTab != null) {
 				Tab tapped = pressedTab;
@@ -786,6 +835,28 @@ public final class OverlayScreen extends Screen {
 	@Override
 	public boolean keyPressed(KeyInput input) {
 		int key = input.key();
+		if(choices.key(key)){InterfaceOptions.syncTheme();return true;}
+		if(tab.icon==CategoryIcon.SETTINGS&&(key==GLFW.GLFW_KEY_ENTER||key==GLFW.GLFW_KEY_SPACE)) {
+			var options=ModuleManager.get(InterfaceOptions.class);
+			if(options!=null)choices.open(options.theme,themeBox(),choiceArea());
+			return true;
+		}
+		if(tab.category!=null&&!misc()&&selected!=null&&!listening) {
+			var visible=selected.settings().stream().filter(Setting::isVisible).toList();
+			if(!visible.isEmpty()&&(key==GLFW.GLFW_KEY_TAB||key==GLFW.GLFW_KEY_DOWN||key==GLFW.GLFW_KEY_UP)) {
+				keyboardSettingsFocus=true;
+				settingsFocus=Math.floorMod(settingsFocus+(key==GLFW.GLFW_KEY_UP?-1:1),visible.size());
+				if(settingsFocus<settingsScroll)settingsScroll=settingsFocus;
+				if(settingsFocus>=settingsScroll+visibleSettings())settingsScroll=settingsFocus-visibleSettings()+1;
+				return true;
+			}
+			if(settingsFocus>=0&&settingsFocus<visible.size()&&(key==GLFW.GLFW_KEY_ENTER||key==GLFW.GLFW_KEY_SPACE)) {
+				var setting=visible.get(settingsFocus);
+				if(setting instanceof ModeSetting mode)choices.open(mode,new Box(paneX(),contentY()+ROW*(settingsFocus-settingsScroll+1),paneWidth(),ROW),choiceArea());
+				else if(setting instanceof BoolSetting bool)bool.toggle();
+				return true;
+			}
+		}
 		if (listening && selected != null) {
 			if (key != GLFW.GLFW_KEY_ESCAPE) selected.bind().set(key == GLFW.GLFW_KEY_DELETE ? BindSetting.NONE : key);
 			listening = false;
@@ -822,8 +893,8 @@ public final class OverlayScreen extends Screen {
 	public boolean shouldPause() { return false; }
 
 	private Click localClick(Click click) {
-		return new Click(click.x() / viewportScale, click.y() / viewportScale,
-			new net.minecraft.client.input.MouseInput(click.button(), click.modifiers()));
+		return new Click(click.x() / viewportScale, click.y() / viewportScale-openingOffset,
+			new MouseInput(click.button(), click.modifiers()));
 	}
 
 	private static String keyName(int key) {
