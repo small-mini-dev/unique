@@ -234,8 +234,7 @@ public final class OverlayScreen extends Screen {
 	private void renderMisc(DrawContext ctx, int mx, int my) {
 		InterfaceOptions options = ModuleManager.get(InterfaceOptions.class);
 		if (options == null) return;
-		List<Setting<?>> settings = List.<Setting<?>>of(options.reduceMotion, options.hudScale, options.hudBlur, options.hudOpacity, options.hudBlurColor, options.hudCustomColor)
-			.stream().filter(Setting::isVisible).toList();
+		List<Setting<?>> settings = List.<Setting<?>>of(options.reduceMotion);
 		long now = System.nanoTime();
 		boolean reduced = InterfaceOptions.reducedMotion();
 		for (int i = 0; i < settings.size(); i++) {
@@ -254,7 +253,7 @@ public final class OverlayScreen extends Screen {
 					if (hot || dragging == number) NvgCanvas.glass(ctx, box.x(), box.y(), box.w(), box.h(), 8, 12.5f, 0x681A1622, .45f);
 					int trackWidth = 58;
 					boolean showVal = hot || dragging == number;
-					String val = showVal ? String.format(Locale.ROOT, s == options.hudScale ? "%.2f" : "%.0f", number.get()) : "";
+					String val = showVal ? String.format(Locale.ROOT, "%.0f", number.get()) : "";
 					int valW = showVal ? Math.round(NvgCanvas.width(val) * .85f) + 6 : 0;
 					label(ctx, s.name(), box.x() + 6, box.y() + 6, hot ? Glass.TEXT : DIM, false, box.w() - trackWidth - valW - 18, .9f);
 					if (showVal) label(ctx, val, box.right() - trackWidth - valW - 4, box.y() + 7, Glass.TEXT, false, valW, .85f);
@@ -866,8 +865,7 @@ public final class OverlayScreen extends Screen {
 		if (misc()) {
 			InterfaceOptions options = ModuleManager.get(InterfaceOptions.class);
 			if (options != null) {
-				List<Setting<?>> settings = List.<Setting<?>>of(options.reduceMotion, options.hudScale, options.hudBlur, options.hudOpacity, options.hudBlurColor, options.hudCustomColor)
-					.stream().filter(Setting::isVisible).toList();
+				List<Setting<?>> settings = List.<Setting<?>>of(options.reduceMotion);
 				int w = Math.min(contentWidth(), 210);
 				for (int i = 0; i < settings.size(); i++) {
 					Box rowBox = new Box(contentX(), contentY() + ROW * i + 2, w, 21);

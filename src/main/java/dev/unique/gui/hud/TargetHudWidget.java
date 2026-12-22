@@ -92,9 +92,10 @@ public final class TargetHudWidget {
         float blur = config != null ? config.blurRadius() : InterfaceOptions.hudBlurRadius();
         int glassTint = config != null ? config.glassTint() : InterfaceOptions.hudGlassTint();
         float screenBlur = blur * (float)Math.sqrt(Math.abs(matrices.determinant()));
+        float widgetScale = config != null ? config.scale.asFloat() : 1f;
         matrices.pushMatrix();
         matrices.translate(position.x(), position.y());
-        matrices.scale(.5f * position.scale(), .5f * position.scale());
+        matrices.scale(.5f * position.scale() * widgetScale, .5f * position.scale() * widgetScale);
         NvgCanvas.glassWithScreenBlur(ctx, 0, 0, 300, 84, 20, screenBlur, glassTint);
         NvgCanvas.panel(ctx, 24, 16, 44, 44, 6, 0x14FFFFFF);
         if (entity instanceof AbstractClientPlayerEntity player) {

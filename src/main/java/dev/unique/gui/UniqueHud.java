@@ -79,9 +79,22 @@ public final class UniqueHud {
 			matrices.scale(scale);
 			Watermark watermark = ModuleManager.get(Watermark.class);
 			int nextY = EDGE;
-			if (watermark != null && watermark.isEnabled()) nextY = watermark(ctx, client, w, nextY, watermark, now);
+			if (watermark != null && watermark.isEnabled()) {
+				float wScale = watermark.scale.asFloat();
+				matrices.pushMatrix();
+				matrices.translate(w - EDGE, nextY).scale(wScale).translate(-(w - EDGE), -nextY);
+				watermark(ctx, client, w, nextY, watermark, now);
+				matrices.popMatrix();
+				nextY += Math.round(24 * wScale);
+			}
 			ModuleList moduleList = ModuleManager.get(ModuleList.class);
-			if (moduleList != null && moduleList.isEnabled()) modules(ctx, client, w, h, nextY, moduleList, now, motion);
+			if (moduleList != null && moduleList.isEnabled()) {
+				float mlScale = moduleList.scale.asFloat();
+				matrices.pushMatrix();
+				matrices.translate(w - EDGE, nextY).scale(mlScale).translate(-(w - EDGE), -nextY);
+				modules(ctx, client, w, h, nextY, moduleList, now, motion);
+				matrices.popMatrix();
+			}
 			else MODULE_APPEARED.clear();
 			TargetHud targetHud = ModuleManager.get(TargetHud.class);
 			if (targetHud != null && targetHud.isEnabled()) TargetHudWidget.draw(ctx, client, w, h, motion);

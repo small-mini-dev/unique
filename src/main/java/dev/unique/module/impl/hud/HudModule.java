@@ -7,6 +7,7 @@ import dev.unique.setting.ModeSetting;
 import dev.unique.setting.NumberSetting;
 
 public abstract class HudModule extends Module {
+	public final NumberSetting scale = new NumberSetting("Scale", 1.0, 0.5, 2.0, 0.05);
 	public final NumberSetting blur = new NumberSetting("Blur", 10, 0, 24, 1);
 	public final NumberSetting opacity = new NumberSetting("Opacity", 12, 0, 80, 1);
 	public final ModeSetting blurColor = new ModeSetting("Blur color", "White", "White", "Theme", "Custom");
