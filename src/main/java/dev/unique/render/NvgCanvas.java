@@ -266,6 +266,29 @@ public final class NvgCanvas {
 		});
 	}
 
+	/** Samples a cached GPU copy with nearest filtering and clips the full texture to a rounded rect. */
+	public static void roundedFullTexture(DrawContext ctx,Identifier texture,int x,int y,int w,int h,int radius) {
+		if(w<=0||h<=0)return;
+		record(ctx,()->{
+			var source=MinecraftClient.getInstance().getTextureManager().getTexture(texture).getGlTexture();
+			if(!(source instanceof GlTexture gl)||gl.isClosed())return;
+			TextureImage cached=TEXTURE_IMAGES.get(texture);
+			if(cached==null||cached.source()!=gl) {
+				if(cached!=null)NanoVG.nvgDeleteImage(vg,cached.image());
+				int handle=copyPixelTexture(gl);
+				if(handle==0)return;
+				cached=new TextureImage(gl,handle);TEXTURE_IMAGES.put(texture,cached);
+			}
+			try(var stack=MemoryStack.stackPush()) {
+				var paint=NVGPaint.malloc(stack);
+				NanoVG.nvgImagePattern(vg,x,y,w,h,0,cached.image(),1,paint);
+				NanoVG.nvgBeginPath(vg);
+				NanoVG.nvgRoundedRect(vg,x,y,w,h,Math.min(radius,Math.min(w,h)/2f));
+				NanoVG.nvgFillPaint(vg,paint);NanoVG.nvgFill(vg);
+			}
+		});
+	}
+
 	/** Samples a cached GPU copy with nearest filtering and clips its UV region to a rounded rect. */
 	public static void roundedTexture(DrawContext ctx,Identifier texture,int x,int y,int w,int h,int radius,
 			int u,int v,int regionWidth,int regionHeight) {

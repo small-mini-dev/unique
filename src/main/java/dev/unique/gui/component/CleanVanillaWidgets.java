@@ -75,10 +75,11 @@ public final class CleanVanillaWidgets {
 		return scale;
 	}
 
-	public static void roundEntryIcon(DrawContext ctx, int x, int y, int size) {
+	public static void renderRoundedIcon(DrawContext ctx, net.minecraft.util.Identifier texture, int x, int y, int w, int h) {
+		if (w <= 0 || h <= 0) return;
 		withFrame(ctx, () -> {
-			NvgCanvas.cornerMask(ctx, x, y, size, size, 6, 0xEE181B28);
-			NvgCanvas.roundedOutline(ctx, x, y, size, size, 6, 1, 0x26FFFFFF);
+			NvgCanvas.roundedFullTexture(ctx, texture, x, y, w, h, 6);
+			NvgCanvas.roundedOutline(ctx, x, y, w, h, 6, 1, 0x26FFFFFF);
 		});
 	}
 

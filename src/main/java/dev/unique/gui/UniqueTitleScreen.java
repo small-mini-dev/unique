@@ -48,6 +48,8 @@ public final class UniqueTitleScreen extends Screen {
 	private NumberSetting draggingSetting;
 	private final ButtonMotion leftCircleMotion = new ButtonMotion();
 	private final ButtonMotion rightCircleMotion = new ButtonMotion();
+	private final Transition settingsOpen = new Transition(170_000_000L, 0f);
+	private final Transition backgroundOpen = new Transition(170_000_000L, 0f);
 	private final Map<NumberSetting, Transition> sliderMotion = new IdentityHashMap<>();
 
 	public UniqueTitleScreen() {
@@ -180,18 +182,28 @@ public final class UniqueTitleScreen extends Screen {
 		NvgCanvas.stroke(ctx, rx + s / 2 - 6, m + s / 2 - 6, 12, 1.4f, rightActive ? TEXT : DIM, BG_ICON);
 		ctx.getMatrices().popMatrix();
 
-		if (activePanel == CornerPanel.SETTINGS) renderSettingsPanel(ctx, mx, my, m, m + s + 6, blur, now, reduced);
-		else if (activePanel == CornerPanel.BACKGROUNDS) renderBackgroundPanel(ctx, mx, my, rx + s, m + s + 6, blur);
+		float settingsVis = settingsOpen.update(activePanel == CornerPanel.SETTINGS ? 1f : 0f, reduced, now);
+		if (settingsVis > 0.01f) renderSettingsPanel(ctx, mx, my, m, m + s + 6, blur, glId, settingsVis, now, reduced);
+		float bgVis = backgroundOpen.update(activePanel == CornerPanel.BACKGROUNDS ? 1f : 0f, reduced, now);
+		if (bgVis > 0.01f) renderBackgroundPanel(ctx, mx, my, rx + s, m + s + 6, blur, glId, bgVis);
 	}
 
 	private int settingsPanelW() { return Math.max(176, layout.px(200)); }
 	private int settingsPanelH() { return 84; }
 
-	private void renderSettingsPanel(DrawContext ctx, int mx, int my, int px, int py, float blur, long now, boolean reduced) {
+	private void renderSettingsPanel(DrawContext ctx, int mx, int my, int px, int py, float blur, int glId, float vis, long now, boolean reduced) {
 		InterfaceOptions options = ModuleManager.get(InterfaceOptions.class);
 		if (options == null) return;
 		int pw = settingsPanelW(), ph = settingsPanelH();
-		NvgCanvas.glass(ctx, px, py, pw, ph, 12, Math.max(12f, blur), 0x7016131E, .45f);
+		float s = 0.90f + 0.10f * vis;
+		ctx.enableScissor(px - 4, py - 2, px + pw + 4, py + Math.max(1, Math.round((ph + 6) * vis)));
+		ctx.getMatrices().pushMatrix();
+		ctx.getMatrices().translate(px, py).scale(s).translate(-px, -py);
+		if (glId > 0 && InterfaceOptions.titleBlurRadius() > 0) {
+			NvgCanvas.blurredBackdrop(ctx, px, py, pw, ph, 12, glId, VideoBackground.BLUR_W, VideoBackground.BLUR_H, 0x7016131E, .45f);
+		} else {
+			NvgCanvas.glass(ctx, px, py, pw, ph, 12, Math.max(12f, blur), 0x7016131E, .45f);
+		}
 		NumberSetting[] items = {options.titleOpacity, options.titleBlur, options.titleButtonScale};
 		String[] names = {"Opacity", "Blur", "Button size"};
 		for (int i = 0; i < items.length; i++) {
@@ -209,15 +221,25 @@ public final class UniqueTitleScreen extends Screen {
 				.update((float) n.fraction(), reduced, now);
 			Controls.slider(ctx, trackX, ry + 9, trackW, 3, frac, new UiState(hot, draggingSetting == n, false, false));
 		}
+		ctx.getMatrices().popMatrix();
+		ctx.disableScissor();
 	}
 
 	private static final String[] BACKGROUNDS = {"Northern Lights", "Forest"};
 
-	private void renderBackgroundPanel(DrawContext ctx, int mx, int my, int rightEdge, int py, float blur) {
+	private void renderBackgroundPanel(DrawContext ctx, int mx, int my, int rightEdge, int py, float blur, int glId, float vis) {
 		int pw = Math.max(138, layout.px(154)), ph = 28 + BACKGROUNDS.length * 22;
 		int px = rightEdge - pw;
 		String current = InterfaceOptions.titleBackground();
-		NvgCanvas.glass(ctx, px, py, pw, ph, 12, Math.max(12f, blur), 0x7816131E, .45f);
+		float s = 0.90f + 0.10f * vis;
+		ctx.enableScissor(px - 4, py - 2, rightEdge + 4, py + Math.max(1, Math.round((ph + 6) * vis)));
+		ctx.getMatrices().pushMatrix();
+		ctx.getMatrices().translate(rightEdge, py).scale(s).translate(-rightEdge, -py);
+		if (glId > 0 && InterfaceOptions.titleBlurRadius() > 0) {
+			NvgCanvas.blurredBackdrop(ctx, px, py, pw, ph, 12, glId, VideoBackground.BLUR_W, VideoBackground.BLUR_H, 0x7816131E, .45f);
+		} else {
+			NvgCanvas.glass(ctx, px, py, pw, ph, 12, Math.max(12f, blur), 0x7816131E, .45f);
+		}
 		NvgCanvas.text(ctx, textRenderer, "Background", px + 12, py + 8, DIM, false);
 		for (int i = 0; i < BACKGROUNDS.length; i++) {
 			int ry = py + 22 + i * 22;
@@ -226,6 +248,8 @@ public final class UniqueTitleScreen extends Screen {
 			if (hot || selected) NvgCanvas.glass(ctx, px + 6, ry, pw - 12, 20, 7, 10f, hot ? 0x68242030 : 0x481A1624, .45f);
 			NvgCanvas.text(ctx, textRenderer, BACKGROUNDS[i], px + 12, ry + 6, hot || selected ? TEXT : DIM, false);
 		}
+		ctx.getMatrices().popMatrix();
+		ctx.disableScissor();
 	}
 
 	private void slideTitleSetting(double mx) {
