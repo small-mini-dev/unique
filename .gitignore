@@ -6,6 +6,7 @@ out/
 *.iml
 
 # AI agent instructions
+DESIGN.md
 AGENTS.md
 CLAUDE.md
 GEMINI.md
