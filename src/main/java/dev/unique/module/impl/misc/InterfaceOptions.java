@@ -11,7 +11,7 @@ import dev.unique.gui.Theme;
 @ModuleInfo(name = "Interface", category = Category.MISC, enabledByDefault = true, hiddenInList = true)
 public final class InterfaceOptions extends Module {
 	public final BoolSetting reduceMotion = new BoolSetting("Reduced motion", false);
-	public final ModeSetting theme = new ModeSetting("Theme", "Original", "Original", "Mint", "Lilac");
+	public final ModeSetting theme = new ModeSetting("Theme", "Original", "Original", "Mint", "Lilac", "Ocean", "Rose", "Amber");
 
 	public static void syncTheme() {
 		InterfaceOptions options=ModuleManager.get(InterfaceOptions.class);

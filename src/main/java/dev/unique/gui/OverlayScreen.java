@@ -260,7 +260,7 @@ public final class OverlayScreen extends Screen {
             title(ctx,"Home",x,y,cw);
             label(ctx,"Join a world to see your session",x,y+23,DIM,false,cw);return;
         }
-        PlayerAvatar.draw(ctx,client.player.getSkin(),x,y,25,8);
+        PlayerAvatar.draw(ctx,client.player.getSkin(),x,y,25,4);
         title(ctx,client.player.getName().getString(),x+33,y,cw-33);
         var handler=client.getNetworkHandler();
         var info=handler==null?null:handler.getPlayerListEntry(client.player.getUuid());
@@ -558,7 +558,7 @@ public final class OverlayScreen extends Screen {
     }
 
 	private void previewHeader(DrawContext ctx, Box panel, String name, String caption) {
-		Glass.panel(ctx, paneX(), layout.innerTop(), paneWidth(), panel.h() + 65, 13, GLASS);
+		NvgCanvas.glass(ctx, paneX(), layout.innerTop(), paneWidth(), panel.h() + 65, 13, 12.5f, 0x50211C2C, .5f);
 		int captionWidth = NvgCanvas.width(caption);
 		label(ctx, name, panel.x(), layout.innerTop() + 10, Glass.TEXT, true, panel.w() - captionWidth - 10, 1.35f);
 		label(ctx, caption, panel.right() - captionWidth, layout.innerTop() + 12, DIM, false, captionWidth);
@@ -593,8 +593,8 @@ public final class OverlayScreen extends Screen {
 			Glass.panel(ctx, box.x() + 1, box.y() + 1, box.w() - 2, box.h() - 2, 9, 0xFF271C28);
 		} else if (selected || hovered) {
 			NvgCanvas.glass(ctx, box.x(), box.y(), box.w(), box.h(), 10, 12.5f, 0x78211C2C, .5f);
-		} else if (!collection()) {
-			Glass.panel(ctx, box.x(), box.y(), box.w(), box.h(), 10, GLASS);
+		} else {
+			NvgCanvas.glass(ctx, box.x(), box.y(), box.w(), box.h(), 10, 12.5f, collection() ? 0x38211C2C : 0x50211C2C, .5f);
 		}
 		int y = box.y() + (box.h() - 9) / 2;
 		int tw = Math.min(box.w() / 2, NvgCanvas.width(trailing));
@@ -960,7 +960,9 @@ public final class OverlayScreen extends Screen {
 			}
 		}
 		if (listening && selected != null) {
-			if (key != GLFW.GLFW_KEY_ESCAPE) selected.bind().set(key == GLFW.GLFW_KEY_DELETE ? BindSetting.NONE : key);
+			if (key != GLFW.GLFW_KEY_ESCAPE) {
+				selected.bind().set(key == GLFW.GLFW_KEY_DELETE || key == GLFW.GLFW_KEY_BACKSPACE ? BindSetting.NONE : key);
+			}
 			listening = false;
 			return true;
 		}
@@ -1000,6 +1002,9 @@ public final class OverlayScreen extends Screen {
 	}
 
 	private static String keyName(int key) {
+		if ((key >= GLFW.GLFW_KEY_A && key <= GLFW.GLFW_KEY_Z) || (key >= GLFW.GLFW_KEY_0 && key <= GLFW.GLFW_KEY_9)) {
+			return Character.toString((char) key);
+		}
 		return InputUtil.Type.KEYSYM.createFromCode(key).getLocalizedText().getString();
 	}
 }

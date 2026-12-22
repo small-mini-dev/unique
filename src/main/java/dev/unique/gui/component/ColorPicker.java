@@ -8,9 +8,9 @@ import java.awt.Color;
 import net.minecraft.client.gui.DrawContext;
 import org.lwjgl.glfw.GLFW;
 
-/** Clean rounded square color picker with 2D palette, hue strip and preset swatches. */
+/** Clean rounded square color picker with 2D palette, vertical hue strip and preset swatches. */
 public final class ColorPicker {
-	private static final int SIZE = 142, PAD = 11, HUE_H = 7, SWATCH = 12;
+	private static final int SIZE = 144, PAD = 11, HUE_W = 6, SWATCH = 12;
 	private static final int[] PRESETS = {
 		0xFFFF8F4A, 0xFF76DCC0, 0xFFC1A6F5, 0xFFFF4D6A, 0xFF5FE0D8, 0xFFE6BE75, 0xFFF4F1F6
 	};
@@ -26,7 +26,7 @@ public final class ColorPicker {
 		this.setting = setting;
 		dragMode = 0;
 		syncFromSetting();
-		int h = SIZE + 16;
+		int h = SIZE + 4;
 		int y = anchor.bottom() + 4;
 		if (y + h > area.bottom()) y = anchor.y() - h - 4;
 		int x = Math.clamp(anchor.right() - SIZE, area.x(), Math.max(area.x(), area.right() - SIZE));
@@ -47,22 +47,23 @@ public final class ColorPicker {
 	}
 
 	private Box fieldBox() {
-		return new Box(bounds.x() + PAD, bounds.y() + PAD, bounds.w() - PAD * 2, bounds.h() - PAD * 2 - HUE_H - SWATCH - 16);
+		return new Box(bounds.x() + PAD, bounds.y() + PAD, bounds.w() - PAD * 2 - HUE_W - 8, bounds.h() - PAD * 2 - SWATCH - 10);
 	}
 
 	private Box hueBox() {
 		Box f = fieldBox();
-		return new Box(f.x(), f.bottom() + 8, f.w(), HUE_H);
+		return new Box(f.right() + 8, f.y(), HUE_W, f.h());
 	}
 
 	private int swatchY() {
-		return hueBox().bottom() + 8 + SWATCH / 2;
+		return fieldBox().bottom() + 10 + SWATCH / 2;
 	}
 
 	private int swatchX(int i) {
-		Box f = fieldBox();
-		float step = (f.w() - SWATCH) / (float) (PRESETS.length - 1);
-		return Math.round(f.x() + SWATCH / 2f + i * step);
+		int left = bounds.x() + PAD;
+		int width = bounds.w() - PAD * 2;
+		float step = (width - SWATCH) / (float) (PRESETS.length - 1);
+		return Math.round(left + SWATCH / 2f + i * step);
 	}
 
 	public void draw(DrawContext ctx, int mx, int my) {
@@ -79,12 +80,12 @@ public final class ColorPicker {
 		NvgCanvas.circle(ctx, hx, hy, 3.4f, setting.argb() | 0xFF000000);
 
 		Box hb = hueBox();
-		NvgCanvas.hueBar(ctx, hb.x(), hb.y(), hb.w(), hb.h(), HUE_H / 2);
-		float tx = hb.x() + hue * hb.w();
-		float ty = hb.y() + hb.h() / 2f;
-		NvgCanvas.circle(ctx, tx, ty, 5.6f, 0x55000000);
-		NvgCanvas.circle(ctx, tx, ty, 4.8f, Palette.TEXT);
-		NvgCanvas.circle(ctx, tx, ty, 3.1f, pureHue | 0xFF000000);
+		NvgCanvas.hueBar(ctx, hb.x(), hb.y(), hb.w(), hb.h(), HUE_W / 2);
+		float tx = hb.x() + hb.w() / 2f;
+		float ty = hb.y() + hue * hb.h();
+		NvgCanvas.circle(ctx, tx, ty, 5.4f, 0x55000000);
+		NvgCanvas.circle(ctx, tx, ty, 4.6f, Palette.TEXT);
+		NvgCanvas.circle(ctx, tx, ty, 3.0f, pureHue | 0xFF000000);
 
 		int sy = swatchY();
 		int current = setting.argb() | 0xFF000000;
@@ -110,9 +111,9 @@ public final class ColorPicker {
 			return true;
 		}
 		Box hb = hueBox();
-		if (new Box(hb.x() - 3, hb.y() - 3, hb.w() + 6, hb.h() + 6).contains(x, y)) {
+		if (new Box(hb.x() - 4, hb.y() - 3, hb.w() + 8, hb.h() + 6).contains(x, y)) {
 			dragMode = 2;
-			updateHue(x);
+			updateHue(y);
 			return true;
 		}
 		int sy = swatchY();
@@ -129,7 +130,7 @@ public final class ColorPicker {
 	public boolean drag(double x, double y) {
 		if (!active() || dragMode == 0) return false;
 		if (dragMode == 1) updateField(x, y);
-		else if (dragMode == 2) updateHue(x);
+		else if (dragMode == 2) updateHue(y);
 		return true;
 	}
 
@@ -155,9 +156,9 @@ public final class ColorPicker {
 		applyColor();
 	}
 
-	private void updateHue(double x) {
+	private void updateHue(double y) {
 		Box hb = hueBox();
-		hue = (float) Math.clamp((x - hb.x()) / hb.w(), 0, 1);
+		hue = (float) Math.clamp((y - hb.y()) / hb.h(), 0, 1);
 		applyColor();
 	}
 }

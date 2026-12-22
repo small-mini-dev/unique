@@ -90,9 +90,9 @@ public final class TargetHudWidget {
         matrices.translate(position.x(), position.y());
         matrices.scale(.5f * position.scale(), .5f * position.scale());
         NvgCanvas.glassWithScreenBlur(ctx, 0, 0, 300, 84, 20, screenBlur, GLASS);
-        NvgCanvas.panel(ctx, 24, 16, 44, 44, 8, 0x14FFFFFF);
+        NvgCanvas.panel(ctx, 24, 16, 44, 44, 6, 0x14FFFFFF);
         if (entity instanceof AbstractClientPlayerEntity player) {
-            PlayerAvatar.draw(ctx, player.getSkin(), 24, 16, 44, 8);
+            PlayerAvatar.draw(ctx, player.getSkin(), 24, 16, 44, 6);
         } else {
             String initial = entity.getDisplayName().getString().strip();
             initial = initial.isEmpty() ? "?" : initial.substring(0, initial.offsetByCodePoints(0, 1));

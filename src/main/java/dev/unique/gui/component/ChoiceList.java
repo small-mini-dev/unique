@@ -1,6 +1,7 @@
 package dev.unique.gui.component;
 
 import dev.unique.gui.Palette;
+import dev.unique.gui.Theme;
 import dev.unique.gui.overlay.OverlayLayout.Box;
 import dev.unique.render.NvgCanvas;
 import dev.unique.setting.ModeSetting;
@@ -35,7 +36,7 @@ public final class ChoiceList {
         anchor(ctx,font,box,label,value,hover,0);
     }
     public static void anchor(DrawContext ctx,TextRenderer font,Box box,String label,String value,boolean hover,int indicatorColor) {
-        if(hover)NvgCanvas.glass(ctx,box.x(),box.y(),box.w(),box.h(),10,12.5f,0x78211C2C,.5f);
+        NvgCanvas.glass(ctx,box.x(),box.y(),box.w(),box.h(),10,12.5f,hover?0x78211C2C:0x48211C2C,.5f);
         int valueWidth=Math.min(box.w()/2-12,NvgCanvas.width(value));
         NvgCanvas.text(ctx,font,NvgCanvas.trim(label,Math.max(0,box.w()-valueWidth-36)),box.x()+6,box.y()+7,hover?Palette.TEXT:Palette.DIM,false);
         NvgCanvas.text(ctx,font,NvgCanvas.trim(value,Math.max(0,valueWidth)),box.right()-valueWidth-19,box.y()+7,Palette.TEXT,false);
@@ -48,12 +49,17 @@ public final class ChoiceList {
         NvgCanvas.glass(ctx,bounds.x(),bounds.y(),bounds.w(),bounds.h(),12,12.5f,0x78211C2C,.5f);
         ctx.enableScissor(bounds.x(),bounds.y(),bounds.right(),bounds.bottom());
         try {
+            boolean isTheme = "Theme".equals(setting.name());
             for(int i=first;i<setting.modes().size()&&i<first+rows();i++) {
-                Box row=row(i); boolean hot=row.contains(mx,my), selected=setting.is(setting.modes().get(i));
-                if(hot||i==focus)NvgCanvas.panel(ctx,row.x(),row.y(),row.w(),row.h(),9,Palette.GLASS);
-                NvgCanvas.text(ctx,font,NvgCanvas.trim(setting.modes().get(i),row.w()-18),row.x()+7,row.y()+7,
+                String option = setting.modes().get(i);
+                Box row=row(i); boolean hot=row.contains(mx,my), selected=setting.is(option);
+                int accent = isTheme ? Theme.named(option).accent : Palette.LAVA;
+                if(hot||i==focus)NvgCanvas.panel(ctx,row.x(),row.y(),row.w(),row.h(),9,isTheme&&(selected||hot)?((accent&0xFFFFFF)|0x22000000):Palette.GLASS);
+                int textX = row.x() + (isTheme ? 20 : 7);
+                if(isTheme)Controls.colorSwatch(ctx,row.x()+11,row.y()+11,7,accent);
+                NvgCanvas.text(ctx,font,NvgCanvas.trim(option,row.right()-textX-14),textX,row.y()+7,
                     Palette.TEXT,false);
-                if(selected)NvgCanvas.panel(ctx,row.right()-9,row.y()+9,3,3,2,Palette.LAVA);
+                if(selected)NvgCanvas.panel(ctx,row.right()-9,row.y()+9,3,3,2,accent);
             }
         } finally {ctx.disableScissor();}
     }

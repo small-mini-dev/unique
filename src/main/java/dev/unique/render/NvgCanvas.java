@@ -185,29 +185,33 @@ public final class NvgCanvas {
 		});
 	}
 
-	/** Rounded horizontal hue spectrum strip. */
+	/** Rounded vertical hue spectrum strip with pill caps. */
 	public static void hueBar(DrawContext ctx, int x, int y, int w, int h, int radius) {
 		if (w <= 0 || h <= 0) return;
 		int[] stops = {0xFFFF0000, 0xFFFFFF00, 0xFF00FF00, 0xFF00FFFF, 0xFF0000FF, 0xFFFF00FF, 0xFFFF0000};
 		record(ctx, () -> {
 			try (var stack = MemoryStack.stackPush()) {
-				float r = Math.clamp(radius, 0, Math.min(w, h) / 2f);
-				NanoVG.nvgSave(vg);
-				try {
-					NanoVG.nvgIntersectScissor(vg, x, y, w, h);
+				float cap = Math.min(w / 2f, h / 2f);
+				float cx = x + w / 2f;
+				NanoVG.nvgBeginPath(vg);
+				NanoVG.nvgCircle(vg, cx, y + cap, cap);
+				NanoVG.nvgFillColor(vg, color(stops[0], stack));
+				NanoVG.nvgFill(vg);
+				NanoVG.nvgBeginPath(vg);
+				NanoVG.nvgCircle(vg, cx, y + h - cap, cap);
+				NanoVG.nvgFillColor(vg, color(stops[stops.length - 1], stack));
+				NanoVG.nvgFill(vg);
+				float bodyH = Math.max(1f, h - cap * 2f);
+				float seg = bodyH / (stops.length - 1);
+				for (int i = 0; i < stops.length - 1; i++) {
+					float y0 = y + cap + i * seg;
+					float y1 = y0 + seg;
 					var paint = NVGPaint.malloc(stack);
-					float seg = w / (float) (stops.length - 1);
-					for (int i = 0; i < stops.length - 1; i++) {
-						float x0 = x + i * seg;
-						float x1 = x + (i + 1) * seg;
-						NanoVG.nvgLinearGradient(vg, x0, y, x1, y, color(stops[i], stack), color(stops[i + 1], stack), paint);
-						NanoVG.nvgBeginPath(vg);
-						NanoVG.nvgRoundedRect(vg, x, y, w, h, r);
-						NanoVG.nvgFillPaint(vg, paint);
-						NanoVG.nvgFill(vg);
-					}
-				} finally {
-					NanoVG.nvgRestore(vg);
+					NanoVG.nvgLinearGradient(vg, x, y0, x, y1, color(stops[i], stack), color(stops[i + 1], stack), paint);
+					NanoVG.nvgBeginPath(vg);
+					NanoVG.nvgRect(vg, x, y0, w, seg + .8f);
+					NanoVG.nvgFillPaint(vg, paint);
+					NanoVG.nvgFill(vg);
 				}
 			}
 		});
