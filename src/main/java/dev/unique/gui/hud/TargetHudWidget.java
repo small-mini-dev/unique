@@ -1,7 +1,6 @@
 package dev.unique.gui.hud;
 
 import dev.unique.gui.Palette;
-import dev.unique.gui.component.icons.CategoryIcon;
 import dev.unique.render.NvgCanvas;
 import java.util.Locale;
 import net.minecraft.client.MinecraftClient;
@@ -13,10 +12,11 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 
 public final class TargetHudWidget {
-    private static final int WIDTH = 156, HEIGHT = 45, GLASS = 0x60211C2C;
+    private static final int WIDTH = 114, HEIGHT = 46, GLASS = 0xC718121F;
     private static final TargetMemory<LivingEntity> RECENT = new TargetMemory<>(4_000_000_000L);
+    private static final TargetHealthAnimation HEALTH = new TargetHealthAnimation();
+    private static final float[][] TRACK = TargetHealthAnimation.stroke(1);
     private static LivingEntity animated;
-    private static float shownHealth;
     private static long lastFrame;
 
     private TargetHudWidget() {}
@@ -45,6 +45,7 @@ public final class TargetHudWidget {
         RECENT.clear();
         animated = null;
         lastFrame = 0;
+        HEALTH.reset(0);
     }
 
     public static void draw(DrawContext ctx, MinecraftClient client, int width, int height, boolean motion) {
@@ -55,34 +56,67 @@ public final class TargetHudWidget {
         float health = Math.max(0, entity.getHealth()), maximum = Math.max(1, entity.getMaxHealth());
         float fraction = Math.clamp(health / maximum, 0, 1);
         long now = System.nanoTime();
-        if (animated != entity || !motion) shownHealth = fraction;
-        else {
-            double elapsed = Math.clamp((now - lastFrame) / 1_000_000_000.0, 0, .1);
-            shownHealth += (fraction - shownHealth) * (float)(1 - Math.exp(-elapsed / .12));
-        }
+        if (animated != entity) HEALTH.reset(fraction);
+        else HEALTH.update(fraction, (now - lastFrame) / 1_000_000_000.0, motion);
         animated = entity;
         lastFrame = now;
 
-        NvgCanvas.glass(ctx, x, y, WIDTH, HEIGHT, 10, 10, GLASS);
-        NvgCanvas.panel(ctx, x + 7, y + 7, 30, 30, 7, 0x14FFFFFF);
+        var matrices = ctx.getMatrices();
+        matrices.pushMatrix();
+        matrices.translate(x, y);
+        matrices.scale(.5f, .5f);
+        NvgCanvas.glass(ctx, 0, 0, 228, 92, 20, 20, GLASS);
+        NvgCanvas.panel(ctx, 24, 20, 44, 44, 8, 0x14FFFFFF);
         if (entity instanceof AbstractClientPlayerEntity player) {
-            PlayerSkinDrawer.draw(ctx, player.getSkin(), x + 10, y + 10, 24);
+            PlayerSkinDrawer.draw(ctx, player.getSkin(), 24, 20, 44);
         } else {
-            CategoryIcon.LOCK.draw(ctx, x + 14, y + 14, 16, Palette.LAVA);
+            String initial = entity.getDisplayName().getString().strip();
+            initial = initial.isEmpty() ? "?" : initial.substring(0, initial.offsetByCodePoints(0, 1));
+            label(ctx, client, initial, 46 - NvgCanvas.width(Text.literal(initial).formatted(Formatting.BOLD)) * 22 / 17f,
+                29, 22, Palette.TEXT, true);
         }
-
-        int left = x + 45, right = x + WIDTH - 9, barWidth = right - left;
-        String name = NvgCanvas.trim(entity.getDisplayName().getString(), barWidth - 4);
-        NvgCanvas.text(ctx, client.textRenderer, Text.literal(name).formatted(Formatting.BOLD), left, y + 7, Palette.TEXT, false);
-        String distance = String.format(Locale.ROOT, "%.1f m", client.player.distanceTo(entity));
-        NvgCanvas.text(ctx, client.textRenderer, distance, left, y + 21, Palette.DIM, false);
+        int color = fraction <= .2f ? 0xFFFF637C : Palette.LAVA;
+        NvgCanvas.stroke(ctx, 12, 12, 68, 2.5f * 20 / 68, 0x2EF4F1F6, TRACK);
+        NvgCanvas.stroke(ctx, 12, 12, 68, 2.5f * 20 / 68, color, TargetHealthAnimation.stroke(HEALTH.shown()));
+        for (var chip : HEALTH.chips) {
+            float remaining = chip.remaining();
+            int tint = ((int)(remaining * 255) << 24) | ((chip.low ? 0xFF637C : Palette.LAVA) & 0xFFFFFF);
+            matrices.pushMatrix();
+            matrices.translate(12 + chip.x(), 12 + chip.y());
+            matrices.rotate(chip.spin * chip.age * 3);
+            float size = chip.size * (.45f + .55f * remaining);
+            matrices.scale(size / 2, size / 2);
+            NvgCanvas.panel(ctx, -1, -1, 2, 2, 0, tint);
+            matrices.popMatrix();
+        }
+        String name = entity.getDisplayName().getString();
+        while (!name.isEmpty() && NvgCanvas.width(Text.literal(name).formatted(Formatting.BOLD)) * 15 / 8.5f > 120) {
+            name = name.substring(0, name.offsetByCodePoints(name.length(), -1));
+        }
+        label(ctx, client, name, 96, 17, 15, Palette.TEXT, true);
+        String hp = String.format(Locale.ROOT, "%.1f", HEALTH.shown() * maximum);
+        String limit = "/ " + amount(maximum);
+        float limitWidth = NvgCanvas.width(limit) * 11 / 8.5f;
+        float numberSize = Math.min(30, (114 - limitWidth - 6) * 8.5f /
+            Math.max(1, NvgCanvas.width(Text.literal(hp).formatted(Formatting.BOLD))));
+        float numberWidth = NvgCanvas.width(Text.literal(hp).formatted(Formatting.BOLD)) * numberSize / 8.5f;
+        label(ctx, client, hp, 96, 44 + (30 - numberSize), numberSize, Palette.TEXT, true);
+        label(ctx, client, limit, 102 + numberWidth, 47, 11, 0xFFCFC7D6, false);
         float absorption = Math.max(0, entity.getAbsorptionAmount());
-        String hp = amount(health) + (absorption > 0 ? " + " + amount(absorption) : "") + " HP";
-        NvgCanvas.text(ctx, client.textRenderer, hp, right - NvgCanvas.width(hp), y + 21, Palette.TEXT, false);
-        NvgCanvas.panel(ctx, left, y + 34, barWidth, 3, 2, Palette.GLASS_HI);
-        NvgCanvas.panel(ctx, left, y + 34, Math.round(barWidth * shownHealth), 3, 2, Palette.LAVA);
-        if (absorption > 0) NvgCanvas.panel(ctx, left, y + 39,
-            Math.round(barWidth * Math.clamp(absorption / maximum, 0, 1)), 1, 0, 0xFFE6BE75);
+        label(ctx, client, absorption > 0 ? "HP + " + amount(absorption) : "HP", 102 + numberWidth, 61, 9,
+            absorption > 0 ? 0xFFE6BE75 : 0xFFCFC7D6, false);
+        matrices.popMatrix();
+    }
+
+    private static void label(DrawContext ctx, MinecraftClient client, String value, float x, float y,
+                              float size, int color, boolean bold) {
+        var matrices = ctx.getMatrices();
+        matrices.pushMatrix();
+        matrices.translate(x, y);
+        matrices.scale(size / 8.5f, size / 8.5f);
+        NvgCanvas.text(ctx, client.textRenderer, bold ? Text.literal(value).formatted(Formatting.BOLD) : Text.literal(value),
+            0, 0, color, false);
+        matrices.popMatrix();
     }
 
     private static String amount(float value) {

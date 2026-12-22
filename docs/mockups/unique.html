@@ -99,7 +99,7 @@ h2{font-weight:500;color:var(--dim);width:min(1280px,96vw)}
 .lock b:nth-child(3){left:0;bottom:0;border-right:0;border-top:0;border-bottom-left-radius:var(--r-xs)}
 .lock b:nth-child(4){right:0;bottom:0;border-left:0;border-top:0;border-bottom-right-radius:var(--r-xs)}
 /* Target: the open U of the Unique mark becomes the health contour. */
-.target{--target-health:46;--target-echo:46;left:784px;top:374px;width:280px;height:92px;padding:12px;
+.target{--target-health:46;left:784px;top:374px;width:228px;height:92px;padding:12px;
   display:grid;grid-template-columns:68px minmax(0,1fr);gap:16px;align-items:center;
   background:rgba(24,18,31,.78);border-radius:20px;backdrop-filter:blur(20px)}
 .target-portrait{position:relative;width:68px;height:68px}
@@ -109,10 +109,8 @@ h2{font-weight:500;color:var(--dim);width:min(1280px,96vw)}
 .target-monogram{display:none;position:absolute;inset:0;place-items:center;font:700 22px/1 var(--font);color:var(--text)}
 .target-contour{position:absolute;inset:0;width:68px;height:68px;fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
 .target-contour .u-track{stroke:rgba(244,241,246,.18)}
-.target-contour .u-current{stroke:var(--accent);stroke-dasharray:var(--target-health) 100;
-  transition:stroke-dasharray 180ms var(--ease),stroke 180ms var(--ease)}
-.target-contour .u-echo{stroke:rgba(244,241,246,.65);stroke-dasharray:var(--target-echo) 100;opacity:0;transition:opacity 260ms ease-out}
-.target.is-hit .u-echo{opacity:1;transition:none}
+.target-contour .u-current{stroke:var(--accent);stroke-dasharray:var(--target-health) 100}
+.target-debris{position:absolute;inset:0;width:68px;height:68px;overflow:visible;pointer-events:none}
 .target[data-low="true"] .u-current{stroke:#ff637c}
 .target-details{display:grid;gap:7px;min-width:0}
 .target-name{font:700 15px/20px var(--font);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -121,15 +119,14 @@ h2{font-weight:500;color:var(--dim);width:min(1280px,96vw)}
 .target-number{font:700 30px/34px var(--font);letter-spacing:-.045em}
 .target-limit{display:grid;gap:1px;color:#cfc7d6;font-size:11px;line-height:13px}
 .target-unit{font-size:9px;line-height:11px}
-.target-distance{padding-bottom:3px;white-space:nowrap;color:#cfc7d6;font-size:12px;line-height:16px}
 .target[data-preview-state="skin"] .face svg{visibility:hidden}
 .target[data-preview-state="skin"] .target-monogram{display:grid}
-.target[data-preview-state="unavailable"] .u-current,.target[data-preview-state="unavailable"] .u-echo{opacity:0}
+.target[data-preview-state="unavailable"] .u-current{opacity:0}
 .target[data-preview-state="none"]{visibility:hidden}
 .target-lab{width:min(1280px,96vw);display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;padding:12px 0 18px}
 .target-lab label{display:flex;align-items:center;gap:10px}
-.target-lab input{width:160px;accent-color:var(--accent);cursor:pointer}
-.target-lab select,.target-lab button,.target-focus-link{min-height:36px;border-radius:8px;padding:8px 12px;
+.target-lab input{width:160px;min-height:44px;accent-color:var(--accent);cursor:pointer}
+.target-lab select,.target-lab button,.target-focus-link{min-height:44px;border-radius:8px;padding:8px 12px;
   border:0;background:#292330;color:var(--text);font:500 13px/18px var(--font);cursor:pointer}
 .target-lab button:hover,.target-focus-link:hover{background:#403648}
 .target-lab button:active{background:#51415a}
@@ -453,20 +450,19 @@ h2{font-weight:500;color:var(--dim);width:min(1280px,96vw)}
 
   <div class="lock"><b></b><b></b><b></b><b></b></div>
   <div class="dmg n"><svg class="px" style="width:14px;height:14px"><use href="#px-apple"/></svg>−2.5</div>
-  <div class="glass target" id="target-concept" role="group" aria-label="Target Mirelle_, 9.2 of 20 HP, 2.0 metres" data-preview-state="target" data-low="false">
+  <div class="glass target" id="target-concept" role="group" aria-label="Target Mirelle_, 9.2 of 20 HP" data-preview-state="target" data-low="false">
     <div class="target-portrait" aria-hidden="true">
       <span class="face"><svg viewBox="0 0 8 8" width="44" height="44" shape-rendering="crispEdges"><rect width="8" height="8" fill="#6b4a32"/><rect width="8" height="2" fill="#3b2617"/><rect y="2" width="1" height="1" fill="#3b2617"/><rect x="7" y="2" width="1" height="1" fill="#3b2617"/><rect x="1" y="3" width="2" height="1" fill="#fff"/><rect x="5" y="3" width="2" height="1" fill="#fff"/><rect x="2" y="3" width="1" height="1" fill="#3c5aa6"/><rect x="5" y="3" width="1" height="1" fill="#3c5aa6"/><rect x="3" y="5" width="2" height="1" fill="#4a2f1e"/></svg><span class="target-monogram">M</span></span>
       <svg class="target-contour" viewBox="0 0 68 68" width="68" height="68">
         <path class="u-track" d="M4 5V44Q4 64 24 64H44Q64 64 64 44V5" pathLength="100"/>
-        <path class="u-echo" d="M4 5V44Q4 64 24 64H44Q64 64 64 44V5" pathLength="100"/>
         <path class="u-current" d="M4 5V44Q4 64 24 64H44Q64 64 64 44V5" pathLength="100"/>
       </svg>
+      <svg class="target-debris" viewBox="0 0 68 68" aria-hidden="true"></svg>
     </div>
     <div class="target-details">
       <b class="target-name">Mirelle_</b>
       <div class="target-reading">
         <span class="target-vitals n"><strong class="target-number" id="target-number">9.2</strong><span class="target-limit"><span>/ 20</span><span class="target-unit">HP</span></span></span>
-        <span class="target-distance n">2.0 m</span>
       </div>
     </div>
   </div>
@@ -909,7 +905,7 @@ if (configList) {
   showActiveConfig();
 }
 
-// Reference-only controls. The game will supply these values when this concept is implemented.
+// Reference-only controls; the native widget receives health from the tracked entity.
 (() => {
   const card = document.getElementById('target-concept');
   const lab = document.getElementById('target-lab');
@@ -920,41 +916,98 @@ if (configList) {
   const state = document.getElementById('target-state');
   const hit = document.getElementById('target-hit');
   const status = document.getElementById('target-preview-status');
-  let previous = Number(health.value), echoTimer;
+  const contour = card.querySelector('.u-current');
+  const debris = card.querySelector('.target-debris');
+  const pathLength = contour.getTotalLength();
+  const preference = matchMedia('(prefers-reduced-motion: reduce)');
+  const reduced = () => preference.matches || document.documentElement.classList.contains('reduce-motion');
+  let shown = Number(health.value), start = shown, goal = shown, started = 0;
+  let frame = 0, last = 0, remainder = 0, particles = [];
+  function clearParticles() { particles = []; debris.replaceChildren(); remainder = 0; }
+  function paint() {
+    const known = state.value === 'target' || state.value === 'skin';
+    card.style.setProperty('--target-health', shown / 20 * 100);
+    number.textContent = known ? shown.toFixed(1) : '?';
+  }
+  function emit(from, to) {
+    const lost = (from - to) / 20 * pathLength;
+    if (lost <= 0) return;
+    let distance = 1.6 - remainder;
+    while (distance <= lost && particles.length < 64) {
+      const position = from / 20 * pathLength - distance;
+      const p = contour.getPointAtLength(position);
+      const a = contour.getPointAtLength(Math.max(0, position - .3));
+      const b = contour.getPointAtLength(Math.min(pathLength, position + .3));
+      const dx = b.x - a.x, dy = b.y - a.y, length = Math.hypot(dx, dy) || 1;
+      const speed = 6 + Math.random() * 10, size = 1.2 + Math.random() * 1.4;
+      const node = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+      node.setAttribute('x', -size / 2); node.setAttribute('y', -size / 2);
+      node.setAttribute('width', size); node.setAttribute('height', size);
+      node.setAttribute('fill', position / pathLength <= .2 ? '#ff637c' : '#ff8f4a');
+      debris.append(node);
+      particles.push({node, x:p.x, y:p.y, vx:-dy / length * speed + Math.random() * 6 - 3,
+        vy:dx / length * speed - 3, age:0, life:.38 + Math.random() * .32, spin:Math.random() * 2 - 1});
+      distance += 1.6;
+    }
+    remainder = (remainder + lost) % 1.6;
+  }
+  function animate(now) {
+    frame = 0;
+    if (reduced() || document.hidden) { settle(); return; }
+    const dt = Math.min(.1, Math.max(0, (now - last) / 1000)); last = now;
+    const before = shown, t = Math.min(1, (now - started) / 450);
+    shown = t >= 1 ? goal : start + (goal - start) * (1 - (1 - t) ** 3);
+    for (const p of particles) p.age += dt;
+    emit(before, shown);
+    particles = particles.filter(p => {
+      const remaining = 1 - p.age / p.life;
+      if (remaining <= 0) { p.node.remove(); return false; }
+      p.node.setAttribute('transform', `translate(${p.x + p.vx * p.age} ${p.y + p.vy * p.age + 35 * p.age ** 2}) rotate(${p.spin * p.age * 172}) scale(${.45 + .55 * remaining})`);
+      p.node.setAttribute('opacity', remaining);
+      return true;
+    });
+    paint();
+    if (t < 1 || particles.length) frame = requestAnimationFrame(animate);
+    else card.classList.remove('is-hit');
+  }
+  function settle() {
+    cancelAnimationFrame(frame); frame = 0;
+    shown = start = goal = Number(health.value);
+    clearParticles(); card.classList.remove('is-hit'); paint();
+  }
   const descriptions = {
     target: 'Design preview. Sample target and values from the existing reference.',
     skin: 'Skin loading: a monogram keeps the portrait space reserved.',
     unavailable: 'Health unavailable: the card does not invent an HP value.',
     none: 'No target: the HUD card is hidden.'
   };
-  function update() {
+  function update(immediate = false) {
     const value = Number(health.value);
     const known = state.value === 'target' || state.value === 'skin';
-    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('reduce-motion');
-    clearTimeout(echoTimer);
-    card.classList.remove('is-hit');
-    if (known && value < previous && !reduced) {
-      card.style.setProperty('--target-echo', previous / 20 * 100);
-      card.classList.add('is-hit');
-      echoTimer = setTimeout(() => card.classList.remove('is-hit'), 320);
-    }
-    card.style.setProperty('--target-health', value / 20 * 100);
     card.dataset.previewState = state.value;
     card.dataset.low = String(known && value <= 4);
-    number.textContent = known ? value.toFixed(1) : '?';
     output.value = `${value.toFixed(1)} / 20`;
-    card.setAttribute('aria-label', known ? `Target Mirelle_, ${value.toFixed(1)} of 20 HP, 2.0 metres` : `Target Mirelle_, health unavailable, 2.0 metres`);
+    card.setAttribute('aria-label', known ? `Target Mirelle_, ${value.toFixed(1)} of 20 HP` : 'Target Mirelle_, health unavailable');
     if (state.value === 'none') card.setAttribute('aria-hidden', 'true');
     else card.removeAttribute('aria-hidden');
     health.disabled = !known;
     hit.disabled = !known || value <= 0;
     status.textContent = descriptions[state.value];
-    previous = value;
+    if (immediate || !known || reduced()) { settle(); return; }
+    if (value !== goal) {
+      start = shown; goal = value; started = last = performance.now(); remainder = 0;
+      card.classList.toggle('is-hit', goal < start);
+      if (!frame) frame = requestAnimationFrame(animate);
+    }
+    paint();
   }
-  health.addEventListener('input', update);
-  state.addEventListener('change', update);
+  health.addEventListener('input', () => update());
+  state.addEventListener('change', () => update(true));
   hit.addEventListener('click', () => { health.value = Math.max(0, Number(health.value) - 4); update(); });
-  document.getElementById('target-reset').addEventListener('click', () => { state.value = 'target'; health.value = '9.2'; previous = 9.2; update(); });
+  document.getElementById('target-reset').addEventListener('click', () => { state.value = 'target'; health.value = '9.2'; update(true); });
+  preference.addEventListener('change', () => { if (reduced()) settle(); });
+  new MutationObserver(() => { if (reduced()) settle(); }).observe(document.documentElement, {attributes:true,attributeFilter:['class']});
+  document.addEventListener('visibilitychange', () => { if (document.hidden) settle(); });
   if (new URLSearchParams(location.search).get('target') === 'focus') {
     document.documentElement.classList.add('target-focus');
     const host = card.closest('.fit');
@@ -964,7 +1017,7 @@ if (configList) {
     document.querySelector('.target-focus-link').textContent = 'In HUD';
     fitAll();
   }
-  update();
+  update(true);
 })();
 const pick=new URLSearchParams(location.search).get('cat');if(pick)[...document.querySelectorAll('.cat')].find(c=>c.textContent.trim().startsWith(pick))?.click();
 </script>

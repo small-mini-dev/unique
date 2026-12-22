@@ -47,7 +47,7 @@ Mockup CSS `docs/mockups/unique.html` (`:root`) and Java `src/main/java/dev/uniq
 - Module list: small dark pills, name plus the module glyph in orange, they slide in from the right.
 - Minimap: a round frosted surface with faint terrain, cardinal labels, a player arrow, waypoint and last target.
 - Effects: potion sprite inside a ring that drains with the time left; the last 10 seconds pulse.
-- Target card: the player's head on the left (pixel face), name, HP as "9.2 / 20", an HP bar with a white trail that shows the last hit, and their armor as sprites. No distance, no combo. The head flashes red and shakes 2 px on a hit.
+- Target card: 228×92 reference pixels. A player's real pixel head sits inside an open U health contour, echoing Unique's mark. Name and large current HP sit beside the maximum and HP unit. No distance. Health changes ease for 450 ms; lost contour segments crumble into small square chips that fall, shrink and fade within 700 ms. Healing grows the contour without debris; reduced motion resolves immediately. Orange remaining health, warning pink below 20%. One dark translucent surface with local blur preserves readability over the world.
 - Damage number: rises and fades above the target.
 - Held item: sprite slot, name, durability bar. Armor: four sprite slots with durability lines; a piece under 10% gets a pulsing red outline.
 - Inventory: 9x3 grid of sprite slots, bottom right. The 134.4 × 48 px panel is 40% of the original width and height.
