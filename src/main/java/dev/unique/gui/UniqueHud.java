@@ -125,7 +125,7 @@ public final class UniqueHud {
 		String time = (Math.floorDiv(ticks, 24000L) + 1) + " · " + twoDigits(minutes / 60) + ":" + twoDigits(minutes % 60);
 		biome = NvgCanvas.trim(biome, 115);
 		int length = Math.max(NvgCanvas.width(coords), Math.max(NvgCanvas.width(biome), NvgCanvas.width(time)));
-		NvgCanvas.glass(ctx, x, y, length + 40, 42, 10, 10, GLASS);
+		NvgCanvas.glass(ctx, x, y, length + 40, 42, 10, HudWidgets.blurRadius(), HudWidgets.glassTint());
 		line(ctx, client, x, y + 5, "XYZ", coords);
 		line(ctx, client, x, y + 17, "Biome", biome);
 		line(ctx, client, x, y + 29, "Day", time);
@@ -157,8 +157,9 @@ public final class UniqueHud {
 		int length = 27 + labelWidth + (ping >= 0 ? 17 + NvgCanvas.width(pingText) : 0)
 			+ (serverName.isEmpty() ? 0 : (ping >= 0 ? 11 : 7) + NvgCanvas.width(serverName));
 		int x = width - EDGE - length;
-		int background = (int) Math.round(watermark.backgroundOpacity() * 96) << 24 | 0x211C2C;
-		NvgCanvas.glass(ctx, x, y, length, 18, 9, 10, background);
+		int glass = HudWidgets.glassTint();
+		int background = (int) Math.round(watermark.backgroundOpacity() * (glass >>> 24)) << 24 | (glass & 0xFFFFFF);
+		NvgCanvas.glass(ctx, x, y, length, 18, 9, HudWidgets.blurRadius(), background);
 		NvgCanvas.panel(ctx, x + 2, y + 2, 14, 14, 7, Palette.LAVA);
 		Glass.logo(ctx, client, x + 5, y + 5, 8);
 		int at = x + 21;
@@ -195,7 +196,9 @@ public final class UniqueHud {
 			double remaining = (1 - t) * (1 - t) * (1 - t);
 			int len = entry.width + 19, x = w - EDGE - len + (int) Math.round(remaining * 6);
 			int alpha = (int) Math.round((1 - remaining) * 255);
-			NvgCanvas.glass(ctx, x, y, len, 14, 7, 10, ((alpha * 96 / 255) << 24) | 0x211C2C);
+			int glass = HudWidgets.glassTint();
+			int maxAlpha = Math.max(0x14, glass >>> 24);
+			NvgCanvas.glass(ctx, x, y, len, 14, 7, HudWidgets.blurRadius(), ((alpha * maxAlpha / 255) << 24) | (glass & 0xFFFFFF));
 			NvgCanvas.text(ctx, client.textRenderer, entry.module.name(), x + 6, y + 3, (alpha << 24) | 0xF4F1F6, false);
 			NvgCanvas.panel(ctx, x + len - 8, y + 5, 4, 4, 2, (alpha << 24) | (Palette.LAVA & 0xFFFFFF));
 			y += 16;
@@ -217,7 +220,7 @@ public final class UniqueHud {
 	private static void compass(DrawContext ctx, MinecraftClient client, int x, int y, int w, Checkpoints.Point point, boolean preview) {
 		if (w < 38 || client.player == null) return;
 		if (preview) NvgCanvas.panel(ctx, x, y, w, 18, 9, 0x28FFFFFF);
-		else NvgCanvas.glass(ctx, x, y, w, 18, 9, 8, GLASS);
+		else NvgCanvas.glass(ctx, x, y, w, 18, 9, HudWidgets.blurRadius(), HudWidgets.glassTint());
 		double yaw = HudGeometry.relative(client.player.getYaw(), 0);
 		int center = (int) Math.round(yaw / 45);
 		for (int i = -4; i <= 4; i++) {
