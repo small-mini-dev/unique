@@ -205,16 +205,16 @@ public final class OverlayScreen extends Screen {
 	private Box themeBox() {
 		var options = ModuleManager.get(InterfaceOptions.class);
 		String val = options == null ? "Original" : options.theme.get();
-		int w = Math.clamp(NvgCanvas.width("Theme") + NvgCanvas.width(val) + 38, 90, Math.max(90, paneWidth() - 62));
-		return new Box(paneX(), layout.bottom() - ROW, w, ROW);
+		int w = Math.clamp(NvgCanvas.width("Theme") + NvgCanvas.width(val) + 42, 90, Math.max(90, paneWidth() - 62));
+		return new Box(paneX(), layout.bottom() - 21, w, 21);
 	}
 	private Box customThemeBox() {
 		int w = Math.min(paneWidth(), NvgCanvas.width("Custom") + 24);
-		return new Box(themeBox().right() + 6, layout.bottom() - ROW, w, ROW);
+		return new Box(themeBox().right() + 6, layout.bottom() - 21, w, 21);
 	}
-	private Box optionsBox() { return new Box(contentX(), contentY(), Math.min(contentWidth(), NvgCanvas.width("Minecraft options") + 16), ROW); }
+	private Box optionsBox() { return new Box(contentX(), contentY(), Math.min(contentWidth(), NvgCanvas.width("Minecraft options") + 16), 21); }
 	private Box choiceArea() {return new Box(layout.x()+layout.rail()+4,layout.innerTop(),layout.w()-layout.rail()-8,layout.y()+layout.h()-6-layout.innerTop());}
-	private Box miscBox() { return new Box(contentX(), contentY(), Math.min(contentWidth(), NvgCanvas.width("Reduced motion") + 38), ROW); }
+	private Box miscBox() { return new Box(contentX(), contentY(), Math.min(contentWidth(), NvgCanvas.width("Reduced motion") + 38), 21); }
 
 	private void renderMisc(DrawContext ctx, int mx, int my) {
 		InterfaceOptions options = ModuleManager.get(InterfaceOptions.class);
@@ -223,10 +223,10 @@ public final class OverlayScreen extends Screen {
 		boolean hot = box.contains(mx, my);
 		UiState state = new UiState(hot, hot && actionPress.holds("misc"), false, false);
 		atScale(ctx, box, actionMotion.update(state, InterfaceOptions.reducedMotion(), System.nanoTime()), () -> {
-			if (hot) NvgCanvas.glass(ctx, box.x(), box.y(), box.w(), box.h(), 10, 12.5f, 0x78211C2C, .5f);
-			label(ctx, "Reduced motion", box.x() + 6, box.y() + 7, hot ? Glass.TEXT : DIM, false, box.w() - 36);
+			if (hot) NvgCanvas.glass(ctx, box.x(), box.y(), box.w(), box.h(), 8, 12.5f, 0x48211C2C, .65f);
+			label(ctx, "Reduced motion", box.x() + 6, box.y() + 6, hot ? Glass.TEXT : DIM, false, box.w() - 36);
 			boolean on = options.reduceMotion.on();
-			Controls.toggle(ctx, box.right() - 29, box.y() + 6, 23, 13, on, state);
+			Controls.toggle(ctx, box.right() - 29, box.y() + 4, 23, 13, on, state);
 		});
 	}
 
@@ -350,10 +350,10 @@ public final class OverlayScreen extends Screen {
 		int y = contentY();
 		var bind = selected.bind();
 		String key = listening ? "Press a key" : (bind.isBound() ? keyName(bind.key()) : "None") + " / " + bind.mode().name().toLowerCase(Locale.ROOT);
-		int bindW = Math.min(paneWidth(), NvgCanvas.width("Bind") + NvgCanvas.width(key) + 20);
-		Box bindBox = new Box(paneX(), y, bindW, ROW);
+		int bindW = Math.min(paneWidth(), NvgCanvas.width("Bind") + NvgCanvas.width(key) + 22);
+		Box bindBox = new Box(paneX(), y + 2, bindW, 21);
 		boolean bindHot = !choices.active() && !colorPicker.active() && bindBox.contains(mx, my);
-		if (bindHot) NvgCanvas.glass(ctx, bindBox.x(), bindBox.y(), bindBox.w(), bindBox.h(), 10, 12.5f, 0x78211C2C, .5f);
+		if (bindHot) NvgCanvas.glass(ctx, bindBox.x(), bindBox.y(), bindBox.w(), bindBox.h(), 8, 12.5f, 0x48211C2C, .65f);
 		pair(ctx, bindBox, "Bind", key, listening);
 		List<Setting<?>> visible = selected.settings().stream().filter(Setting::isVisible).toList();
 		settingsScroll = Math.min(settingsScroll, Math.max(0, visible.size() - visibleSettings()));
@@ -362,42 +362,42 @@ public final class OverlayScreen extends Screen {
 		for (int i = settingsScroll; i < visible.size() && i < settingsScroll + visibleSettings(); i++) {
 			Setting<?> setting = visible.get(i);
 			int sy = y + ROW * (i - settingsScroll + 1);
-			Box box = settingBox(setting, sy);
+			Box box = settingBox(setting, sy + 2);
 			boolean hot = !choices.active() && !colorPicker.active() && box.contains(mx, my);
 			boolean focused = keyboardSettingsFocus && settingsFocus == i;
 			UiState rowState = new UiState(hot, hot && pressedSetting == setting, focused, false);
 			float scale = settingMotion.computeIfAbsent(setting, unused -> new ButtonMotion()).update(rowState, reduced, now);
 			atScale(ctx, box, scale, () -> {
 				if (setting instanceof NumberSetting number) {
-					if (hot || focused) NvgCanvas.glass(ctx, box.x(), box.y(), box.w(), box.h(), 10, 12.5f, 0x78211C2C, .5f);
+					if (hot || focused) NvgCanvas.glass(ctx, box.x(), box.y(), box.w(), box.h(), 8, 12.5f, 0x48211C2C, .65f);
 					int trackWidth = 54;
 					boolean showVal = hot || dragging == number || focused;
 					String val = showVal ? String.format(Locale.ROOT, "%.1f", number.get()) : "";
 					int valW = showVal ? Math.round(NvgCanvas.width(val) * .85f) + 6 : 0;
-					label(ctx, setting.name(), box.x() + 6, sy + 7, hot || focused ? Glass.TEXT : DIM, false, box.w() - trackWidth - valW - 18, .9f);
+					label(ctx, setting.name(), box.x() + 6, box.y() + 6, hot || focused ? Glass.TEXT : DIM, false, box.w() - trackWidth - valW - 18, .9f);
 					if (showVal) {
-						label(ctx, val, box.right() - trackWidth - valW - 4, sy + 8, Glass.TEXT, false, valW, .85f);
+						label(ctx, val, box.right() - trackWidth - valW - 4, box.y() + 7, Glass.TEXT, false, valW, .85f);
 					}
 					float shownFrac = sliderMotion.computeIfAbsent(number, n -> new Transition(90_000_000L, (float) n.fraction()))
 						.update((float) number.fraction(), reduced, now);
-					Controls.slider(ctx, box.right() - trackWidth - 6, sy + 11, trackWidth, 3, shownFrac,
+					Controls.slider(ctx, box.right() - trackWidth - 6, box.y() + 9, trackWidth, 3, shownFrac,
 						new UiState(hot, dragging == number, false, false));
 				} else if (setting instanceof BoolSetting bool) {
-					if (hot || focused) NvgCanvas.glass(ctx, box.x(), box.y(), box.w(), box.h(), 10, 12.5f, 0x78211C2C, .5f);
-					label(ctx, setting.name(), box.x() + 6, sy + 7, hot || focused ? Glass.TEXT : DIM, false, box.w() - 36);
-					Controls.toggle(ctx, box.right() - 29, sy + 6, 23, 13, bool.on(),
+					if (hot || focused) NvgCanvas.glass(ctx, box.x(), box.y(), box.w(), box.h(), 8, 12.5f, 0x48211C2C, .65f);
+					label(ctx, setting.name(), box.x() + 6, box.y() + 6, hot || focused ? Glass.TEXT : DIM, false, box.w() - 36);
+					Controls.toggle(ctx, box.right() - 29, box.y() + 4, 23, 13, bool.on(),
 						new UiState(hot, false, false, false));
 				} else if (setting instanceof ColorSetting color) {
-					if (hot || focused) NvgCanvas.glass(ctx, box.x(), box.y(), box.w(), box.h(), 10, 12.5f, 0x78211C2C, .5f);
-					label(ctx, setting.name(), box.x() + 6, sy + 7, hot || focused ? Glass.TEXT : DIM, false, box.w() - 24);
-					Controls.colorSwatch(ctx, box.right() - 10, sy + 12, 9, color.argb() | 0xFF000000);
+					if (hot || focused) NvgCanvas.glass(ctx, box.x(), box.y(), box.w(), box.h(), 8, 12.5f, 0x48211C2C, .65f);
+					label(ctx, setting.name(), box.x() + 6, box.y() + 6, hot || focused ? Glass.TEXT : DIM, false, box.w() - 24);
+					Controls.colorSwatch(ctx, box.right() - 10, box.y() + 10, 9, color.argb() | 0xFF000000);
 				} else if (setting instanceof ModeSetting mode) {
 					ChoiceList.anchor(ctx, textRenderer, box, setting.name(), mode.get(), hot || focused);
 				} else {
-					if (hot || focused) NvgCanvas.glass(ctx, box.x(), box.y(), box.w(), box.h(), 10, 12.5f, 0x78211C2C, .5f);
+					if (hot || focused) NvgCanvas.glass(ctx, box.x(), box.y(), box.w(), box.h(), 8, 12.5f, 0x48211C2C, .65f);
 					pair(ctx, box, setting.name(), String.valueOf(setting.get()), false);
 				}
-				if (focused) NvgCanvas.roundedOutline(ctx, box.x(), box.y(), box.w(), box.h(), 10, 1, Palette.FOCUS);
+				if (focused) NvgCanvas.roundedOutline(ctx, box.x(), box.y(), box.w(), box.h(), 8, 1, Palette.FOCUS);
 			});
 		}
 		drawScrollbar(ctx, paneX() + paneWidth() + 3, y + ROW, visibleSettings() * ROW, visible.size(), visibleSettings(), settingsScroll);
@@ -407,10 +407,10 @@ public final class OverlayScreen extends Screen {
 		int w;
 		if (setting instanceof BoolSetting) w = NvgCanvas.width(setting.name()) + 40;
 		else if (setting instanceof ColorSetting) w = NvgCanvas.width(setting.name()) + 28;
-		else if (setting instanceof ModeSetting mode) w = NvgCanvas.width(setting.name()) + NvgCanvas.width(mode.get()) + 30;
-		else if (setting instanceof NumberSetting) return new Box(paneX(), sy, paneWidth(), ROW);
-		else w = NvgCanvas.width(setting.name()) + NvgCanvas.width(String.valueOf(setting.get())) + 20;
-		return new Box(paneX(), sy, Math.clamp(w, 48, paneWidth()), ROW);
+		else if (setting instanceof ModeSetting mode) w = NvgCanvas.width(setting.name()) + NvgCanvas.width(mode.get()) + 40;
+		else if (setting instanceof NumberSetting) return new Box(paneX(), sy, paneWidth(), 21);
+		else w = NvgCanvas.width(setting.name()) + NvgCanvas.width(String.valueOf(setting.get())) + 24;
+		return new Box(paneX(), sy, Math.clamp(w, 48, paneWidth()), 21);
 	}
 
 	private int visibleSettings() { return Math.max(0, (layout.bottom() - contentY()) / ROW - 1); }
@@ -482,10 +482,10 @@ public final class OverlayScreen extends Screen {
 				boolean hotCustom = !choices.active() && custom.contains(mx, my);
 				float customScale = actionMotion.update(new UiState(hotCustom, false, options.theme.is("Custom"), false), InterfaceOptions.reducedMotion(), System.nanoTime());
 				atScale(ctx, custom, customScale, () -> {
-					NvgCanvas.glass(ctx, custom.x(), custom.y(), custom.w(), custom.h(), 10, 12.5f,
-						hotCustom || options.theme.is("Custom") ? 0x78211C2C : 0x48211C2C, .5f);
+					NvgCanvas.glass(ctx, custom.x(), custom.y(), custom.w(), custom.h(), 8, 12.5f,
+						hotCustom || options.theme.is("Custom") ? 0x48211C2C : 0x28211C2C, .65f);
 					Controls.colorSwatch(ctx, custom.x() + 10, custom.y() + custom.h() / 2, 7, options.customAccent.argb() | 0xFF000000);
-					label(ctx, "Custom", custom.x() + 18, custom.y() + 8, hotCustom || options.theme.is("Custom") ? Glass.TEXT : DIM, options.theme.is("Custom"), custom.w() - 22);
+					label(ctx, "Custom", custom.x() + 18, custom.y() + 6, hotCustom || options.theme.is("Custom") ? Glass.TEXT : DIM, options.theme.is("Custom"), custom.w() - 22);
 				});
 			}
 		} else {
@@ -627,9 +627,9 @@ public final class OverlayScreen extends Screen {
 			Glass.panel(ctx, box.x(), box.y(), box.w(), box.h(), 10, Palette.LAVA);
 			Glass.panel(ctx, box.x() + 1, box.y() + 1, box.w() - 2, box.h() - 2, 9, 0xFF271C28);
 		} else if (selected || hovered) {
-			NvgCanvas.glass(ctx, box.x(), box.y(), box.w(), box.h(), 10, 12.5f, 0x78211C2C, .5f);
+			NvgCanvas.glass(ctx, box.x(), box.y(), box.w(), box.h(), 8, 12.5f, 0x48211C2C, .65f);
 		} else {
-			NvgCanvas.glass(ctx, box.x(), box.y(), box.w(), box.h(), 10, 12.5f, collection() ? 0x38211C2C : 0x50211C2C, .5f);
+			NvgCanvas.glass(ctx, box.x(), box.y(), box.w(), box.h(), 8, 12.5f, collection() ? 0x24211C2C : 0x30211C2C, .65f);
 		}
 		int y = box.y() + (box.h() - 9) / 2;
 		int tw = Math.min(box.w() / 2, NvgCanvas.width(trailing));
@@ -654,8 +654,8 @@ public final class OverlayScreen extends Screen {
 		int maxValue = Math.max(18, box.w() * 48 / 100);
 		String right = NvgCanvas.trim(value, maxValue);
 		int x = box.right() - NvgCanvas.width(right) - 6;
-		label(ctx, name, box.x() + 6, box.y() + 7, DIM, false, x - box.x() - 12);
-		label(ctx, right, x, box.y() + 7, active ? Palette.LAVA : DIM, false, maxValue);
+		label(ctx, name, box.x() + 6, box.y() + (box.h() - 9) / 2, DIM, false, x - box.x() - 12);
+		label(ctx, right, x, box.y() + (box.h() - 9) / 2, active ? Palette.LAVA : DIM, false, maxValue);
 	}
 
 	private void title(DrawContext ctx, String value, int x, int y, int maxWidth) {
