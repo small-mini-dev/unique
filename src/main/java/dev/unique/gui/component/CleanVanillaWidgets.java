@@ -138,7 +138,7 @@ public final class CleanVanillaWidgets {
 	private static void drawGlass(DrawContext ctx, int x, int y, int w, int h, int r, int tint) {
 		var client = MinecraftClient.getInstance();
 		if (client.world != null) {
-			NvgCanvas.glass(ctx, x, y, w, h, r, 10f, tint, .45f);
+			NvgCanvas.panel(ctx, x, y, w, h, r, tint);
 		} else {
 			int glId = VideoBackground.blurGlId();
 			if (glId > 0) NvgCanvas.blurredBackdrop(ctx, x, y, w, h, r, glId, VideoBackground.BLUR_W, VideoBackground.BLUR_H, tint, .55f);
