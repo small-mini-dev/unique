@@ -30,33 +30,34 @@ public final class CleanVanillaWidgets {
 		if (w <= 0 || h <= 0) return;
 		boolean focused = field.isFocused();
 		boolean hot = field.active && field.isHovered();
-		int tint = !field.active ? 0x2614121C : focused ? 0x621A1622 : hot ? 0x521A1622 : 0x3C16131E;
+		int tint = !field.active ? 0x2E16131E : focused ? 0x70262132 : hot ? 0x60201C2A : 0x481A1624;
+		int r = Math.min(8, h / 3);
 		withFrame(ctx, () -> {
-			NvgCanvas.glass(ctx, x, y, w, h, Math.min(8, h / 3), 10f, tint, .45f);
-			if (focused) NvgCanvas.roundedOutline(ctx, x, y, w, h, Math.min(8, h / 3), 1, Palette.LAVA);
+			NvgCanvas.glass(ctx, x, y, w, h, r, 10f, tint, .45f);
+			NvgCanvas.roundedOutline(ctx, x, y, w, h, r, 1, focused ? 0x55FFFFFF : 0x24FFFFFF);
 		});
 	}
 
 	public static void renderListBg(DrawContext ctx, int x, int y, int w, int h) {
 		if (w <= 0 || h <= 0) return;
-		withFrame(ctx, () -> NvgCanvas.panel(ctx, x, y, w, h, 0, 0x28080912));
+		withFrame(ctx, () -> NvgCanvas.panel(ctx, x, y, w, h, 0, 0x18080912));
 	}
 
 	public static void renderSelection(DrawContext ctx, int x, int y, int w, int h, boolean focused) {
 		if (w <= 0 || h <= 0) return;
 		withFrame(ctx, () -> {
-			NvgCanvas.glass(ctx, x, y, w, h, 8, 10f, 0x581A1622, .45f);
-			NvgCanvas.roundedOutline(ctx, x, y, w, h, 8, 1, focused ? Palette.LAVA : 0x44F4F1F6);
+			NvgCanvas.glass(ctx, x, y, w, h, 8, 10f, 0x62242030, .45f);
+			NvgCanvas.roundedOutline(ctx, x, y, w, h, 8, 1, focused ? 0x55FFFFFF : 0x30FFFFFF);
 		});
 	}
 
 	public static void renderEntryHover(DrawContext ctx, int x, int y, int w, int h) {
 		if (w <= 0 || h <= 0) return;
-		withFrame(ctx, () -> NvgCanvas.glass(ctx, x - 3, y - 2, w + 6, h + 4, 8, 8f, 0x3C1A1622, .45f));
+		withFrame(ctx, () -> NvgCanvas.glass(ctx, x - 3, y - 2, w + 6, h + 4, 8, 8f, 0x421E1A28, .45f));
 	}
 
 	public static void roundEntryIcon(DrawContext ctx, int x, int y, int size) {
-		withFrame(ctx, () -> NvgCanvas.roundedOutline(ctx, x - 1, y - 1, size + 2, size + 2, 6, 2, 0xCC12101A));
+		withFrame(ctx, () -> NvgCanvas.roundedOutline(ctx, x, y, size, size, 5, 1, 0x38FFFFFF));
 	}
 
 	public static void renderScrollbar(DrawContext ctx, int x, int trackY, int trackH, int thumbY, int thumbH, boolean hot) {
@@ -89,8 +90,9 @@ public final class CleanVanillaWidgets {
 		float scale = MOTIONS.computeIfAbsent(widget, unused -> new ButtonMotion())
 			.update(state, InterfaceOptions.reducedMotion(), System.nanoTime());
 		int r = Math.min(8, Math.max(3, h / 3));
-		int tint = !widget.active ? 0x2614121C : hot ? 0x681A1622 : 0x4216131E;
-		int textColor = !widget.active ? 0x66F4F1F6 : hot || focus ? 0xFFF4F1F6 : 0xC8F4F1F6;
+		int tint = !widget.active ? 0x3216131E : hot ? 0x76262132 : 0x541D1927;
+		int border = !widget.active ? 0x16FFFFFF : focus ? Palette.LAVA : hot ? 0x44FFFFFF : 0x24FFFFFF;
+		int textColor = !widget.active ? 0x66F4F1F6 : hot || focus ? 0xFFF4F1F6 : 0xD6F4F1F6;
 
 		withFrame(ctx, () -> {
 			var matrices = ctx.getMatrices();
@@ -99,7 +101,7 @@ public final class CleanVanillaWidgets {
 				float cx = x + w / 2f, cy = y + h / 2f;
 				matrices.translate(cx, cy).scale(scale).translate(-cx, -cy);
 				NvgCanvas.glass(ctx, x, y, w, h, r, 10f, tint, .45f);
-				if (focus) NvgCanvas.roundedOutline(ctx, x - 1, y - 1, w + 2, h + 2, r + 1, 1, Palette.LAVA);
+				NvgCanvas.roundedOutline(ctx, x, y, w, h, r, 1, border);
 				String label = NvgCanvas.trim(widget.getMessage().getString(), Math.max(12, w - 12));
 				if (sliderValue >= 0) {
 					NvgCanvas.centeredText(ctx, client.textRenderer, label, x + w / 2, y + Math.max(2, (h - 13) / 2), textColor);

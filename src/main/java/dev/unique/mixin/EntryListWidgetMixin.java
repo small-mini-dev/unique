@@ -19,6 +19,11 @@ public abstract class EntryListWidgetMixin {
 		ci.cancel();
 	}
 
+	@Inject(method = "drawHeaderAndFooterSeparators", at = @At("HEAD"), cancellable = true)
+	private void unique$hideSeparators(DrawContext ctx, CallbackInfo ci) {
+		ci.cancel();
+	}
+
 	@Inject(method = "drawSelectionHighlight", at = @At("HEAD"), cancellable = true)
 	private void unique$drawSelection(DrawContext ctx, @Coerce Widget entry, int color, CallbackInfo ci) {
 		EntryListWidget<?> self = (EntryListWidget<?>) (Object) this;

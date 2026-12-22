@@ -3,6 +3,8 @@ package dev.unique.mixin;
 import dev.unique.gui.OverlayScreen;
 import dev.unique.gui.UniqueTitleScreen;
 import dev.unique.gui.title.TitleScene;
+import dev.unique.gui.title.VideoBackground;
+import dev.unique.module.impl.misc.InterfaceOptions;
 import dev.unique.render.NvgCanvas;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
@@ -24,11 +26,17 @@ public abstract class ScreenMixin {
 		if (self instanceof UniqueTitleScreen || self instanceof OverlayScreen) return;
 		var client = MinecraftClient.getInstance();
 		if (client.world != null) return;
+		String bg = InterfaceOptions.titleBackground();
+		boolean video = VideoBackground.isVideo(bg);
+		if (video) {
+			VideoBackground.render(ctx, client, width, height, bg);
+			ctx.createNewRootLayer();
+		}
 		boolean ownFrame = !NvgCanvas.isActive();
 		if (ownFrame) NvgCanvas.begin(ctx);
 		try {
-			TitleScene.render(ctx, width, height);
-			NvgCanvas.panel(ctx, 0, 0, width, height, 0, 0x62080912);
+			if (!video) TitleScene.render(ctx, width, height);
+			NvgCanvas.panel(ctx, 0, 0, width, height, 0, 0x68080912);
 		} finally {
 			if (ownFrame) NvgCanvas.end();
 		}

@@ -9,6 +9,7 @@ import dev.unique.gui.title.TitleChangelog;
 import dev.unique.gui.title.TitleLayout;
 import dev.unique.gui.title.TitleScene;
 import dev.unique.gui.title.TitleText;
+import dev.unique.gui.title.VideoBackground;
 import dev.unique.module.ModuleManager;
 import dev.unique.module.impl.misc.InterfaceOptions;
 import dev.unique.render.NvgCanvas;
@@ -102,9 +103,16 @@ public final class UniqueTitleScreen extends Screen {
 
 	@Override
 	public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
+		String bg = InterfaceOptions.titleBackground();
+		boolean video = VideoBackground.isVideo(bg);
+		if (video) {
+			VideoBackground.render(ctx, client, width, height, bg);
+			ctx.createNewRootLayer();
+		}
 		NvgCanvas.begin(ctx);
 		try {
-			TitleScene.render(ctx, width, height);
+			if (!video) TitleScene.render(ctx, width, height);
+			else NvgCanvas.horizontalGradient(ctx, 0, 0, (int) (width * .55f), height, 0xB8080912, 0x20080912);
 			int wordmarkX = layout.left() + layout.px(72);
 			float logoSize = 80 * layout.scale();
 			float logoWidth = Math.max(1, Math.min(248 * layout.scale(), layout.newsX() - wordmarkX - layout.px(16)));
@@ -117,13 +125,18 @@ public final class UniqueTitleScreen extends Screen {
 			TitleText.draw(ctx, textRenderer, versions, layout.left(), layout.footerY(),
 				footerSize, footerCompression, DIM, false);
 			super.render(ctx, mouseX, mouseY, delta);
-			renderCornerControls(ctx, mouseX, mouseY);
 		} finally {
 			NvgCanvas.end();
 		}
 		// The bundled mark is a vanilla GUI texture; draw it above the recorded NanoVG scene.
 		ctx.createNewRootLayer();
 		Glass.logo(ctx, client, layout.left(), layout.logoY() + layout.px(20), layout.px(56));
+		NvgCanvas.begin(ctx);
+		try {
+			renderCornerControls(ctx, mouseX, mouseY);
+		} finally {
+			NvgCanvas.end();
+		}
 	}
 
 	private int cornerMargin() { return Math.max(10, layout.px(16)); }
@@ -144,16 +157,20 @@ public final class UniqueTitleScreen extends Screen {
 		float leftScale = leftCircleMotion.update(new UiState(leftHot, false, activePanel == CornerPanel.SETTINGS, false), reduced, now);
 		ctx.getMatrices().pushMatrix();
 		ctx.getMatrices().translate(m + s / 2f, m + s / 2f).scale(leftScale).translate(-(m + s / 2f), -(m + s / 2f));
-		NvgCanvas.panel(ctx, m, m, s, s, s / 2, activePanel == CornerPanel.SETTINGS || leftHot ? 0x581A1622 : tint);
-		CategoryIcon.MISC.draw(ctx, m + s / 2 - 6, m + s / 2 - 6, 12, activePanel == CornerPanel.SETTINGS || leftHot ? TEXT : DIM);
+		boolean leftActive = activePanel == CornerPanel.SETTINGS || leftHot;
+		NvgCanvas.panel(ctx, m, m, s, s, s / 2, leftActive ? 0x70262132 : 0x521A1624);
+		NvgCanvas.roundedOutline(ctx, m, m, s, s, s / 2, 1, leftActive ? 0x55FFFFFF : 0x2EFFFFFF);
+		CategoryIcon.MISC.draw(ctx, m + s / 2 - 6, m + s / 2 - 6, 12, leftActive ? TEXT : DIM);
 		ctx.getMatrices().popMatrix();
 
 		boolean rightHot = inCircle(mx, my, rx, m, s);
 		float rightScale = rightCircleMotion.update(new UiState(rightHot, false, activePanel == CornerPanel.BACKGROUNDS, false), reduced, now);
 		ctx.getMatrices().pushMatrix();
 		ctx.getMatrices().translate(rx + s / 2f, m + s / 2f).scale(rightScale).translate(-(rx + s / 2f), -(m + s / 2f));
-		NvgCanvas.panel(ctx, rx, m, s, s, s / 2, activePanel == CornerPanel.BACKGROUNDS || rightHot ? 0x581A1622 : tint);
-		NvgCanvas.stroke(ctx, rx + s / 2 - 6, m + s / 2 - 6, 12, 1.4f, activePanel == CornerPanel.BACKGROUNDS || rightHot ? TEXT : DIM, BG_ICON);
+		boolean rightActive = activePanel == CornerPanel.BACKGROUNDS || rightHot;
+		NvgCanvas.panel(ctx, rx, m, s, s, s / 2, rightActive ? 0x70262132 : 0x521A1624);
+		NvgCanvas.roundedOutline(ctx, rx, m, s, s, s / 2, 1, rightActive ? 0x55FFFFFF : 0x2EFFFFFF);
+		NvgCanvas.stroke(ctx, rx + s / 2 - 6, m + s / 2 - 6, 12, 1.4f, rightActive ? TEXT : DIM, BG_ICON);
 		ctx.getMatrices().popMatrix();
 
 		if (activePanel == CornerPanel.SETTINGS) renderSettingsPanel(ctx, mx, my, m, m + s + 6, blur, now, reduced);
@@ -187,14 +204,21 @@ public final class UniqueTitleScreen extends Screen {
 		}
 	}
 
+	private static final String[] BACKGROUNDS = {"Default", "Portal", "Northern Lights"};
+
 	private void renderBackgroundPanel(DrawContext ctx, int mx, int my, int rightEdge, int py, float blur) {
-		int pw = Math.max(124, layout.px(138)), ph = 48;
+		int pw = Math.max(138, layout.px(154)), ph = 28 + BACKGROUNDS.length * 22;
 		int px = rightEdge - pw;
-		NvgCanvas.glass(ctx, px, py, pw, ph, 12, Math.max(12f, blur), 0x7016131E, .45f);
+		String current = InterfaceOptions.titleBackground();
+		NvgCanvas.glass(ctx, px, py, pw, ph, 12, Math.max(12f, blur), 0x7816131E, .45f);
 		NvgCanvas.text(ctx, textRenderer, "Background", px + 12, py + 8, DIM, false);
-		boolean hot = mx >= px + 6 && mx <= px + pw - 6 && my >= py + 22 && my <= py + 42;
-		if (hot) NvgCanvas.glass(ctx, px + 6, py + 22, pw - 12, 20, 7, 10f, 0x551A1622, .45f);
-		NvgCanvas.text(ctx, textRenderer, "Default", px + 12, py + 28, hot ? TEXT : DIM, false);
+		for (int i = 0; i < BACKGROUNDS.length; i++) {
+			int ry = py + 22 + i * 22;
+			boolean selected = BACKGROUNDS[i].equals(current);
+			boolean hot = mx >= px + 6 && mx <= px + pw - 6 && my >= ry && my <= ry + 20;
+			if (hot || selected) NvgCanvas.glass(ctx, px + 6, ry, pw - 12, 20, 7, 10f, hot ? 0x68242030 : 0x481A1624, .45f);
+			NvgCanvas.text(ctx, textRenderer, BACKGROUNDS[i], px + 12, ry + 6, hot || selected ? TEXT : DIM, false);
+		}
 	}
 
 	private void slideTitleSetting(double mx) {
@@ -247,9 +271,21 @@ public final class UniqueTitleScreen extends Screen {
 				}
 				activePanel = CornerPanel.NONE;
 			} else if (activePanel == CornerPanel.BACKGROUNDS) {
-				int pw = Math.max(124, layout.px(138)), ph = 48;
+				int pw = Math.max(138, layout.px(154)), ph = 28 + BACKGROUNDS.length * 22;
 				int px = rx + s - pw, py = m + s + 6;
-				if (mx >= px && mx <= px + pw && my >= py && my <= py + ph) return true;
+				if (mx >= px && mx <= px + pw && my >= py && my <= py + ph) {
+					InterfaceOptions options = ModuleManager.get(InterfaceOptions.class);
+					if (options != null) {
+						for (int i = 0; i < BACKGROUNDS.length; i++) {
+							int ry = py + 22 + i * 22;
+							if (my >= ry && my <= ry + 20) {
+								options.titleBackground.set(BACKGROUNDS[i]);
+								return true;
+							}
+						}
+					}
+					return true;
+				}
 				activePanel = CornerPanel.NONE;
 			}
 		}
