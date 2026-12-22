@@ -5,6 +5,7 @@
   "client": [
     "EntryListWidgetMixin",
     "PressableWidgetMixin",
+    "ScreenMixin",
     "ScrollableWidgetMixin",
     "ServerEntryMixin",
     "SliderWidgetMixin",

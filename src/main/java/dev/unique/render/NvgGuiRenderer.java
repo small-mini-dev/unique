@@ -60,7 +60,7 @@ public final class NvgGuiRenderer extends SpecialGuiElementRenderer<NvgGuiRender
 			try {
 				if (frame.hasBlur && frame.backdropAfter < 0 && !blurFailed) {
 					var client = MinecraftClient.getInstance();
-					if (client.world != null && client.getFramebuffer().getColorAttachment() instanceof GlTexture scene
+					if (client.getFramebuffer().getColorAttachment() instanceof GlTexture scene
 						&& !scene.isClosed() && scene.getGlId() != texture.getGlId()) {
 						captured = capture(vg, scene.getGlId(), w, h);
 						if (captured) image = blur.blur(sharedRadius, logicalW, logicalH);

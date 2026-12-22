@@ -105,7 +105,6 @@ public final class UniqueTitleScreen extends Screen {
 		NvgCanvas.begin(ctx);
 		try {
 			TitleScene.render(ctx, width, height);
-			NvgCanvas.useCanvasBackdrop(ctx);
 			int wordmarkX = layout.left() + layout.px(72);
 			float logoSize = 80 * layout.scale();
 			float logoWidth = Math.max(1, Math.min(248 * layout.scale(), layout.newsX() - wordmarkX - layout.px(16)));
@@ -145,7 +144,7 @@ public final class UniqueTitleScreen extends Screen {
 		float leftScale = leftCircleMotion.update(new UiState(leftHot, false, activePanel == CornerPanel.SETTINGS, false), reduced, now);
 		ctx.getMatrices().pushMatrix();
 		ctx.getMatrices().translate(m + s / 2f, m + s / 2f).scale(leftScale).translate(-(m + s / 2f), -(m + s / 2f));
-		Controls.glass(ctx, m, m, s, s, s / 2, blur, activePanel == CornerPanel.SETTINGS || leftHot ? 0x30FFFFFF : tint);
+		NvgCanvas.panel(ctx, m, m, s, s, s / 2, activePanel == CornerPanel.SETTINGS || leftHot ? 0x581A1622 : tint);
 		CategoryIcon.MISC.draw(ctx, m + s / 2 - 6, m + s / 2 - 6, 12, activePanel == CornerPanel.SETTINGS || leftHot ? TEXT : DIM);
 		ctx.getMatrices().popMatrix();
 
@@ -153,7 +152,7 @@ public final class UniqueTitleScreen extends Screen {
 		float rightScale = rightCircleMotion.update(new UiState(rightHot, false, activePanel == CornerPanel.BACKGROUNDS, false), reduced, now);
 		ctx.getMatrices().pushMatrix();
 		ctx.getMatrices().translate(rx + s / 2f, m + s / 2f).scale(rightScale).translate(-(rx + s / 2f), -(m + s / 2f));
-		Controls.glass(ctx, rx, m, s, s, s / 2, blur, activePanel == CornerPanel.BACKGROUNDS || rightHot ? 0x30FFFFFF : tint);
+		NvgCanvas.panel(ctx, rx, m, s, s, s / 2, activePanel == CornerPanel.BACKGROUNDS || rightHot ? 0x581A1622 : tint);
 		NvgCanvas.stroke(ctx, rx + s / 2 - 6, m + s / 2 - 6, 12, 1.4f, activePanel == CornerPanel.BACKGROUNDS || rightHot ? TEXT : DIM, BG_ICON);
 		ctx.getMatrices().popMatrix();
 
@@ -323,7 +322,7 @@ public final class UniqueTitleScreen extends Screen {
 					int ring = Math.max(1, layout.px(2));
 					NvgCanvas.roundedOutline(ctx, x - ring, y - ring, w + ring * 2, h + ring * 2, radius + ring, ring, Palette.LAVA);
 				}
-				NvgCanvas.glass(ctx, x, y, w, h, radius, InterfaceOptions.titleBlurRadius() * layout.scale(), tint, .55f);
+				NvgCanvas.panel(ctx, x, y, w, h, radius, tint);
 				int labelX = x + layout.px(16);
 				if (primary) {
 					int icon = layout.px(20);
