@@ -53,7 +53,7 @@ public final class UniqueClient implements ClientModInitializer {
 
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
 			InterfaceOptions.syncTheme();
-			if (client.currentScreen != null && client.currentScreen.getClass() == TitleScreen.class) {
+			if (InterfaceOptions.customTitleScreen() && client.currentScreen != null && client.currentScreen.getClass() == TitleScreen.class) {
 				client.setScreen(new UniqueTitleScreen());
 			}
 			// Treat focus loss as an input barrier; a held key after refocus cannot open the overlay.

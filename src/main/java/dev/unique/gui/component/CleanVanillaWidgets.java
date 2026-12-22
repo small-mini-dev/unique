@@ -21,6 +21,10 @@ public final class CleanVanillaWidgets {
 
 	private CleanVanillaWidgets() {}
 
+	public static boolean isEnabled() {
+		return InterfaceOptions.customVanillaGui();
+	}
+
 	public static void renderButton(PressableWidget widget, DrawContext ctx) {
 		render(widget, ctx, -1);
 	}
@@ -83,6 +87,16 @@ public final class CleanVanillaWidgets {
 		});
 	}
 
+	public static void renderIconHoverOverlay(DrawContext ctx, int x, int y, int w, int h, int color) {
+		if (w <= 0 || h <= 0) return;
+		withFrame(ctx, () -> NvgCanvas.panel(ctx, x, y, w, h, 6, color));
+	}
+
+	public static void renderIconPlayButton(DrawContext ctx, int x, int y, int w, int h, boolean highlighted) {
+		if (w <= 0 || h <= 0) return;
+		withFrame(ctx, () -> NvgCanvas.roundedPlayIcon(ctx, x + 5, y + 5, Math.min(w, h) - 10, highlighted ? 0xFFF4F1F6 : 0xD0F4F1F6));
+	}
+
 	public static void renderScrollbar(DrawContext ctx, int x, int trackY, int trackH, int thumbY, int thumbH, boolean hot) {
 		if (trackH <= 0 || thumbH <= 0) return;
 		int w = hot ? 5 : 4;
@@ -94,6 +108,7 @@ public final class CleanVanillaWidgets {
 	}
 
 	public static boolean renderTextWidget(net.minecraft.client.gui.widget.AbstractTextWidget widget, DrawContext ctx) {
+		if (!isEnabled()) return false;
 		var client = MinecraftClient.getInstance();
 		if (client.currentScreen == null || client.currentScreen instanceof dev.unique.gui.OverlayScreen
 			|| client.currentScreen instanceof dev.unique.gui.UniqueTitleScreen) return false;
@@ -118,6 +133,7 @@ public final class CleanVanillaWidgets {
 	}
 
 	public static boolean renderRubikText(DrawContext ctx, TextRenderer font, String text, int x, int y, int color, boolean shadow) {
+		if (!isEnabled()) return false;
 		var client = MinecraftClient.getInstance();
 		if (client.currentScreen == null || client.currentScreen instanceof dev.unique.gui.OverlayScreen
 			|| client.currentScreen instanceof dev.unique.gui.UniqueTitleScreen) return false;

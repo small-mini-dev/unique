@@ -185,6 +185,32 @@ public final class NvgCanvas {
 		});
 	}
 
+	/** Clean rounded-corner play triangle for hovered world/server icons. */
+	public static void roundedPlayIcon(DrawContext ctx, float x, float y, float size, int argb) {
+		if (size <= 0 || argb >>> 24 == 0) return;
+		record(ctx, () -> {
+			try (var stack = MemoryStack.stackPush()) {
+				float left = x + size * .28f;
+				float right = x + size * .80f;
+				float top = y + size * .18f;
+				float bottom = y + size * .82f;
+				float midY = y + size * .50f;
+				NanoVG.nvgBeginPath(vg);
+				NanoVG.nvgMoveTo(vg, left, top);
+				NanoVG.nvgLineTo(vg, right, midY);
+				NanoVG.nvgLineTo(vg, left, bottom);
+				NanoVG.nvgClosePath(vg);
+				NanoVG.nvgLineJoin(vg, NanoVG.NVG_ROUND);
+				NanoVG.nvgLineCap(vg, NanoVG.NVG_ROUND);
+				NanoVG.nvgFillColor(vg, color(argb, stack));
+				NanoVG.nvgFill(vg);
+				NanoVG.nvgStrokeWidth(vg, 2.2f);
+				NanoVG.nvgStrokeColor(vg, color(argb, stack));
+				NanoVG.nvgStroke(vg);
+			}
+		});
+	}
+
 	/** Filled vector artwork, including pre-intersected rounded preview masks. */
 	public static void circle(DrawContext ctx,float centerX,float centerY,float radius,int argb) {
 		if(!(radius>0)||argb>>>24==0)return;

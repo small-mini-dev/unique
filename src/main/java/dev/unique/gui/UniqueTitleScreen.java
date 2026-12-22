@@ -1,5 +1,6 @@
 package dev.unique.gui;
 
+import dev.unique.gui.Palette;
 import dev.unique.gui.component.ButtonMotion;
 import dev.unique.gui.component.Controls;
 import dev.unique.gui.component.Transition;
@@ -50,6 +51,8 @@ public final class UniqueTitleScreen extends Screen {
 	private final ButtonMotion rightCircleMotion = new ButtonMotion();
 	private final Transition settingsOpen = new Transition(170_000_000L, 0f);
 	private final Transition backgroundOpen = new Transition(170_000_000L, 0f);
+	private final Transition mainMenuToggle = new Transition(120_000_000L, 1f);
+	private final Transition cleanButtonsToggle = new Transition(120_000_000L, 1f);
 	private final Map<NumberSetting, Transition> sliderMotion = new IdentityHashMap<>();
 
 	public UniqueTitleScreen() {
@@ -189,7 +192,7 @@ public final class UniqueTitleScreen extends Screen {
 	}
 
 	private int settingsPanelW() { return Math.max(176, layout.px(200)); }
-	private int settingsPanelH() { return 84; }
+	private int settingsPanelH() { return 132; }
 
 	private void renderSettingsPanel(DrawContext ctx, int mx, int my, int px, int py, float blur, int glId, float vis, long now, boolean reduced) {
 		InterfaceOptions options = ModuleManager.get(InterfaceOptions.class);
@@ -220,6 +223,19 @@ public final class UniqueTitleScreen extends Screen {
 			float frac = sliderMotion.computeIfAbsent(n, k -> new Transition(90_000_000L, (float) k.fraction()))
 				.update((float) n.fraction(), reduced, now);
 			Controls.slider(ctx, trackX, ry + 9, trackW, 3, frac, new UiState(hot, draggingSetting == n, false, false));
+		}
+		String[] toggleNames = {"Main menu", "Clean buttons"};
+		boolean[] toggleStates = {options.customTitleScreen.on(), options.customVanillaGui.on()};
+		Transition[] toggleMotions = {mainMenuToggle, cleanButtonsToggle};
+		for (int i = 0; i < toggleNames.length; i++) {
+			int ry = py + 8 + (3 + i) * 24;
+			boolean hot = mx >= px + 6 && mx <= px + pw - 6 && my >= ry && my <= ry + 20;
+			if (hot) NvgCanvas.glass(ctx, px + 6, ry, pw - 12, 20, 7, 10f, 0x551A1622, .45f);
+			NvgCanvas.text(ctx, textRenderer, toggleNames[i], px + 12, ry + 6, hot ? TEXT : DIM, false);
+			float pos = toggleMotions[i].update(toggleStates[i] ? 1f : 0f, reduced, now);
+			int pillW = 24, pillH = 12, pillX = px + pw - pillW - 14, pillY = ry + 4;
+			NvgCanvas.panel(ctx, pillX, pillY, pillW, pillH, pillH / 2, toggleStates[i] ? Palette.LAVA : 0x38FFFFFF);
+			NvgCanvas.circle(ctx, pillX + 6 + pos * (pillW - 12), pillY + pillH / 2f, 4f, TEXT);
 		}
 		ctx.getMatrices().popMatrix();
 		ctx.disableScissor();
@@ -296,6 +312,19 @@ public final class UniqueTitleScreen extends Screen {
 								slideTitleSetting(mx);
 								return true;
 							}
+						}
+						int row3 = py + 8 + 3 * 24;
+						if (my >= row3 && my <= row3 + 20) {
+							options.customTitleScreen.toggle();
+							if (!options.customTitleScreen.on()) {
+								client.setScreen(new net.minecraft.client.gui.screen.TitleScreen());
+							}
+							return true;
+						}
+						int row4 = py + 8 + 4 * 24;
+						if (my >= row4 && my <= row4 + 20) {
+							options.customVanillaGui.toggle();
+							return true;
 						}
 					}
 					return true;

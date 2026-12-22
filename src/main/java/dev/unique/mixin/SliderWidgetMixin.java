@@ -16,6 +16,7 @@ public abstract class SliderWidgetMixin {
 
 	@Inject(method = "renderWidget", at = @At("HEAD"), cancellable = true)
 	private void unique$renderCleanSlider(DrawContext ctx, int mouseX, int mouseY, float delta, CallbackInfo ci) {
+		if (!CleanVanillaWidgets.isEnabled()) return;
 		CleanVanillaWidgets.renderSlider((SliderWidget) (Object) this, ctx, value);
 		ci.cancel();
 	}

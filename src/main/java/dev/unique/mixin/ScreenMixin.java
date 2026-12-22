@@ -22,6 +22,7 @@ public abstract class ScreenMixin {
 
 	@Inject(method = "renderBackground", at = @At("HEAD"), cancellable = true)
 	private void unique$renderMenuBackground(DrawContext ctx, int mouseX, int mouseY, float delta, CallbackInfo ci) {
+		if (!InterfaceOptions.customVanillaGui()) return;
 		Screen self = (Screen) (Object) this;
 		if (self instanceof UniqueTitleScreen || self instanceof OverlayScreen) return;
 		var client = MinecraftClient.getInstance();

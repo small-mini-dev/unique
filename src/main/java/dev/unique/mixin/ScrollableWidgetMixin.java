@@ -31,6 +31,7 @@ public abstract class ScrollableWidgetMixin {
 
 	@Inject(method = "drawScrollbar", at = @At("HEAD"), cancellable = true)
 	private void unique$drawCleanScrollbar(DrawContext ctx, int mouseX, int mouseY, CallbackInfo ci) {
+		if (!CleanVanillaWidgets.isEnabled()) return;
 		if (!overflows()) {
 			ci.cancel();
 			return;

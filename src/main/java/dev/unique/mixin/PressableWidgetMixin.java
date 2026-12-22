@@ -12,6 +12,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class PressableWidgetMixin {
 	@Inject(method = "renderWidget", at = @At("HEAD"), cancellable = true)
 	private void unique$renderClean(DrawContext ctx, int mouseX, int mouseY, float delta, CallbackInfo ci) {
+		if (!CleanVanillaWidgets.isEnabled()) return;
 		CleanVanillaWidgets.renderButton((PressableWidget) (Object) this, ctx);
 		ci.cancel();
 	}

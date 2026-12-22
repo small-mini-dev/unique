@@ -25,6 +25,18 @@ public final class InterfaceOptions extends Module {
 	public final NumberSetting titleBlur = new NumberSetting("Title blur", 16, 0, 24, 1);
 	public final NumberSetting titleButtonScale = new NumberSetting("Title button size", 1.0, 0.70, 1.25, 0.05);
 	public final ModeSetting titleBackground = new ModeSetting("Title background", "Northern Lights", "Northern Lights", "Forest");
+	public final BoolSetting customTitleScreen = new BoolSetting("Custom main menu", true);
+	public final BoolSetting customVanillaGui = new BoolSetting("Custom buttons", true);
+
+	public static boolean customTitleScreen() {
+		InterfaceOptions options = ModuleManager.get(InterfaceOptions.class);
+		return options == null || options.customTitleScreen.on();
+	}
+
+	public static boolean customVanillaGui() {
+		InterfaceOptions options = ModuleManager.get(InterfaceOptions.class);
+		return options == null || options.customVanillaGui.on();
+	}
 
 	public static String titleBackground() {
 		InterfaceOptions options = ModuleManager.get(InterfaceOptions.class);

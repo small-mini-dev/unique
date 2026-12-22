@@ -25,7 +25,7 @@ public abstract class TextFieldWidgetMixin {
 	@Inject(method = "renderWidget", at = @At("HEAD"), cancellable = true)
 	private void unique$renderCleanField(DrawContext ctx, int mouseX, int mouseY, float delta, CallbackInfo ci) {
 		TextFieldWidget self = (TextFieldWidget) (Object) this;
-		if (self instanceof RubikTextField) return;
+		if (self instanceof RubikTextField || !CleanVanillaWidgets.isEnabled()) return;
 		CleanVanillaWidgets.renderTextField(self, ctx, unique$animatedText,
 			placeholder == null ? "" : placeholder.getString(), selectionEnd, editable);
 		ci.cancel();
