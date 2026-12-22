@@ -403,7 +403,7 @@ public final class OverlayScreen extends Screen {
 		drawScrollbar(ctx, contentX() + listWidth() + 3, contentY(), layout.bottom() - contentY(), tileRows(modules.size()), shownTileRows(), sScroll, mx, my, draggingScroll == 1);
 		if (selected == null) return;
 		NvgCanvas.fill(ctx, paneX() - 13, layout.innerTop(),
-			paneX() - 13 + 2, layout.bottom(), HAIRLINE);
+			paneX() - 13 + 1, layout.bottom(), HAIRLINE);
 		moduleIcon(selected).draw(ctx,paneX(),layout.innerTop()+2,13,Glass.TEXT);
         label(ctx,moduleLabel(selected),paneX()+18,layout.innerTop()+1,Glass.TEXT,true,paneWidth()-18,1.18f);
 		int y = contentY();
@@ -419,7 +419,7 @@ public final class OverlayScreen extends Screen {
 		long now = System.nanoTime();
 		boolean reduced = InterfaceOptions.reducedMotion();
 		float sSetScroll = settingsScrollAnim.update(settingsScroll, reduced, now);
-		ctx.enableScissor(paneX() - 2, y + ROW, paneWidth() + 4, visibleSettings() * ROW);
+		ctx.enableScissor(paneX() - 2, y + ROW, paneX() + paneWidth() + 2, y + ROW + visibleSettings() * ROW);
 		try {
 			for (int i = 0; i < visible.size(); i++) {
 				Setting<?> setting = visible.get(i);
