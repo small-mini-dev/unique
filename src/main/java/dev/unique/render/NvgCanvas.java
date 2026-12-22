@@ -197,6 +197,16 @@ public final class NvgCanvas {
 	}
 
 	public static void glass(DrawContext ctx,int x,int y,int w,int h,int r,float blurRadius,int tintArgb,float backdropBrightness) {
+		glass(ctx,x,y,w,h,r,blurRadius,tintArgb,backdropBrightness,true);
+	}
+
+	/** Keeps a moving/scaling widget on the HUD's existing screen-space blur pass. */
+	public static void glassWithScreenBlur(DrawContext ctx,int x,int y,int w,int h,int r,float screenRadius,int tintArgb) {
+		glass(ctx,x,y,w,h,r,screenRadius,tintArgb,1,false);
+	}
+
+	private static void glass(DrawContext ctx,int x,int y,int w,int h,int r,float blurRadius,int tintArgb,
+			float backdropBrightness,boolean scaleRadius) {
 		if (w <= 0 || h <= 0) return;
 		float radius = Float.isFinite(blurRadius) ? Math.clamp(blurRadius, 0f, 64f) : 0f;
 		if (radius == 0) {
@@ -204,7 +214,7 @@ public final class NvgCanvas {
 			return;
 		}
 		int canvasW = ctx.getScaledWindowWidth(), canvasH = ctx.getScaledWindowHeight();
-		float screenRadius=radius*(float)Math.sqrt(Math.abs(ctx.getMatrices().determinant()));
+		float screenRadius=scaleRadius ? radius*(float)Math.sqrt(Math.abs(ctx.getMatrices().determinant())) : radius;
         record(ctx, screenRadius, image -> {
 			try (var stack = MemoryStack.stackPush()) {
 				NanoVG.nvgBeginPath(vg);

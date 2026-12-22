@@ -44,6 +44,10 @@ public final class NvgGuiRenderer extends SpecialGuiElementRenderer<NvgGuiRender
 		var frame = state.frame;
 		if (w <= 0 || h <= 0 || logicalW <= 0 || logicalH <= 0 || frame.commands.isEmpty()) return;
 		float ratio = Math.max(w / (float) logicalW, h / (float) logicalH);
+		// One scene image serves every frosted surface. Per-widget radii used to blur the
+		// entire framebuffer again on every radius switch, even for a tiny moving label.
+		float sharedRadius = 0;
+		for (var command : frame.commands) sharedRadius = Math.max(sharedRadius, command.blurRadius());
 
 		try (var guard = new GlState()) {
 			int fbo = texture.getOrCreateFramebuffer(backend.getBufferManager(), depthTexture);
@@ -52,7 +56,6 @@ public final class NvgGuiRenderer extends SpecialGuiElementRenderer<NvgGuiRender
 			long vg = NvgCanvas.context();
 			boolean begun = false;
 			boolean captured = false;
-			float renderedRadius = 0;
 			int image = 0;
 			try {
 				if (frame.hasBlur && frame.backdropAfter < 0 && !blurFailed) {
@@ -60,6 +63,7 @@ public final class NvgGuiRenderer extends SpecialGuiElementRenderer<NvgGuiRender
 					if (client.world != null && client.getFramebuffer().getColorAttachment() instanceof GlTexture scene
 						&& !scene.isClosed() && scene.getGlId() != texture.getGlId()) {
 						captured = capture(vg, scene.getGlId(), w, h);
+						if (captured) image = blur.blur(sharedRadius, logicalW, logicalH);
 					}
 				}
 				for (int i = 0; i < frame.commands.size(); i++) {
@@ -67,18 +71,10 @@ public final class NvgGuiRenderer extends SpecialGuiElementRenderer<NvgGuiRender
 						NanoVG.nvgEndFrame(vg);
 						begun = false;
 						captured = capture(vg, texture.getGlId(), w, h);
+						if (captured) image = blur.blur(sharedRadius, logicalW, logicalH);
 					}
 					var command = frame.commands.get(i);
 					float radius = command.blurRadius();
-					if (captured && radius > 0 && radius != renderedRadius) {
-						// Flush every pending draw before replacing the image texture with a different radius.
-						if (begun) {
-							NanoVG.nvgEndFrame(vg);
-							begun = false;
-						}
-						image = blur.blur(radius, logicalW, logicalH);
-						renderedRadius = radius;
-					}
 					if (!begun) {
 						// Raw GL operations leave Mojang's cached state untouched; the guard restores it.
 						GL33C.glBindFramebuffer(GL33C.GL_DRAW_FRAMEBUFFER, fbo);

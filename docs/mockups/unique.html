@@ -99,9 +99,10 @@ h2{font-weight:500;color:var(--dim);width:min(1280px,96vw)}
 .lock b:nth-child(3){left:0;bottom:0;border-right:0;border-top:0;border-bottom-left-radius:var(--r-xs)}
 .lock b:nth-child(4){right:0;bottom:0;border-left:0;border-top:0;border-bottom-right-radius:var(--r-xs)}
 /* Target: the open U of the Unique mark becomes the health contour. */
-.target{--target-health:46;left:784px;top:374px;width:228px;height:92px;padding:12px;
+.target{--target-health:46;left:784px;top:374px;width:300px;height:84px;padding:8px 12px;
   display:grid;grid-template-columns:68px minmax(0,1fr);gap:16px;align-items:center;
-  background:rgba(24,18,31,.78);border-radius:20px;backdrop-filter:blur(20px)}
+  background:rgba(33,28,44,.3765);border-radius:20px;backdrop-filter:blur(20px)}
+.target[data-placement="entity"]{left:834px;top:322px}
 .target-portrait{position:relative;width:68px;height:68px}
 .target .face{position:absolute;left:12px;top:8px;width:44px;height:44px;border-radius:8px;overflow:hidden;
   background:var(--glass);image-rendering:pixelated}
@@ -117,7 +118,7 @@ h2{font-weight:500;color:var(--dim);width:min(1280px,96vw)}
 .target-reading{display:flex;gap:12px;align-items:flex-end;justify-content:space-between}
 .target-vitals{display:flex;align-items:center;gap:6px}
 .target-number{font:700 30px/34px var(--font);letter-spacing:-.045em}
-.target-limit{display:grid;gap:1px;color:#cfc7d6;font-size:11px;line-height:13px}
+.target-limit{display:grid;gap:1px;color:var(--text);font-size:11px;line-height:13px}
 .target-unit{font-size:9px;line-height:11px}
 .target[data-preview-state="skin"] .face svg{visibility:hidden}
 .target[data-preview-state="skin"] .target-monogram{display:grid}
@@ -480,6 +481,7 @@ h2{font-weight:500;color:var(--dim);width:min(1280px,96vw)}
   <button type="button" id="target-hit">Hit −4 HP</button>
   <button type="button" id="target-reset">Reset</button>
   <label for="target-state">State <select id="target-state"><option value="target">Target</option><option value="skin">Skin loading</option><option value="unavailable">Health unavailable</option><option value="none">No target</option></select></label>
+  <label for="target-placement">Placement <select id="target-placement"><option value="screen">Screen</option><option value="entity">Entity</option></select></label>
   <a class="target-focus-link" href="?f=1&amp;target=focus">Focus view</a>
   <p class="target-preview-status" id="target-preview-status" aria-live="polite">Design preview. Sample target and values from the existing reference.</p>
 </section>
@@ -914,6 +916,7 @@ if (configList) {
   const number = document.getElementById('target-number');
   const output = document.getElementById('target-health-output');
   const state = document.getElementById('target-state');
+  const placement = document.getElementById('target-placement');
   const hit = document.getElementById('target-hit');
   const status = document.getElementById('target-preview-status');
   const contour = card.querySelector('.u-current');
@@ -992,7 +995,7 @@ if (configList) {
     else card.removeAttribute('aria-hidden');
     health.disabled = !known;
     hit.disabled = !known || value <= 0;
-    status.textContent = descriptions[state.value];
+    status.textContent = descriptions[state.value] + (placement.value === 'entity' ? ' Entity placement is a static preview here; the game follows the real entity with perspective scaling.' : ' Screen placement stays fixed on the HUD.');
     if (immediate || !known || reduced()) { settle(); return; }
     if (value !== goal) {
       start = shown; goal = value; started = last = performance.now(); remainder = 0;
@@ -1003,6 +1006,7 @@ if (configList) {
   }
   health.addEventListener('input', () => update());
   state.addEventListener('change', () => update(true));
+  placement.addEventListener('change', () => { card.dataset.placement = placement.value; update(); });
   hit.addEventListener('click', () => { health.value = Math.max(0, Number(health.value) - 4); update(); });
   document.getElementById('target-reset').addEventListener('click', () => { state.value = 'target'; health.value = '9.2'; update(true); });
   preference.addEventListener('change', () => { if (reduced()) settle(); });
