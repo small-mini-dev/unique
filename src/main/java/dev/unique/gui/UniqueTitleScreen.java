@@ -323,7 +323,7 @@ public final class UniqueTitleScreen extends Screen {
 					int ring = Math.max(1, layout.px(2));
 					NvgCanvas.roundedOutline(ctx, x - ring, y - ring, w + ring * 2, h + ring * 2, radius + ring, ring, Palette.LAVA);
 				}
-				Controls.glass(ctx, x, y, w, h, radius, InterfaceOptions.titleBlurRadius() * layout.scale(), tint);
+				NvgCanvas.glass(ctx, x, y, w, h, radius, InterfaceOptions.titleBlurRadius() * layout.scale(), tint, .55f);
 				int labelX = x + layout.px(16);
 				if (primary) {
 					int icon = layout.px(20);

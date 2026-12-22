@@ -32,9 +32,9 @@ public final class InterfaceOptions extends Module {
 
 	public static int titleGlassTint(boolean primary) {
 		InterfaceOptions options = ModuleManager.get(InterfaceOptions.class);
-		int baseAlpha = options == null ? 0x1F : (int) Math.round(options.titleOpacity.get() / 100.0 * 255);
-		int alpha = primary ? Math.min(255, baseAlpha + 16) : baseAlpha;
-		return (Math.clamp(alpha, 0, 255) << 24) | 0xFFFFFF;
+		int baseAlpha = options == null ? 0x38 : (int) Math.round(options.titleOpacity.get() / 100.0 * 255);
+		int alpha = primary ? Math.min(220, baseAlpha + 28) : Math.min(200, baseAlpha + 16);
+		return (Math.clamp(alpha, 16, 220) << 24) | 0x16131E;
 	}
 
 	public static float titleButtonScale() {

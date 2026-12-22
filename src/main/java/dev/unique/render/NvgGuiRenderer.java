@@ -79,6 +79,8 @@ public final class NvgGuiRenderer extends SpecialGuiElementRenderer<NvgGuiRender
 						// Raw GL operations leave Mojang's cached state untouched; the guard restores it.
 						GL33C.glBindFramebuffer(GL33C.GL_DRAW_FRAMEBUFFER, fbo);
 						GL33C.glViewport(0, 0, w, h);
+						GL33C.glActiveTexture(GL33C.GL_TEXTURE0);
+						GL33C.glBindTexture(GL33C.GL_TEXTURE_2D, 0);
 						GL33C.glBindSampler(0, 0);
 						GL33C.glBlendEquationSeparate(GL33C.GL_FUNC_ADD, GL33C.GL_FUNC_ADD);
 						guard.restoreFramebufferEncoding();

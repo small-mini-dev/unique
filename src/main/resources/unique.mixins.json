@@ -3,8 +3,13 @@
   "package": "dev.unique.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
+    "EntryListWidgetMixin",
     "PressableWidgetMixin",
-    "SliderWidgetMixin"
+    "ScrollableWidgetMixin",
+    "ServerEntryMixin",
+    "SliderWidgetMixin",
+    "TextFieldWidgetMixin",
+    "WorldEntryMixin"
   ],
   "injectors": {
     "defaultRequire": 1

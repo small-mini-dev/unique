@@ -10,6 +10,7 @@ import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.widget.ClickableWidget;
 import net.minecraft.client.gui.widget.PressableWidget;
 import net.minecraft.client.gui.widget.SliderWidget;
+import net.minecraft.client.gui.widget.TextFieldWidget;
 
 public final class CleanVanillaWidgets {
 	private static final Map<ClickableWidget, ButtonMotion> MOTIONS = new WeakHashMap<>();
@@ -22,6 +23,60 @@ public final class CleanVanillaWidgets {
 
 	public static void renderSlider(SliderWidget widget, DrawContext ctx, double value) {
 		render(widget, ctx, Math.clamp(value, 0, 1));
+	}
+
+	public static void renderFieldBg(TextFieldWidget field, DrawContext ctx) {
+		int x = field.getX(), y = field.getY(), w = field.getWidth(), h = field.getHeight();
+		if (w <= 0 || h <= 0) return;
+		boolean focused = field.isFocused();
+		boolean hot = field.active && field.isHovered();
+		int tint = !field.active ? 0x2614121C : focused ? 0x621A1622 : hot ? 0x521A1622 : 0x3C16131E;
+		withFrame(ctx, () -> {
+			NvgCanvas.glass(ctx, x, y, w, h, Math.min(8, h / 3), 10f, tint, .45f);
+			if (focused) NvgCanvas.roundedOutline(ctx, x, y, w, h, Math.min(8, h / 3), 1, Palette.LAVA);
+		});
+	}
+
+	public static void renderListBg(DrawContext ctx, int x, int y, int w, int h) {
+		if (w <= 0 || h <= 0) return;
+		withFrame(ctx, () -> NvgCanvas.panel(ctx, x, y, w, h, 0, 0x28080912));
+	}
+
+	public static void renderSelection(DrawContext ctx, int x, int y, int w, int h, boolean focused) {
+		if (w <= 0 || h <= 0) return;
+		withFrame(ctx, () -> {
+			NvgCanvas.glass(ctx, x, y, w, h, 8, 10f, 0x581A1622, .45f);
+			NvgCanvas.roundedOutline(ctx, x, y, w, h, 8, 1, focused ? Palette.LAVA : 0x44F4F1F6);
+		});
+	}
+
+	public static void renderEntryHover(DrawContext ctx, int x, int y, int w, int h) {
+		if (w <= 0 || h <= 0) return;
+		withFrame(ctx, () -> NvgCanvas.glass(ctx, x - 3, y - 2, w + 6, h + 4, 8, 8f, 0x3C1A1622, .45f));
+	}
+
+	public static void roundEntryIcon(DrawContext ctx, int x, int y, int size) {
+		withFrame(ctx, () -> NvgCanvas.roundedOutline(ctx, x - 1, y - 1, size + 2, size + 2, 6, 2, 0xCC12101A));
+	}
+
+	public static void renderScrollbar(DrawContext ctx, int x, int trackY, int trackH, int thumbY, int thumbH, boolean hot) {
+		if (trackH <= 0 || thumbH <= 0) return;
+		int w = hot ? 5 : 4;
+		int rx = hot ? x - 1 : x;
+		withFrame(ctx, () -> {
+			NvgCanvas.panel(ctx, rx, trackY, w, trackH, w / 2, 0x28FFFFFF);
+			NvgCanvas.panel(ctx, rx, thumbY, w, thumbH, w / 2, hot ? Palette.LAVA : 0x68FFFFFF);
+		});
+	}
+
+	private static void withFrame(DrawContext ctx, Runnable draw) {
+		boolean ownFrame = !NvgCanvas.isActive();
+		if (ownFrame) NvgCanvas.begin(ctx);
+		try {
+			draw.run();
+		} finally {
+			if (ownFrame) NvgCanvas.end();
+		}
 	}
 
 	private static void render(ClickableWidget widget, DrawContext ctx, double sliderValue) {
@@ -37,27 +92,26 @@ public final class CleanVanillaWidgets {
 		int tint = !widget.active ? 0x2614121C : hot ? 0x681A1622 : 0x4216131E;
 		int textColor = !widget.active ? 0x66F4F1F6 : hot || focus ? 0xFFF4F1F6 : 0xC8F4F1F6;
 
-		boolean ownFrame = !NvgCanvas.isActive();
-		if (ownFrame) NvgCanvas.begin(ctx);
-		var matrices = ctx.getMatrices();
-		matrices.pushMatrix();
-		try {
-			float cx = x + w / 2f, cy = y + h / 2f;
-			matrices.translate(cx, cy).scale(scale).translate(-cx, -cy);
-			NvgCanvas.glass(ctx, x, y, w, h, r, 10f, tint, .45f);
-			if (focus) NvgCanvas.roundedOutline(ctx, x - 1, y - 1, w + 2, h + 2, r + 1, 1, Palette.LAVA);
-			String label = NvgCanvas.trim(widget.getMessage().getString(), Math.max(12, w - 12));
-			if (sliderValue >= 0) {
-				NvgCanvas.centeredText(ctx, client.textRenderer, label, x + w / 2, y + Math.max(2, (h - 13) / 2), textColor);
-				if (w >= 28) {
-					Controls.slider(ctx, x + 8, y + h - 5, w - 16, 2, (float) sliderValue, new UiState(hot, hot, false, !widget.active));
+		withFrame(ctx, () -> {
+			var matrices = ctx.getMatrices();
+			matrices.pushMatrix();
+			try {
+				float cx = x + w / 2f, cy = y + h / 2f;
+				matrices.translate(cx, cy).scale(scale).translate(-cx, -cy);
+				NvgCanvas.glass(ctx, x, y, w, h, r, 10f, tint, .45f);
+				if (focus) NvgCanvas.roundedOutline(ctx, x - 1, y - 1, w + 2, h + 2, r + 1, 1, Palette.LAVA);
+				String label = NvgCanvas.trim(widget.getMessage().getString(), Math.max(12, w - 12));
+				if (sliderValue >= 0) {
+					NvgCanvas.centeredText(ctx, client.textRenderer, label, x + w / 2, y + Math.max(2, (h - 13) / 2), textColor);
+					if (w >= 28) {
+						Controls.slider(ctx, x + 8, y + h - 5, w - 16, 2, (float) sliderValue, new UiState(hot, hot, false, !widget.active));
+					}
+				} else {
+					NvgCanvas.centeredText(ctx, client.textRenderer, label, x + w / 2, y + (h - 9) / 2, textColor);
 				}
-			} else {
-				NvgCanvas.centeredText(ctx, client.textRenderer, label, x + w / 2, y + (h - 9) / 2, textColor);
+			} finally {
+				matrices.popMatrix();
 			}
-		} finally {
-			matrices.popMatrix();
-			if (ownFrame) NvgCanvas.end();
-		}
+		});
 	}
 }
