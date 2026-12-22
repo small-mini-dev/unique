@@ -40,7 +40,7 @@ public final class ChoiceList {
         anchor(ctx,font,box,label,value,hover,0);
     }
     public static void anchor(DrawContext ctx,TextRenderer font,Box box,String label,String value,boolean hover,int indicatorColor) {
-        NvgCanvas.glass(ctx,box.x(),box.y(),box.w(),box.h(),8,12.5f,hover?0x48211C2C:0x28211C2C,.65f);
+        NvgCanvas.glass(ctx,box.x(),box.y(),box.w(),box.h(),8,12.5f,hover?0x681A1622:0x4A1A1622,.45f);
         int rightPad = indicatorColor != 0 ? 28 : 18;
         int valueWidth=Math.min(Math.max(0, box.w() - NvgCanvas.width(label) - rightPad - 10), NvgCanvas.width(value));
         if (valueWidth < NvgCanvas.width(value)) valueWidth = Math.min(box.w() / 2, NvgCanvas.width(value));
