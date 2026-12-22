@@ -76,10 +76,7 @@ public final class CleanVanillaWidgets {
 	}
 
 	public static void roundEntryIcon(DrawContext ctx, int x, int y, int size) {
-		withFrame(ctx, () -> {
-			NvgCanvas.cornerMask(ctx, x, y, size, size, 6, 0xFF1C1826);
-			NvgCanvas.roundedOutline(ctx, x, y, size, size, 6, 1, 0x28FFFFFF);
-		});
+		withFrame(ctx, () -> NvgCanvas.roundedOutline(ctx, x, y, size, size, 6, 1, 0x38FFFFFF));
 	}
 
 	public static void renderScrollbar(DrawContext ctx, int x, int trackY, int trackH, int thumbY, int thumbH, boolean hot) {
