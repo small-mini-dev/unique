@@ -2,6 +2,7 @@ package dev.unique.gui.hud;
 
 import dev.unique.config.Checkpoints;
 import dev.unique.gui.Palette;
+import dev.unique.module.impl.hud.HudWidgets;
 import dev.unique.render.NvgCanvas;
 import java.awt.geom.Path2D;
 import net.minecraft.client.MinecraftClient;
@@ -17,7 +18,7 @@ public final class RadarWidget {
 
     public static void draw(DrawContext ctx,MinecraftClient client,SurfaceMap map,int x,int y,int size,Checkpoints.Point point) {
         int cx=x+size/2,cy=y+size/2;
-        NvgCanvas.glass(ctx,x,y,size,size,10,10,GLASS);
+        NvgCanvas.glass(ctx,x,y,size,size,10,HudWidgets.blurRadius(),HudWidgets.glassTint());
         map.draw(ctx,client.world,client.player,cx,cy);
 
         label(ctx,client,"N",cx,y+4,Palette.LAVA);
