@@ -1,11 +1,10 @@
 package dev.unique.gui;
 
 import dev.unique.config.Checkpoints;
+import dev.unique.gui.component.icons.CategoryIcon;
 import dev.unique.gui.hud.EffectWidgets;
 import dev.unique.gui.hud.HudGeometry;
 import dev.unique.gui.hud.ItemWidgets;
-import dev.unique.gui.hud.RadarWidget;
-import dev.unique.gui.hud.SurfaceMap;
 import dev.unique.gui.hud.TargetHudWidget;
 import dev.unique.module.Module;
 import dev.unique.module.ModuleManager;
@@ -14,7 +13,6 @@ import dev.unique.module.impl.hud.Coordinates;
 import dev.unique.module.impl.hud.EffectsHud;
 import dev.unique.module.impl.hud.EquipmentHud;
 import dev.unique.module.impl.hud.InventoryHud;
-import dev.unique.module.impl.hud.Minimap;
 import dev.unique.module.impl.hud.ModuleList;
 import dev.unique.module.impl.hud.TargetHud;
 import dev.unique.module.impl.hud.Watermark;
@@ -29,12 +27,13 @@ import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.text.Text;
+import net.minecraft.util.math.Vec3d;
+import org.joml.Vector3f;
 
 public final class UniqueHud {
-	private static final int EDGE = 12, MAP_SIZE = 64;
+	private static final int EDGE = 12;
 	private static final int DIM = 0xB4F4F1F6, GREEN = 0xFF6CC04A;
 	private static final String[] HEADINGS = {"S", "SW", "W", "NW", "N", "NE", "E", "SE"};
-	private static final SurfaceMap MAP = new SurfaceMap();
 	private static final EffectWidgets EFFECTS = new EffectWidgets();
 	private static final Map<Module, Long> MODULE_APPEARED = new HashMap<>();
 	private static long sessionStarted;
@@ -55,9 +54,6 @@ public final class UniqueHud {
 			MODULE_APPEARED.clear();
 		}
 		boolean inWorld = client.world != null && client.player != null && client.player.isAlive() && !client.options.hudHidden;
-		Minimap minimap = ModuleManager.get(Minimap.class);
-		if (inWorld && minimap != null && minimap.isEnabled()) MAP.tick(client.world, client.player);
-		else MAP.clear();
 		EffectsHud effects = ModuleManager.get(EffectsHud.class);
 		boolean showEffects = inWorld && effects != null && effects.isEnabled();
 		if (effectsPlayer != client.player || !showEffects) {
@@ -91,7 +87,6 @@ public final class UniqueHud {
 			if (targetHud != null && targetHud.isEnabled()) TargetHudWidget.draw(ctx, client, w, h, motion);
 			Coordinates coords = ModuleManager.get(Coordinates.class);
 			Compass compassMod = ModuleManager.get(Compass.class);
-			Minimap minimap = ModuleManager.get(Minimap.class);
 			InventoryHud inv = ModuleManager.get(InventoryHud.class);
 			EquipmentHud equip = ModuleManager.get(EquipmentHud.class);
 			EffectsHud effects = ModuleManager.get(EffectsHud.class);
@@ -100,19 +95,11 @@ public final class UniqueHud {
 				float cScale = coords.scale.asFloat();
 				matrices.pushMatrix();
 				matrices.translate(EDGE, y).scale(cScale).translate(-EDGE, -y);
-				worldCard(ctx, client, EDGE, y, coords.showBiome.on(), coords.showDay.on());
+				worldCard(ctx, client, EDGE, y, coords);
 				matrices.popMatrix();
 				y += Math.round(54 * cScale);
 			}
 			Checkpoints.Point point = Checkpoints.tracked(client);
-			if (minimap != null && minimap.isEnabled()) {
-				float mScale = minimap.scale.asFloat();
-				matrices.pushMatrix();
-				matrices.translate(EDGE, y).scale(mScale).translate(-EDGE, -y);
-				minimap(ctx, client, EDGE, y, minimap.waypoints.on() ? point : null);
-				matrices.popMatrix();
-				y += Math.round((MAP_SIZE + 8) * mScale);
-			}
 			if (effects != null && effects.isEnabled()) {
 				float eScale = effects.scale.asFloat();
 				matrices.pushMatrix();
@@ -126,25 +113,30 @@ public final class UniqueHud {
 				Checkpoints.Point cp = compassMod.waypoints.on() ? point : null;
 				matrices.pushMatrix();
 				matrices.translate(w / 2f, 10).scale(compScale).translate(-w / 2f, -10);
-				compass(ctx, client, compassX, 10, 200, cp);
+				compass(ctx, client, compassX, 10, 200, cp, false, compassMod.blurRadius(), compassMod.glassTint());
 				if (cp != null) {
 					int marker = waypointX(client, compassX, 200, cp);
 					String label = NvgCanvas.trim(cp.name(), 100) + " · " + cp.distance(client) + " m";
 					int inset = NvgCanvas.width(label) / 2;
 					int labelX = Math.clamp(marker, compassX + inset, compassX + 200 - inset);
-					NvgCanvas.centeredText(ctx, client.textRenderer, label, labelX, 35, Palette.SOUL);
+					NvgCanvas.centeredText(ctx, client.textRenderer, label, labelX, 35, cp.color());
 				}
 				matrices.popMatrix();
+				if (cp != null && cp.distance(client) <= 200) {
+					renderWorldWaypoint(ctx, client, w, h, cp, compassMod.blurRadius(), compassMod.glassTint());
+				}
 			}
-			if (inv != null && inv.isEnabled()) ItemWidgets.inventory(ctx, client, w - EDGE, h - EDGE, inv.scale.asFloat());
-			if (equip != null && equip.isEnabled()) ItemWidgets.equipment(ctx, client, EDGE, h - EDGE, pulse, equip.heldItem.on(), equip.armor.on(), equip.scale.asFloat());
+			if (inv != null && inv.isEnabled()) ItemWidgets.inventory(ctx, client, w - EDGE, h - EDGE, inv.scale.asFloat(), inv.blurRadius(), inv.glassTint());
+			if (equip != null && equip.isEnabled()) ItemWidgets.equipment(ctx, client, EDGE, h - EDGE, pulse, equip.heldItem.on(), equip.armor.on(), equip.scale.asFloat(), equip.blurRadius(), equip.glassTint());
 		} finally {
 			matrices.popMatrix();
 			NvgCanvas.end();
 		}
 	}
 
-	private static void worldCard(DrawContext ctx, MinecraftClient client, int x, int y, boolean showBiome, boolean showDay) {
+	private static void worldCard(DrawContext ctx, MinecraftClient client, int x, int y, Coordinates config) {
+		boolean showBiome = config.showBiome.on();
+		boolean showDay = config.showDay.on();
 		var pos = client.player.getBlockPos();
 		String coords = pos.getX() + "  " + pos.getY() + "  " + pos.getZ();
 		String biome = showBiome ? client.world.getBiome(pos).getKey()
@@ -155,7 +147,7 @@ public final class UniqueHud {
 		biome = NvgCanvas.trim(biome, 115);
 		int length = Math.max(NvgCanvas.width(coords), Math.max(NvgCanvas.width(biome), NvgCanvas.width(time)));
 		int rows = 1 + (showBiome ? 1 : 0) + (showDay ? 1 : 0);
-		NvgCanvas.glass(ctx, x, y, length + 40, 6 + rows * 12, 10, InterfaceOptions.hudBlurRadius(), InterfaceOptions.hudGlassTint());
+		NvgCanvas.glass(ctx, x, y, length + 40, 6 + rows * 12, 10, config.blurRadius(), config.glassTint());
 		int ly = y + 5;
 		line(ctx, client, x, ly, "XYZ", coords);
 		if (showBiome) { ly += 12; line(ctx, client, x, ly, "Biome", biome); }
@@ -188,9 +180,9 @@ public final class UniqueHud {
 		int length = 27 + labelWidth + (ping >= 0 ? 17 + NvgCanvas.width(pingText) : 0)
 			+ (serverName.isEmpty() ? 0 : (ping >= 0 ? 11 : 7) + NvgCanvas.width(serverName));
 		int x = width - EDGE - length;
-		int glass = InterfaceOptions.hudGlassTint();
+		int glass = watermark.glassTint();
 		int background = (int) Math.round(watermark.backgroundOpacity() * (glass >>> 24)) << 24 | (glass & 0xFFFFFF);
-		NvgCanvas.glass(ctx, x, y, length, 18, 9, InterfaceOptions.hudBlurRadius(), background);
+		NvgCanvas.glass(ctx, x, y, length, 18, 9, watermark.blurRadius(), background);
 		NvgCanvas.panel(ctx, x + 2, y + 2, 14, 14, 7, Palette.LAVA);
 		Glass.logo(ctx, client, x + 5, y + 5, 8);
 		int at = x + 21;
@@ -227,31 +219,57 @@ public final class UniqueHud {
 			double remaining = (1 - t) * (1 - t) * (1 - t);
 			int len = entry.width + 19, x = w - EDGE - len + (int) Math.round(remaining * 6);
 			int alpha = (int) Math.round((1 - remaining) * 255);
-			int glass = InterfaceOptions.hudGlassTint();
+			int glass = config.glassTint();
 			int maxAlpha = Math.max(0x14, glass >>> 24);
-			NvgCanvas.glass(ctx, x, y, len, 14, 7, InterfaceOptions.hudBlurRadius(), ((alpha * maxAlpha / 255) << 24) | (glass & 0xFFFFFF));
+			NvgCanvas.glass(ctx, x, y, len, 14, 7, config.blurRadius(), ((alpha * maxAlpha / 255) << 24) | (glass & 0xFFFFFF));
 			NvgCanvas.text(ctx, client.textRenderer, entry.module.name(), x + 6, y + 3, (alpha << 24) | 0xF4F1F6, false);
 			NvgCanvas.panel(ctx, x + len - 8, y + 5, 4, 4, 2, (alpha << 24) | (Palette.LAVA & 0xFFFFFF));
 			y += 16;
 		}
 	}
 
-	private static void minimap(DrawContext ctx, MinecraftClient client, int x, int y, Checkpoints.Point point) {
-		RadarWidget.draw(ctx, client, MAP, x, y, MAP_SIZE, point);
+	private static void renderWorldWaypoint(DrawContext ctx, MinecraftClient client, int w, int h, Checkpoints.Point point, float blur, int tint) {
+		var camera = client.gameRenderer.getCamera();
+		Vec3d origin = camera.getCameraPos();
+		Vec3d target = new Vec3d(point.x() + 0.5, point.y() + 1.5, point.z() + 0.5);
+		Vector3f forward = new Vector3f(0, 0, -1).rotate(camera.getRotation());
+		Vec3d rel = target.subtract(origin);
+		if (rel.x * forward.x + rel.y * forward.y + rel.z * forward.z <= 0.1) return;
+		Vec3d projected = client.gameRenderer.project(target);
+		if (!Double.isFinite(projected.x) || !Double.isFinite(projected.y) || !Double.isFinite(projected.z)
+			|| projected.z < -1 || projected.z > 1) return;
+		float sx = (float) ((projected.x + 1) * w / 2.0);
+		float sy = (float) ((1 - projected.y) * h / 2.0);
+		int dist = point.distance(client);
+		float markerScale = Math.clamp(1.15f - (float) (dist / 200.0) * 0.70f, 0.45f, 1.15f);
+		String text = NvgCanvas.trim(point.name(), 90) + " · " + dist + " m";
+		int pw = NvgCanvas.width(text) + 22;
+		int ph = 16;
+		int px = -pw / 2, py = -ph / 2;
+		var matrices = ctx.getMatrices();
+		matrices.pushMatrix();
+		try {
+			matrices.translate(sx, sy).scale(markerScale);
+			NvgCanvas.glass(ctx, px, py, pw, ph, 8, blur, tint);
+			CategoryIcon.CHECKPOINTS.draw(ctx, px + 5, py + 3, 10, point.color());
+			NvgCanvas.text(ctx, client.textRenderer, text, px + 17, py + 4, point.color(), false);
+		} finally {
+			matrices.popMatrix();
+		}
 	}
 
 	static void compass(DrawContext ctx, MinecraftClient client, int x, int y, int w, Checkpoints.Point point) {
-		compass(ctx, client, x, y, w, point, false);
+		compass(ctx, client, x, y, w, point, false, InterfaceOptions.hudBlurRadius(), InterfaceOptions.hudGlassTint());
 	}
 
 	static void compassPreview(DrawContext ctx, MinecraftClient client, int x, int y, int w, Checkpoints.Point point) {
-		compass(ctx, client, x, y, w, point, true);
+		compass(ctx, client, x, y, w, point, true, 0, 0);
 	}
 
-	private static void compass(DrawContext ctx, MinecraftClient client, int x, int y, int w, Checkpoints.Point point, boolean preview) {
+	private static void compass(DrawContext ctx, MinecraftClient client, int x, int y, int w, Checkpoints.Point point, boolean preview, float blur, int tint) {
 		if (w < 38 || client.player == null) return;
 		if (preview) NvgCanvas.panel(ctx, x, y, w, 18, 9, 0x28FFFFFF);
-		else NvgCanvas.glass(ctx, x, y, w, 18, 9, InterfaceOptions.hudBlurRadius(), InterfaceOptions.hudGlassTint());
+		else NvgCanvas.glass(ctx, x, y, w, 18, 9, blur, tint);
 		double yaw = HudGeometry.relative(client.player.getYaw(), 0);
 		int center = (int) Math.round(yaw / 45);
 		for (int i = -4; i <= 4; i++) {
@@ -267,7 +285,7 @@ public final class UniqueHud {
 		NvgCanvas.fill(ctx, x + w / 2, y + 14, x + w / 2 + 1, y + 17, Glass.TEXT);
 		if (point != null) {
 			int px = waypointX(client, x, w, point);
-			NvgCanvas.panel(ctx, px - 2, y + 2, 4, 4, 2, Palette.SOUL);
+			NvgCanvas.panel(ctx, px - 2, y + 2, 4, 4, 2, point.color());
 		}
 	}
 

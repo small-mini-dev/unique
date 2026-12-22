@@ -7,7 +7,7 @@ import dev.unique.setting.BoolSetting;
 import dev.unique.setting.ModeSetting;
 
 @ModuleInfo(name = "List modules", category = Category.HUD, hiddenInList = true)
-public class ModuleList extends Module {
+public class ModuleList extends HudModule {
 	final ModeSetting sort = new ModeSetting("Sort", "By width", "By width", "A to Z");
 	final BoolSetting hideWhileStreaming = new BoolSetting("Hide while streaming", false);
 	public boolean sortAlphabetically() { return "A to Z".equals(sort.get()); }

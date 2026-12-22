@@ -21,7 +21,7 @@ import org.joml.Vector3f;
 public final class TargetHudWidget {
     private static final int GLASS = 0x60211C2C;
     private static final double WORLD_WIDTH = 1.25;
-    private static final TargetMemory<LivingEntity> RECENT = new TargetMemory<>(4_000_000_000L);
+    private static final TargetMemory<LivingEntity> RECENT = new TargetMemory<>(30_000_000_000L);
     private static final TargetHealthAnimation HEALTH = new TargetHealthAnimation();
     private static final float[][] TRACK = TargetHealthAnimation.stroke(1);
     private static LivingEntity animated;
@@ -44,7 +44,9 @@ public final class TargetHudWidget {
             return;
         }
         if (client.currentScreen == null && client.targetedEntity instanceof LivingEntity entity) track(client, entity);
-        LivingEntity current = RECENT.current(client.world, System.nanoTime());
+        TargetHud config = ModuleManager.get(TargetHud.class);
+        long lifetime = config == null ? 30_000_000_000L : Math.round(config.duration.get() * 1_000_000_000.0);
+        LivingEntity current = RECENT.current(client.world, System.nanoTime(), lifetime);
         if (!valid(client, current)) clear();
     }
 
@@ -70,7 +72,9 @@ public final class TargetHudWidget {
     }
 
     public static void draw(DrawContext ctx, MinecraftClient client, int width, int height, boolean motion) {
-        LivingEntity entity = RECENT.current(client.world, System.nanoTime());
+        TargetHud config = ModuleManager.get(TargetHud.class);
+        long lifetime = config == null ? 30_000_000_000L : Math.round(config.duration.get() * 1_000_000_000.0);
+        LivingEntity entity = RECENT.current(client.world, System.nanoTime(), lifetime);
         // Visibility is validated at tick rate; drawing never repeats the entity raycast per frame.
         if (!present(client, entity)) return;
         float health = Math.max(0, entity.getHealth()), maximum = Math.max(1, entity.getMaxHealth());
@@ -80,17 +84,18 @@ public final class TargetHudWidget {
         else HEALTH.update(fraction, (now - lastFrame) / 1_000_000_000.0, motion);
         animated = entity;
         lastFrame = now;
-        TargetHud config = ModuleManager.get(TargetHud.class);
         var position = config != null && config.followsEntity() ? besideEntity(client, entity, width, height)
             : TargetPlacement.screen(width, height);
         if (position == null) return;
 
         var matrices = ctx.getMatrices();
-        float screenBlur = InterfaceOptions.hudBlurRadius() * (float)Math.sqrt(Math.abs(matrices.determinant()));
+        float blur = config != null ? config.blurRadius() : InterfaceOptions.hudBlurRadius();
+        int glassTint = config != null ? config.glassTint() : InterfaceOptions.hudGlassTint();
+        float screenBlur = blur * (float)Math.sqrt(Math.abs(matrices.determinant()));
         matrices.pushMatrix();
         matrices.translate(position.x(), position.y());
         matrices.scale(.5f * position.scale(), .5f * position.scale());
-        NvgCanvas.glassWithScreenBlur(ctx, 0, 0, 300, 84, 20, screenBlur, InterfaceOptions.hudGlassTint());
+        NvgCanvas.glassWithScreenBlur(ctx, 0, 0, 300, 84, 20, screenBlur, glassTint);
         NvgCanvas.panel(ctx, 24, 16, 44, 44, 6, 0x14FFFFFF);
         if (entity instanceof AbstractClientPlayerEntity player) {
             PlayerAvatar.draw(ctx, player.getSkin(), 24, 16, 44, 6);

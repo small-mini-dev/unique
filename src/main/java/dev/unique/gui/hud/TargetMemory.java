@@ -19,7 +19,11 @@ final class TargetMemory<T> {
     }
 
     T current(Object world, long now) {
-        if (this.world != world || now - observed >= lifetime) clear();
+        return current(world, now, lifetime);
+    }
+
+    T current(Object world, long now, long customLifetime) {
+        if (this.world != world || now - observed >= customLifetime) clear();
         return target;
     }
 

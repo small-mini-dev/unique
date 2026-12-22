@@ -85,6 +85,8 @@ public final class OverlayScreen extends Screen {
 	private List<String> profileNames = List.of();
 	private final ChoiceList choices = new ChoiceList();
 	private final ColorPicker colorPicker = new ColorPicker();
+	private final ColorSetting checkpointColor = new ColorSetting("Color", Checkpoints.DEFAULT_COLOR);
+	private Checkpoints.Point editingCheckpoint;
 	private final PointerCapture<Module> modulePress = new PointerCapture<>();
 	private final PointerCapture<String> profilePress = new PointerCapture<>();
 	private final PointerCapture<String> actionPress = new PointerCapture<>();
@@ -186,11 +188,11 @@ public final class OverlayScreen extends Screen {
 			}
 			Box home = layout.tab(0);
 			int ruleY = home.bottom() + layout.tabGap();
-			NvgCanvas.fill(ctx, brandX, ruleY, layout.x() + layout.rail() - layout.inset(), ruleY + 2, HAIRLINE);
+			NvgCanvas.fill(ctx, brandX, ruleY, layout.x() + layout.rail() - layout.inset(), ruleY + 1, HAIRLINE);
 			Box miscTab = layout.tab(4);
-			int miscRuleY = miscTab.bottom() + (layout.tab(5).y() - miscTab.bottom()) / 2 - 1;
-			NvgCanvas.fill(ctx, brandX, miscRuleY, layout.x() + layout.rail() - layout.inset(), miscRuleY + 2, HAIRLINE);
-			NvgCanvas.fill(ctx, layout.x() + layout.rail(), layout.y(), layout.x() + layout.rail() + 2, layout.y() + layout.h(), HAIRLINE);
+			int miscRuleY = miscTab.bottom() + (layout.tab(5).y() - miscTab.bottom()) / 2;
+			NvgCanvas.fill(ctx, brandX, miscRuleY, layout.x() + layout.rail() - layout.inset(), miscRuleY + 1, HAIRLINE);
+			NvgCanvas.fill(ctx, layout.x() + layout.rail(), layout.y(), layout.x() + layout.rail() + 1, layout.y() + layout.h(), HAIRLINE);
 
 			if (tab == TABS.getFirst()) renderHome(ctx, mouseX, mouseY);
 			else {
@@ -307,7 +309,6 @@ public final class OverlayScreen extends Screen {
             case "List modules" -> CategoryIcon.LIST;
             case "Coordinates" -> CategoryIcon.COORDINATES;
             case "Compass" -> CategoryIcon.COMPASS;
-            case "Minimap" -> CategoryIcon.MINIMAP;
             case "Inventory" -> CategoryIcon.INVENTORY;
             case "Equipment" -> CategoryIcon.EQUIPMENT;
             case "Effects" -> CategoryIcon.EFFECTS;
@@ -551,8 +552,9 @@ public final class OverlayScreen extends Screen {
 				boolean hotCustom = !choices.active() && custom.contains(mx, my);
 				float customScale = actionMotion.update(new UiState(hotCustom, false, options.theme.is("Custom"), false), InterfaceOptions.reducedMotion(), System.nanoTime());
 				atScale(ctx, custom, customScale, () -> {
-					NvgCanvas.glass(ctx, custom.x(), custom.y(), custom.w(), custom.h(), 8, 12.5f,
-						hotCustom || options.theme.is("Custom") ? 0x681A1622 : 0x4A1A1622, .45f);
+					if (hotCustom || options.theme.is("Custom")) {
+						NvgCanvas.glass(ctx, custom.x(), custom.y(), custom.w(), custom.h(), 8, 12.5f, 0x681A1622, .45f);
+					}
 					Controls.colorSwatch(ctx, custom.x() + 10, custom.y() + custom.h() / 2, 7, options.customAccent.argb() | 0xFF000000);
 					label(ctx, "Custom", custom.x() + 18, custom.y() + 6, hotCustom || options.theme.is("Custom") ? Glass.TEXT : DIM, options.theme.is("Custom"), custom.w() - 22);
 				});
@@ -604,10 +606,6 @@ public final class OverlayScreen extends Screen {
 			JsonObject settings = widgets != null && widgets.get("settings") instanceof JsonObject o ? o : null;
 			if (flag(widgets, "enabled", false)) {
 				if (flag(settings, "Coordinates", true)) chip(ctx, panel, "XYZ", 10, 12, 0);
-				if (flag(settings, "Minimap", true) && panel.h() >= 65) {
-					Glass.panel(ctx, panel.x() + 10, panel.y() + 36, 20, 20, 4, GLASS_HI);
-					label(ctx, "N", panel.x() + 17, panel.y() + 42, Glass.TEXT, true, 10);
-				}
 				if (flag(settings, "Effects", true)) chip(ctx, panel, "Effects", 10, 70, 0);
 				if (flag(settings, "Compass", true)) chip(ctx, panel, "W · N · E", panel.w() / 2, 12, 1);
 				if (flag(settings, "Equipment", true)) {
@@ -656,13 +654,42 @@ public final class OverlayScreen extends Screen {
             double bearing=client.player==null?0:dev.unique.gui.hud.HudGeometry.bearing(point.x()+.5-client.player.getX(),point.z()+.5-client.player.getZ());
             double relative=client.player==null?0:dev.unique.gui.hud.HudGeometry.relative(bearing,client.player.getYaw());
             int markerX=panel.x()+panel.w()/2+(int)Math.round(Math.clamp(relative/90,-1,1)*panel.w()*.28),markerY=panel.y()+panel.h()*44/100;
-            CategoryIcon.CHECKPOINTS.draw(ctx,markerX-6,markerY,13,Palette.SOUL);
-            label(ctx,point.name(),markerX-NvgCanvas.width(point.name())/2,markerY+19,Palette.SOUL,true,Math.max(20,panel.right()-markerX));
+            CategoryIcon.CHECKPOINTS.draw(ctx,markerX-6,markerY,13,point.color());
+            label(ctx,point.name(),markerX-NvgCanvas.width(point.name())/2,markerY+19,point.color(),true,Math.max(20,panel.right()-markerX));
         }
         label(ctx,point==null?"Add a point at your position":point.equals(tracked)?"Tracking":"Preview",panel.x(),panel.bottom()+10,DIM,false,panel.w()-50);
         if(point!=null) {
             String distance=point.distance(client)+" m";
             label(ctx,distance,panel.right()-NvgCanvas.width(distance),panel.bottom()+10,Glass.TEXT,true,50);
+            Box colorBox = checkpointColorBox(panel);
+            boolean hotColor = !colorPicker.active() && colorBox.contains(lastMouseX, lastMouseY);
+            if (hotColor) NvgCanvas.glass(ctx, colorBox.x(), colorBox.y(), colorBox.w(), colorBox.h(), 8, 12.5f, 0x681A1622, .45f);
+            Controls.colorSwatch(ctx, colorBox.x() + 10, colorBox.y() + colorBox.h() / 2, 7, point.color());
+            label(ctx, "Color", colorBox.x() + 18, colorBox.y() + 6, hotColor ? Glass.TEXT : DIM, false, colorBox.w() - 22);
+        }
+    }
+
+    private Box checkpointColorBox(Box panel) {
+        int w = Math.min(panel.w(), NvgCanvas.width("Color") + 28);
+        return new Box(panel.x(), layout.bottom() - 21, w, 21);
+    }
+
+    private Checkpoints.Point previewCheckpoint() {
+        if (!checkpoints()) return null;
+        var points = Checkpoints.list(client);
+        int preview = collectionFocus >= 0 && collectionFocus < points.size() ? collectionFocus : -1;
+        if (preview < 0) {
+            for (int i = scroll; i < points.size() && i < scroll + collectionRows(); i++) {
+                if (collectionBox(i).contains(lastMouseX, lastMouseY)) { preview = i; break; }
+            }
+        }
+        return preview >= 0 ? points.get(preview) : Checkpoints.tracked(client);
+    }
+
+    private void syncPickerUpdates() {
+        InterfaceOptions.syncTheme();
+        if (editingCheckpoint != null) {
+            editingCheckpoint = Checkpoints.setColor(client, editingCheckpoint, checkpointColor.argb());
         }
     }
 
@@ -807,7 +834,8 @@ public final class OverlayScreen extends Screen {
 		double mx = click.x(), my = click.y();
 		boolean leftClick = click.button() == GLFW.GLFW_MOUSE_BUTTON_LEFT;
 		if(choices.press(mx,my,click.button())){InterfaceOptions.syncTheme();return true;}
-		if(colorPicker.press(mx,my,click.button())){InterfaceOptions.syncTheme();return true;}
+		if(colorPicker.press(mx,my,click.button())){syncPickerUpdates();return true;}
+		if (!colorPicker.active()) editingCheckpoint = null;
 		for (int i = 0; leftClick && i < TABS.size(); i++) {
 			if (layout.tab(i).contains(mx, my)) {
 				pressedTab = TABS.get(i);
@@ -873,6 +901,15 @@ public final class OverlayScreen extends Screen {
 				return true;
 			}
 		}
+		if (checkpoints() && leftClick) {
+			Checkpoints.Point preview = previewCheckpoint();
+			if (preview != null && checkpointColorBox(previewPanel()).contains(mx, my)) {
+				editingCheckpoint = preview;
+				checkpointColor.set(preview.color());
+				colorPicker.open(checkpointColor, checkpointColorBox(previewPanel()), choiceArea());
+				return true;
+			}
+		}
 		if (leftClick && collection()) {
 			int sbX = contentX() + listWidth() + 2;
 			if (mx >= sbX - 3 && mx <= sbX + 7 && my >= contentY() && my <= contentY() + collectionRows() * collectionStep() && collectionSize() > collectionRows()) {
@@ -900,6 +937,15 @@ public final class OverlayScreen extends Screen {
 		if (leftClick && tab.icon == CategoryIcon.SETTINGS && optionsBox().contains(mx, my)) {
 			actionPress.press("options", optionsBox(), click.button());
 			return true;
+		}
+		if (checkpoints() && leftClick) {
+			Checkpoints.Point preview = previewCheckpoint();
+			if (preview != null && checkpointColorBox(previewPanel()).contains(mx, my)) {
+				editingCheckpoint = preview;
+				checkpointColor.set(preview.color());
+				colorPicker.open(checkpointColor, checkpointColorBox(previewPanel()), choiceArea());
+				return true;
+			}
 		}
 		if (leftClick && collection()) {
 			if (saveBox().contains(mx, my)) {
@@ -1026,7 +1072,7 @@ public final class OverlayScreen extends Screen {
 	@Override
 	public boolean mouseDragged(Click click, double dx, double dy) {
 		click = localClick(click);
-		if (colorPicker.drag(click.x(), click.y())) { InterfaceOptions.syncTheme(); return true; }
+		if (colorPicker.drag(click.x(), click.y())) { syncPickerUpdates(); return true; }
 		if (draggingScroll != 0) {
 			dragScrollbar(click.y());
 			return true;
@@ -1057,7 +1103,7 @@ public final class OverlayScreen extends Screen {
 		click = localClick(click);
 		pressedSetting = null;
 		draggingScroll = 0;
-		if (colorPicker.release(click.button())) { InterfaceOptions.syncTheme(); return true; }
+		if (colorPicker.release(click.button())) { syncPickerUpdates(); return true; }
 		if(choices.active()){choices.release(click.x(),click.y(),click.button());InterfaceOptions.syncTheme();return true;}
 		if(modulePress.active()&&click.button()==GLFW.GLFW_MOUSE_BUTTON_LEFT){
 			Module activated=modulePress.release(click.x(),click.y(),click.button());

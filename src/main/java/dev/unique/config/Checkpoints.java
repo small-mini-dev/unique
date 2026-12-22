@@ -17,7 +17,17 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 public final class Checkpoints {
-	public record Point(String name, int x, int y, int z) {
+	public static final int DEFAULT_COLOR = 0xFF5FE0D8;
+
+	public record Point(String name, int x, int y, int z, int color) {
+		public Point(String name, int x, int y, int z) {
+			this(name, x, y, z, DEFAULT_COLOR);
+		}
+
+		public Point withColor(int newColor) {
+			return new Point(name, x, y, z, 0xFF000000 | newColor);
+		}
+
 		public int distance(MinecraftClient client) {
 			if (client.player == null) return 0;
 			return (int) Math.round(Math.hypot(x + .5 - client.player.getX(), z + .5 - client.player.getZ()));
@@ -56,16 +66,36 @@ public final class Checkpoints {
 		var pos = client.player.getBlockPos();
 		String label = WaypointData.label(name, points.size() + 1);
 		if (!WaypointData.validLabel(label) || !WaypointData.validPosition(pos.getX(), pos.getY(), pos.getZ())) return false;
-		Point point = new Point(label, pos.getX(), pos.getY(), pos.getZ());
+		Point point = new Point(label, pos.getX(), pos.getY(), pos.getZ(), DEFAULT_COLOR);
 		List<Point> updated = new ArrayList<>(points);
 		updated.add(point);
+		if (!writeAll(key, updated)) return false;
+		TRACKED.put(key, point);
+		return true;
+	}
+
+	public static Point setColor(MinecraftClient client, Point point, int color) {
+		String key = key(client);
+		if (!WRITEABLE || !WaypointData.validScope(key) || point == null) return point;
+		List<Point> points = POINTS.getOrDefault(key, List.of());
+		int index = points.indexOf(point);
+		if (index < 0) return point;
+		Point updatedPoint = point.withColor(color);
+		if (updatedPoint.equals(point)) return point;
+		List<Point> updated = new ArrayList<>(points);
+		updated.set(index, updatedPoint);
+		if (!writeAll(key, updated)) return point;
+		if (point.equals(TRACKED.get(key))) TRACKED.put(key, updatedPoint);
+		return updatedPoint;
+	}
+
+	private static boolean writeAll(String key, List<Point> updated) {
 		var snapshot = new TreeMap<>(POINTS);
 		snapshot.put(key, updated);
 		try {
 			ConfigFiles.checkDirectory(ROOT, FILE.getParent());
 			ConfigFiles.write(FILE, ProfileData.GSON.toJson(snapshot));
 			POINTS.put(key, List.copyOf(updated));
-			TRACKED.put(key, point);
 			return true;
 		} catch (IOException e) {
 			LOG.warn("Could not save checkpoint", e);
@@ -121,7 +151,12 @@ public final class Checkpoints {
 			|| !WaypointData.validLabel(name.getAsString())) return null;
 		try {
 			int x = integer(object, "x"), y = integer(object, "y"), z = integer(object, "z");
-			return WaypointData.validPosition(x, y, z) ? new Point(name.getAsString(), x, y, z) : null;
+			int color = DEFAULT_COLOR;
+			var rawColor = object.get("color");
+			if (rawColor != null && rawColor.isJsonPrimitive() && rawColor.getAsJsonPrimitive().isNumber()) {
+				color = 0xFF000000 | rawColor.getAsInt();
+			}
+			return WaypointData.validPosition(x, y, z) ? new Point(name.getAsString(), x, y, z, color) : null;
 		} catch (IllegalArgumentException | ArithmeticException e) {
 			return null;
 		}
