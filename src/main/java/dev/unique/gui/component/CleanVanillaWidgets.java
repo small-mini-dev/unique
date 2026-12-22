@@ -126,7 +126,7 @@ public final class CleanVanillaWidgets {
 			var m = ctx.getMatrices();
 			m.pushMatrix();
 			try {
-				m.translate(x, y - 0.5f).scale(1.12f);
+				m.translate(x, y - 0.25f).scale(1.06f);
 				NvgCanvas.text(ctx, font, text, 0, 0, argb, false);
 			} finally {
 				m.popMatrix();

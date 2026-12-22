@@ -16,6 +16,7 @@ public abstract class WorldEntryMixin {
 		Widget self = (Widget) (Object) this;
 		float cx = self.getX() + self.getWidth() / 2f, cy = self.getY() + self.getHeight() / 2f;
 		float scale = CleanVanillaWidgets.renderEntryCard(this, ctx, self.getX(), self.getY(), self.getWidth(), self.getHeight(), hovered);
+		ctx.createNewRootLayer();
 		ctx.getMatrices().pushMatrix();
 		ctx.getMatrices().translate(cx, cy).scale(scale).translate(-cx, -cy);
 	}
