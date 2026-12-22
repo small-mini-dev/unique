@@ -4,3 +4,14 @@ run/
 out/
 .idea/
 *.iml
+
+# AI agent instructions
+AGENTS.md
+CLAUDE.md
+GEMINI.md
+.claude/
+.gemini/
+.codex/
+.cursor/
+.agent/
+.agents/
