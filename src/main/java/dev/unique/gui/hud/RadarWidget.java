@@ -2,9 +2,8 @@ package dev.unique.gui.hud;
 
 import dev.unique.config.Checkpoints;
 import dev.unique.gui.Palette;
-import dev.unique.module.impl.hud.HudWidgets;
+import dev.unique.module.impl.misc.InterfaceOptions;
 import dev.unique.render.NvgCanvas;
-import java.awt.geom.Path2D;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 
@@ -12,13 +11,12 @@ import net.minecraft.client.gui.DrawContext;
 public final class RadarWidget {
     private static final int GLASS=0x60211C2C, QUIET=0xA6F4F1F6;
     private static final float LABEL_SCALE=.72f;
-    private static final Path2D.Float POINTER=pointer();
 
     private RadarWidget() {}
 
     public static void draw(DrawContext ctx,MinecraftClient client,SurfaceMap map,int x,int y,int size,Checkpoints.Point point) {
         int cx=x+size/2,cy=y+size/2;
-        NvgCanvas.glass(ctx,x,y,size,size,10,HudWidgets.blurRadius(),HudWidgets.glassTint());
+        NvgCanvas.glass(ctx,x,y,size,size,10,InterfaceOptions.hudBlurRadius(),InterfaceOptions.hudGlassTint());
         map.draw(ctx,client.world,client.player,cx,cy);
 
         label(ctx,client,"N",cx,y+4,Palette.LAVA);
@@ -38,7 +36,7 @@ public final class RadarWidget {
         matrices.pushMatrix();
         try {
             matrices.translate(cx,cy).rotate((float)Math.toRadians(client.player.getYaw()+180));
-            NvgCanvas.shape(ctx,POINTER,Palette.LAVA);
+            NvgCanvas.roundedArrow(ctx,0,0,6.2f,Palette.LAVA);
         } finally {
             matrices.popMatrix();
         }
@@ -53,11 +51,5 @@ public final class RadarWidget {
         } finally {
             matrices.popMatrix();
         }
-    }
-
-    private static Path2D.Float pointer() {
-        var shape=new Path2D.Float();
-        shape.moveTo(0,-4);shape.lineTo(3,3);shape.lineTo(0,1.5);shape.lineTo(-3,3);shape.closePath();
-        return shape;
     }
 }

@@ -43,8 +43,8 @@ public final class UniqueClient implements ClientModInitializer {
         });
 		HudElementRegistry.replaceElement(VanillaHudElements.STATUS_EFFECTS, original -> (context, tick) -> {
 			var client = MinecraftClient.getInstance();
-			var widgets = ModuleManager.get(dev.unique.module.impl.hud.HudWidgets.class);
-			boolean custom = widgets != null && widgets.isEnabled() && widgets.effects.on()
+			var effects = ModuleManager.get(dev.unique.module.impl.hud.EffectsHud.class);
+			boolean custom = effects != null && effects.isEnabled()
 				&& client.player != null && (client.currentScreen == null || client.currentScreen instanceof OverlayScreen);
 			if (!custom) original.render(context, tick);
 		});

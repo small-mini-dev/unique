@@ -4,14 +4,19 @@ import dev.unique.config.Checkpoints;
 import dev.unique.gui.hud.EffectWidgets;
 import dev.unique.gui.hud.HudGeometry;
 import dev.unique.gui.hud.ItemWidgets;
-import dev.unique.gui.hud.SurfaceMap;
 import dev.unique.gui.hud.RadarWidget;
+import dev.unique.gui.hud.SurfaceMap;
 import dev.unique.gui.hud.TargetHudWidget;
-import dev.unique.module.impl.hud.TargetHud;
 import dev.unique.module.Module;
 import dev.unique.module.ModuleManager;
-import dev.unique.module.impl.hud.HudWidgets;
+import dev.unique.module.impl.hud.Compass;
+import dev.unique.module.impl.hud.Coordinates;
+import dev.unique.module.impl.hud.EffectsHud;
+import dev.unique.module.impl.hud.EquipmentHud;
+import dev.unique.module.impl.hud.InventoryHud;
+import dev.unique.module.impl.hud.Minimap;
 import dev.unique.module.impl.hud.ModuleList;
+import dev.unique.module.impl.hud.TargetHud;
 import dev.unique.module.impl.hud.Watermark;
 import dev.unique.module.impl.misc.InterfaceOptions;
 import dev.unique.render.NvgCanvas;
@@ -26,7 +31,7 @@ import net.minecraft.client.world.ClientWorld;
 import net.minecraft.text.Text;
 
 public final class UniqueHud {
-	private static final int EDGE = 12, GLASS = 0x60211C2C, MAP_SIZE = 64;
+	private static final int EDGE = 12, MAP_SIZE = 64;
 	private static final int DIM = 0xB4F4F1F6, GREEN = 0xFF6CC04A;
 	private static final String[] HEADINGS = {"S", "SW", "W", "NW", "N", "NE", "E", "SE"};
 	private static final SurfaceMap MAP = new SurfaceMap();
@@ -37,11 +42,11 @@ public final class UniqueHud {
 	private static ClientPlayerEntity effectsPlayer;
 
 	private UniqueHud() {}
-    public static long sessionSeconds() { return sessionStarted == 0 ? 0 : Math.max(0,(System.nanoTime()-sessionStarted)/1_000_000_000L); }
+	public static long sessionSeconds() { return sessionStarted == 0 ? 0 : Math.max(0, (System.nanoTime() - sessionStarted) / 1_000_000_000L); }
 
 	public static void tick(MinecraftClient client) {
-        TargetHud targetHud = ModuleManager.get(TargetHud.class);
-        TargetHudWidget.tick(client, targetHud != null && targetHud.isEnabled());
+		TargetHud targetHud = ModuleManager.get(TargetHud.class);
+		TargetHudWidget.tick(client, targetHud != null && targetHud.isEnabled());
 		if (client.world != sessionWorld) {
 			if (sessionWorld == null && client.world != null) sessionStarted = System.nanoTime();
 			if (client.world == null) sessionStarted = 0;
@@ -49,22 +54,23 @@ public final class UniqueHud {
 			EFFECTS.clear();
 			MODULE_APPEARED.clear();
 		}
-		HudWidgets widgets = ModuleManager.get(HudWidgets.class);
-		boolean visible = client.world != null && client.player != null && client.player.isAlive()
-			&& !client.options.hudHidden && widgets != null && widgets.isEnabled();
-		if (visible && widgets.minimap.on()) MAP.tick(client.world, client.player);
+		boolean inWorld = client.world != null && client.player != null && client.player.isAlive() && !client.options.hudHidden;
+		Minimap minimap = ModuleManager.get(Minimap.class);
+		if (inWorld && minimap != null && minimap.isEnabled()) MAP.tick(client.world, client.player);
 		else MAP.clear();
-		if (effectsPlayer != client.player || !visible || !widgets.effects.on()) {
+		EffectsHud effects = ModuleManager.get(EffectsHud.class);
+		boolean showEffects = inWorld && effects != null && effects.isEnabled();
+		if (effectsPlayer != client.player || !showEffects) {
 			EFFECTS.clear();
-			effectsPlayer = visible ? client.player : null;
+			effectsPlayer = inWorld ? client.player : null;
 		}
-		if (visible && widgets.effects.on()) EFFECTS.tick(client);
+		if (showEffects) EFFECTS.tick(client);
 	}
 
 	public static void render(DrawContext ctx, MinecraftClient client) {
 		if (client.player == null || client.world == null || !client.player.isAlive() || client.options.hudHidden || client.currentScreen != null) return;
 		int actualW = client.getWindow().getScaledWidth(), actualH = client.getWindow().getScaledHeight();
-		float scale = HudGeometry.viewportScale(actualW, actualH);
+		float scale = HudGeometry.viewportScale(actualW, actualH) * InterfaceOptions.hudScale();
 		if (scale <= 0) return;
 		int w = (int) (actualW / scale), h = (int) (actualH / scale);
 		long now = System.nanoTime();
@@ -81,22 +87,26 @@ public final class UniqueHud {
 			ModuleList moduleList = ModuleManager.get(ModuleList.class);
 			if (moduleList != null && moduleList.isEnabled()) modules(ctx, client, w, h, nextY, moduleList, now, motion);
 			else MODULE_APPEARED.clear();
-            TargetHud targetHud = ModuleManager.get(TargetHud.class);
-            if (targetHud != null && targetHud.isEnabled()) TargetHudWidget.draw(ctx, client, w, h, motion);
-			HudWidgets widgets = ModuleManager.get(HudWidgets.class);
-			if (widgets == null || !widgets.isEnabled()) return;
+			TargetHud targetHud = ModuleManager.get(TargetHud.class);
+			if (targetHud != null && targetHud.isEnabled()) TargetHudWidget.draw(ctx, client, w, h, motion);
+			Coordinates coords = ModuleManager.get(Coordinates.class);
+			Compass compassMod = ModuleManager.get(Compass.class);
+			Minimap minimap = ModuleManager.get(Minimap.class);
+			InventoryHud inv = ModuleManager.get(InventoryHud.class);
+			EquipmentHud equip = ModuleManager.get(EquipmentHud.class);
+			EffectsHud effects = ModuleManager.get(EffectsHud.class);
 			int y = EDGE;
-			if (widgets.coordinates.on()) {
+			if (coords != null && coords.isEnabled()) {
 				worldCard(ctx, client, EDGE, y);
 				y = 66;
 			}
 			Checkpoints.Point point = Checkpoints.tracked(client);
-			if (widgets.minimap.on()) {
+			if (minimap != null && minimap.isEnabled()) {
 				minimap(ctx, client, EDGE, y, point);
 				y += MAP_SIZE + 8;
 			}
-			if (widgets.effects.on()) EFFECTS.draw(ctx, client, EDGE, y, pulse);
-			if (widgets.compass.on()) {
+			if (effects != null && effects.isEnabled()) EFFECTS.draw(ctx, client, EDGE, y, pulse);
+			if (compassMod != null && compassMod.isEnabled()) {
 				int compassX = w / 2 - 100;
 				compass(ctx, client, compassX, 10, 200, point);
 				if (point != null) {
@@ -107,8 +117,8 @@ public final class UniqueHud {
 					NvgCanvas.centeredText(ctx, client.textRenderer, label, labelX, 35, Palette.SOUL);
 				}
 			}
-			if (widgets.inventory.on()) ItemWidgets.inventory(ctx, client, w - EDGE, h - EDGE);
-			if (widgets.equipment.on()) ItemWidgets.equipment(ctx, client, EDGE, h - EDGE, pulse, widgets.heldItem.on(), widgets.armor.on());
+			if (inv != null && inv.isEnabled()) ItemWidgets.inventory(ctx, client, w - EDGE, h - EDGE);
+			if (equip != null && equip.isEnabled()) ItemWidgets.equipment(ctx, client, EDGE, h - EDGE, pulse, equip.heldItem.on(), equip.armor.on());
 		} finally {
 			matrices.popMatrix();
 			NvgCanvas.end();
@@ -125,7 +135,7 @@ public final class UniqueHud {
 		String time = (Math.floorDiv(ticks, 24000L) + 1) + " · " + twoDigits(minutes / 60) + ":" + twoDigits(minutes % 60);
 		biome = NvgCanvas.trim(biome, 115);
 		int length = Math.max(NvgCanvas.width(coords), Math.max(NvgCanvas.width(biome), NvgCanvas.width(time)));
-		NvgCanvas.glass(ctx, x, y, length + 40, 42, 10, HudWidgets.blurRadius(), HudWidgets.glassTint());
+		NvgCanvas.glass(ctx, x, y, length + 40, 42, 10, InterfaceOptions.hudBlurRadius(), InterfaceOptions.hudGlassTint());
 		line(ctx, client, x, y + 5, "XYZ", coords);
 		line(ctx, client, x, y + 17, "Biome", biome);
 		line(ctx, client, x, y + 29, "Day", time);
@@ -157,9 +167,9 @@ public final class UniqueHud {
 		int length = 27 + labelWidth + (ping >= 0 ? 17 + NvgCanvas.width(pingText) : 0)
 			+ (serverName.isEmpty() ? 0 : (ping >= 0 ? 11 : 7) + NvgCanvas.width(serverName));
 		int x = width - EDGE - length;
-		int glass = HudWidgets.glassTint();
+		int glass = InterfaceOptions.hudGlassTint();
 		int background = (int) Math.round(watermark.backgroundOpacity() * (glass >>> 24)) << 24 | (glass & 0xFFFFFF);
-		NvgCanvas.glass(ctx, x, y, length, 18, 9, HudWidgets.blurRadius(), background);
+		NvgCanvas.glass(ctx, x, y, length, 18, 9, InterfaceOptions.hudBlurRadius(), background);
 		NvgCanvas.panel(ctx, x + 2, y + 2, 14, 14, 7, Palette.LAVA);
 		Glass.logo(ctx, client, x + 5, y + 5, 8);
 		int at = x + 21;
@@ -196,18 +206,18 @@ public final class UniqueHud {
 			double remaining = (1 - t) * (1 - t) * (1 - t);
 			int len = entry.width + 19, x = w - EDGE - len + (int) Math.round(remaining * 6);
 			int alpha = (int) Math.round((1 - remaining) * 255);
-			int glass = HudWidgets.glassTint();
+			int glass = InterfaceOptions.hudGlassTint();
 			int maxAlpha = Math.max(0x14, glass >>> 24);
-			NvgCanvas.glass(ctx, x, y, len, 14, 7, HudWidgets.blurRadius(), ((alpha * maxAlpha / 255) << 24) | (glass & 0xFFFFFF));
+			NvgCanvas.glass(ctx, x, y, len, 14, 7, InterfaceOptions.hudBlurRadius(), ((alpha * maxAlpha / 255) << 24) | (glass & 0xFFFFFF));
 			NvgCanvas.text(ctx, client.textRenderer, entry.module.name(), x + 6, y + 3, (alpha << 24) | 0xF4F1F6, false);
 			NvgCanvas.panel(ctx, x + len - 8, y + 5, 4, 4, 2, (alpha << 24) | (Palette.LAVA & 0xFFFFFF));
 			y += 16;
 		}
 	}
 
-    private static void minimap(DrawContext ctx, MinecraftClient client, int x, int y, Checkpoints.Point point) {
-        RadarWidget.draw(ctx, client, MAP, x, y, MAP_SIZE, point);
-    }
+	private static void minimap(DrawContext ctx, MinecraftClient client, int x, int y, Checkpoints.Point point) {
+		RadarWidget.draw(ctx, client, MAP, x, y, MAP_SIZE, point);
+	}
 
 	static void compass(DrawContext ctx, MinecraftClient client, int x, int y, int w, Checkpoints.Point point) {
 		compass(ctx, client, x, y, w, point, false);
@@ -220,7 +230,7 @@ public final class UniqueHud {
 	private static void compass(DrawContext ctx, MinecraftClient client, int x, int y, int w, Checkpoints.Point point, boolean preview) {
 		if (w < 38 || client.player == null) return;
 		if (preview) NvgCanvas.panel(ctx, x, y, w, 18, 9, 0x28FFFFFF);
-		else NvgCanvas.glass(ctx, x, y, w, 18, 9, HudWidgets.blurRadius(), HudWidgets.glassTint());
+		else NvgCanvas.glass(ctx, x, y, w, 18, 9, InterfaceOptions.hudBlurRadius(), InterfaceOptions.hudGlassTint());
 		double yaw = HudGeometry.relative(client.player.getYaw(), 0);
 		int center = (int) Math.round(yaw / 45);
 		for (int i = -4; i <= 4; i++) {

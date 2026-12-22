@@ -63,13 +63,17 @@ public final class SurfaceMap {
 			if (wy < world.getBottomY()) continue;
 			pos.set(wx, wy, wz);
 			int color = chunk.getBlockState(pos).getMapColor(world, pos).color;
-			            if (color != 0) {
-                int r=color>>>16&255,g=color>>>8&255,b=color&255;
-                int light=(54*r+183*g+19*b)>>>8;
-                // Keep terrain recognizable, with the muted color and contrast of the HUD.
-                r=(r+light*3)/4;g=(g+light*3)/4;b=(b+light*3)/4;
-                terrain[i]=0x38000000 | r<<16 | g<<8 | b;
-            }
+			if (color != 0) {
+				int nz = wz - STEP;
+				var nChunk = chunks[((nz >> 4) - firstZ) * cols + ((wx >> 4) - firstX)];
+				int nWy = nChunk == null ? wy : nChunk.sampleHeightmap(Heightmap.Type.WORLD_SURFACE, wx & 15, nz & 15);
+				int shade = Math.clamp((wy - nWy) * 14, -36, 36);
+				int l = (54 * (color >>> 16 & 255) + 183 * (color >>> 8 & 255) + 19 * (color & 255)) >>> 8;
+				int r = Math.clamp(((color >>> 16 & 255) * 2 + l) / 3 + shade, 0, 255);
+				int g = Math.clamp(((color >>> 8 & 255) * 2 + l) / 3 + shade, 0, 255);
+				int b = Math.clamp(((color & 255) * 2 + l) / 3 + shade, 0, 255);
+				terrain[i] = 0x82000000 | r << 16 | g << 8 | b;
+			}
 		}
 	}
 

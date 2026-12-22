@@ -1,7 +1,7 @@
 package dev.unique.gui.hud;
 
 import dev.unique.gui.Palette;
-import dev.unique.module.impl.hud.HudWidgets;
+import dev.unique.module.impl.misc.InterfaceOptions;
 import dev.unique.render.NvgCanvas;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
@@ -20,7 +20,7 @@ public final class ItemWidgets {
 		try {
 			float scale = HudGeometry.INVENTORY_SCALE;
 			matrices.translate(right - HudGeometry.INVENTORY_WIDTH * scale, bottom - HudGeometry.INVENTORY_HEIGHT * scale).scale(scale);
-			NvgCanvas.glass(ctx, 0, 0, HudGeometry.INVENTORY_WIDTH, HudGeometry.INVENTORY_HEIGHT, 8, HudWidgets.blurRadius(), HudWidgets.glassTint());
+			NvgCanvas.glass(ctx, 0, 0, HudGeometry.INVENTORY_WIDTH, HudGeometry.INVENTORY_HEIGHT, 8, InterfaceOptions.hudBlurRadius(), InterfaceOptions.hudGlassTint());
 			for (int i = 0; i < HudGeometry.COLUMNS * HudGeometry.ROWS; i++) {
 				int x = HudGeometry.INSET + i % HudGeometry.COLUMNS * (HudGeometry.SLOT + HudGeometry.GAP);
 				int y = HudGeometry.INSET + i / HudGeometry.COLUMNS * (HudGeometry.SLOT + HudGeometry.GAP);
@@ -34,7 +34,7 @@ public final class ItemWidgets {
 
 	public static void equipment(DrawContext ctx, MinecraftClient client, int x, int bottom, double pulse, boolean held, boolean armor) {
 		if (armor) {
-			NvgCanvas.glass(ctx, x, bottom - 22, 79, 22, 6, HudWidgets.blurRadius(), HudWidgets.glassTint());
+			NvgCanvas.glass(ctx, x, bottom - 22, 79, 22, 6, InterfaceOptions.hudBlurRadius(), InterfaceOptions.hudGlassTint());
 			for (int i = 0; i < ARMOR.length; i++) {
 				ItemStack stack = client.player.getEquippedStack(ARMOR[i]);
 				slot(ctx, client, stack, x + 3 + i * 19, bottom - 19, true, pulse);
@@ -46,7 +46,7 @@ public final class ItemWidgets {
 		String name = NvgCanvas.trim(stack.getName().getString(), 115);
 		boolean durable = stack.isDamageable() && stack.getMaxDamage() > 0;
 		int width = 32 + Math.max(durable ? 65 : 0, NvgCanvas.width(name));
-		NvgCanvas.glass(ctx, x, y, width, 25, 9, HudWidgets.blurRadius(), HudWidgets.glassTint());
+		NvgCanvas.glass(ctx, x, y, width, 25, 9, InterfaceOptions.hudBlurRadius(), InterfaceOptions.hudGlassTint());
 		slot(ctx, client, stack, x + 4, y + 4, false, 1);
 		NvgCanvas.text(ctx, client.textRenderer, name, x + 26, y + (durable ? 4 : 8), Palette.QUARTZ, false);
 		if (durable) bar(ctx, stack, x + 26, y + 16, width - 32, 2);

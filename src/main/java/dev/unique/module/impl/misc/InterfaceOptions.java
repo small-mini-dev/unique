@@ -1,18 +1,44 @@
 package dev.unique.module.impl.misc;
 
+import dev.unique.gui.Palette;
+import dev.unique.gui.Theme;
 import dev.unique.module.Category;
 import dev.unique.module.Module;
 import dev.unique.module.ModuleInfo;
 import dev.unique.module.ModuleManager;
 import dev.unique.setting.BoolSetting;
+import dev.unique.setting.ColorSetting;
 import dev.unique.setting.ModeSetting;
-import dev.unique.gui.Theme;
+import dev.unique.setting.NumberSetting;
 
 @ModuleInfo(name = "Interface", category = Category.MISC, enabledByDefault = true, hiddenInList = true)
 public final class InterfaceOptions extends Module {
 	public final BoolSetting reduceMotion = new BoolSetting("Reduced motion", false);
+	public final NumberSetting hudScale = new NumberSetting("HUD scale", 1.0, 0.5, 1.8, 0.05);
+	public final NumberSetting hudBlur = new NumberSetting("HUD blur", 10, 0, 24, 1);
+	public final NumberSetting hudOpacity = new NumberSetting("HUD opacity", 12, 0, 80, 1);
+	public final ModeSetting hudBlurColor = new ModeSetting("Blur color", "White", "White", "Theme", "Custom");
+	public final ColorSetting hudCustomColor = new ColorSetting("Custom color", 0xFFFFFFFF).visibleWhen(() -> hudBlurColor.is("Custom"));
 	public final ModeSetting theme = new ModeSetting("Theme", "Original", "Original", "Mint", "Lilac", "Ocean", "Rose", "Amber", "Custom");
-	public final dev.unique.setting.ColorSetting customAccent = new dev.unique.setting.ColorSetting("Custom accent", 0xFFFF8F4A);
+	public final ColorSetting customAccent = new ColorSetting("Custom accent", 0xFFFF8F4A);
+
+	public static float hudScale() {
+		InterfaceOptions options = ModuleManager.get(InterfaceOptions.class);
+		return options == null ? 1f : options.hudScale.asFloat();
+	}
+
+	public static float hudBlurRadius() {
+		InterfaceOptions options = ModuleManager.get(InterfaceOptions.class);
+		return options == null ? 10f : options.hudBlur.asFloat();
+	}
+
+	public static int hudGlassTint() {
+		InterfaceOptions options = ModuleManager.get(InterfaceOptions.class);
+		int alpha = options == null ? 0x1F : (int) Math.round(options.hudOpacity.get() / 100.0 * 255);
+		int rgb = options == null || options.hudBlurColor.is("White") ? 0xFFFFFF
+			: (options.hudBlurColor.is("Theme") ? Palette.LAVA : options.hudCustomColor.argb()) & 0xFFFFFF;
+		return (Math.clamp(alpha, 0, 255) << 24) | rgb;
+	}
 
 	public static void syncTheme() {
 		InterfaceOptions options=ModuleManager.get(InterfaceOptions.class);

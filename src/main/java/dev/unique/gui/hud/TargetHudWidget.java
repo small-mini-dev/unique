@@ -3,8 +3,8 @@ package dev.unique.gui.hud;
 import dev.unique.gui.Palette;
 import dev.unique.gui.component.PlayerAvatar;
 import dev.unique.module.ModuleManager;
-import dev.unique.module.impl.hud.HudWidgets;
 import dev.unique.module.impl.hud.TargetHud;
+import dev.unique.module.impl.misc.InterfaceOptions;
 import dev.unique.render.NvgCanvas;
 import java.util.Locale;
 import net.minecraft.client.MinecraftClient;
@@ -86,11 +86,11 @@ public final class TargetHudWidget {
         if (position == null) return;
 
         var matrices = ctx.getMatrices();
-        float screenBlur = HudWidgets.blurRadius() * (float)Math.sqrt(Math.abs(matrices.determinant()));
+        float screenBlur = InterfaceOptions.hudBlurRadius() * (float)Math.sqrt(Math.abs(matrices.determinant()));
         matrices.pushMatrix();
         matrices.translate(position.x(), position.y());
         matrices.scale(.5f * position.scale(), .5f * position.scale());
-        NvgCanvas.glassWithScreenBlur(ctx, 0, 0, 300, 84, 20, screenBlur, HudWidgets.glassTint());
+        NvgCanvas.glassWithScreenBlur(ctx, 0, 0, 300, 84, 20, screenBlur, InterfaceOptions.hudGlassTint());
         NvgCanvas.panel(ctx, 24, 16, 44, 44, 6, 0x14FFFFFF);
         if (entity instanceof AbstractClientPlayerEntity player) {
             PlayerAvatar.draw(ctx, player.getSkin(), 24, 16, 44, 6);

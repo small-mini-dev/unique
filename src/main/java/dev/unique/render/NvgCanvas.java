@@ -153,6 +153,32 @@ public final class NvgCanvas {
 		});
 	}
 
+	/** Smooth rounded navigation arrow without a sharp notch gap. */
+	public static void roundedArrow(DrawContext ctx, float cx, float cy, float size, int argb) {
+		if (size <= 0 || argb >>> 24 == 0) return;
+		record(ctx, () -> {
+			try (var stack = MemoryStack.stackPush()) {
+				float topY = cy - size * .62f;
+				float wingX = size * .52f;
+				float wingY = cy + size * .48f;
+				float notchY = cy + size * .22f;
+				NanoVG.nvgBeginPath(vg);
+				NanoVG.nvgMoveTo(vg, cx, topY);
+				NanoVG.nvgLineTo(vg, cx + wingX, wingY);
+				NanoVG.nvgLineTo(vg, cx, notchY);
+				NanoVG.nvgLineTo(vg, cx - wingX, wingY);
+				NanoVG.nvgClosePath(vg);
+				NanoVG.nvgLineJoin(vg, NanoVG.NVG_ROUND);
+				NanoVG.nvgLineCap(vg, NanoVG.NVG_ROUND);
+				NanoVG.nvgFillColor(vg, color(argb, stack));
+				NanoVG.nvgFill(vg);
+				NanoVG.nvgStrokeWidth(vg, 1.4f);
+				NanoVG.nvgStrokeColor(vg, color(argb, stack));
+				NanoVG.nvgStroke(vg);
+			}
+		});
+	}
+
 	/** Filled vector artwork, including pre-intersected rounded preview masks. */
 	public static void circle(DrawContext ctx,float centerX,float centerY,float radius,int argb) {
 		if(!(radius>0)||argb>>>24==0)return;
