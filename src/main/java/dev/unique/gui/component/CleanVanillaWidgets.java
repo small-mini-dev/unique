@@ -1,6 +1,7 @@
 package dev.unique.gui.component;
 
 import dev.unique.gui.Palette;
+import dev.unique.gui.title.VideoBackground;
 import dev.unique.module.impl.misc.InterfaceOptions;
 import dev.unique.render.NvgCanvas;
 import java.util.Map;
@@ -26,33 +27,47 @@ public final class CleanVanillaWidgets {
 		render(widget, ctx, Math.clamp(value, 0, 1));
 	}
 
-	public static void renderFieldBg(TextFieldWidget field, DrawContext ctx) {
+	public static void renderTextField(TextFieldWidget field, DrawContext ctx, AnimatedFieldText animated,
+			String placeholder, int selectionEnd, boolean editable) {
 		int x = field.getX(), y = field.getY(), w = field.getWidth(), h = field.getHeight();
 		if (w <= 0 || h <= 0) return;
+		var client = MinecraftClient.getInstance();
 		boolean focused = field.isFocused();
 		boolean hot = field.active && field.isHovered();
-		int tint = !field.active ? 0x2E16131E : focused ? 0x70262132 : hot ? 0x60201C2A : 0x481A1624;
+		int tint = !field.active ? 0x2E16131E : focused ? 0x6E262132 : hot ? 0x5C201C2A : 0x461A1624;
 		int r = Math.min(8, h / 3);
-		withFrame(ctx, () -> NvgCanvas.glass(ctx, x, y, w, h, r, 10f, tint, .45f));
+		String value = field.getText();
+		int cursor = Math.clamp(field.getCursor(), 0, value.length());
+		int selEnd = Math.clamp(selectionEnd, 0, value.length());
+		int pad = Math.clamp(h / 4, 2, 8);
+		int avail = Math.max(0, w - pad * 2 - 1);
+		int caretPx = NvgCanvas.width(value.substring(0, cursor));
+		int totalPx = NvgCanvas.width(value);
+		int scroll = !focused || totalPx <= avail ? 0 : Math.clamp(caretPx - avail, 0, Math.max(0, totalPx - avail));
+
+		withFrame(ctx, () -> {
+			drawGlass(ctx, x, y, w, h, r, tint);
+			animated.draw(ctx, client.textRenderer, value, placeholder, x, y, w, h, scroll, cursor, cursor, selEnd, focused, field.active, editable);
+		});
 	}
 
 	public static void renderListBg(DrawContext ctx, int x, int y, int w, int h) {
 		if (w <= 0 || h <= 0) return;
-		withFrame(ctx, () -> NvgCanvas.panel(ctx, x, y, w, h, 0, 0x18080912));
+		withFrame(ctx, () -> NvgCanvas.panel(ctx, x, y, w, h, 0, 0x14080912));
 	}
 
 	public static void renderSelection(DrawContext ctx, int x, int y, int w, int h, boolean focused) {
 		if (w <= 0 || h <= 0) return;
-		withFrame(ctx, () -> NvgCanvas.glass(ctx, x, y, w, h, 8, 10f, 0x5E242030, .45f));
+		withFrame(ctx, () -> drawGlass(ctx, x, y, w, h, 8, 0x60242030));
 	}
 
 	public static void renderEntryHover(DrawContext ctx, int x, int y, int w, int h) {
 		if (w <= 0 || h <= 0) return;
-		withFrame(ctx, () -> NvgCanvas.glass(ctx, x - 3, y - 2, w + 6, h + 4, 8, 8f, 0x421E1A28, .45f));
+		withFrame(ctx, () -> drawGlass(ctx, x - 3, y - 2, w + 6, h + 4, 8, 0x421E1A28));
 	}
 
 	public static void roundEntryIcon(DrawContext ctx, int x, int y, int size) {
-		withFrame(ctx, () -> NvgCanvas.cornerMask(ctx, x, y, size, size, 6, 0xE614121C));
+		withFrame(ctx, () -> NvgCanvas.cornerMask(ctx, x, y, size, size, 6, 0xAA14121C));
 	}
 
 	public static void renderScrollbar(DrawContext ctx, int x, int trackY, int trackH, int thumbY, int thumbH, boolean hot) {
@@ -63,6 +78,17 @@ public final class CleanVanillaWidgets {
 			NvgCanvas.panel(ctx, rx, trackY, w, trackH, w / 2, 0x28FFFFFF);
 			NvgCanvas.panel(ctx, rx, thumbY, w, thumbH, w / 2, hot ? Palette.LAVA : 0x68FFFFFF);
 		});
+	}
+
+	private static void drawGlass(DrawContext ctx, int x, int y, int w, int h, int r, int tint) {
+		var client = MinecraftClient.getInstance();
+		if (client.world != null) {
+			NvgCanvas.glass(ctx, x, y, w, h, r, 10f, tint, .45f);
+		} else {
+			int glId = VideoBackground.blurGlId();
+			if (glId > 0) NvgCanvas.blurredBackdrop(ctx, x, y, w, h, r, glId, VideoBackground.BLUR_W, VideoBackground.BLUR_H, tint, .55f);
+			else NvgCanvas.panel(ctx, x, y, w, h, r, tint);
+		}
 	}
 
 	private static void withFrame(DrawContext ctx, Runnable draw) {
@@ -86,7 +112,7 @@ public final class CleanVanillaWidgets {
 		float scale = MOTIONS.computeIfAbsent(widget, unused -> new ButtonMotion())
 			.update(state, InterfaceOptions.reducedMotion(), System.nanoTime());
 		int r = Math.min(8, Math.max(3, h / 3));
-		int tint = !widget.active ? 0x3016131E : pressed ? 0x802C263A : hot ? 0x72242030 : 0x521B1725;
+		int tint = !widget.active ? 0x3016131E : pressed ? 0x802C263A : hot ? 0x70242030 : 0x521B1725;
 		int textColor = !widget.active ? 0x66F4F1F6 : hot || focus ? 0xFFF4F1F6 : 0xD2F4F1F6;
 
 		withFrame(ctx, () -> {
@@ -95,7 +121,7 @@ public final class CleanVanillaWidgets {
 			try {
 				float cx = x + w / 2f, cy = y + h / 2f;
 				matrices.translate(cx, cy).scale(scale).translate(-cx, -cy);
-				NvgCanvas.glass(ctx, x, y, w, h, r, 10f, tint, .45f);
+				drawGlass(ctx, x, y, w, h, r, tint);
 				if (focus) NvgCanvas.roundedOutline(ctx, x, y, w, h, r, 1, Palette.LAVA);
 				String label = NvgCanvas.trim(widget.getMessage().getString(), Math.max(12, w - 12));
 				if (sliderValue >= 0) {

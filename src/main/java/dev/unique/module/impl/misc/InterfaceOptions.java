@@ -24,11 +24,11 @@ public final class InterfaceOptions extends Module {
 	public final NumberSetting titleOpacity = new NumberSetting("Title opacity", 12, 0, 80, 1);
 	public final NumberSetting titleBlur = new NumberSetting("Title blur", 16, 0, 24, 1);
 	public final NumberSetting titleButtonScale = new NumberSetting("Title button size", 1.0, 0.70, 1.25, 0.05);
-	public final ModeSetting titleBackground = new ModeSetting("Title background", "Default", "Default", "Portal", "Northern Lights");
+	public final ModeSetting titleBackground = new ModeSetting("Title background", "Northern Lights", "Northern Lights", "Forest");
 
 	public static String titleBackground() {
 		InterfaceOptions options = ModuleManager.get(InterfaceOptions.class);
-		return options == null ? "Default" : options.titleBackground.get();
+		return options == null ? "Northern Lights" : options.titleBackground.get();
 	}
 
 	public static float titleBlurRadius() {

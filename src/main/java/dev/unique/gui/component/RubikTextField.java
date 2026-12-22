@@ -14,6 +14,7 @@ import org.lwjgl.glfw.GLFW;
 /** Vanilla editing, clipboard and narration with Rubik-based pointers and viewport. */
 public final class RubikTextField extends TextFieldWidget {
 	private final TextRenderer font;
+	private final AnimatedFieldText animatedText = new AnimatedFieldText();
 	private Text placeholder;
 	private int selectionEnd;
 	private int scroll;
@@ -53,28 +54,9 @@ public final class RubikTextField extends TextFieldWidget {
 		String value = getText();
 		int cursor = Math.clamp(getCursor(), 0, value.length());
 		updateViewport(value, cursor);
-		int top = Controls.middle(y, height);
-		context.enableScissor(left, y + 1, right, y + height - 1);
-		try {
-			if (value.isEmpty() && placeholder != null) {
-				NvgCanvas.text(context, font, NvgCanvas.trim(placeholder.getString(), right - left),
-					left, top, Palette.DIM, false);
-			}
-			int textX = left - scroll;
-			int caretX = textX + advance(value, cursor);
-			if (isFocused() && !getSelectedText().isEmpty()) {
-				int other = textX + advance(value, selectionBoundary(value, cursor));
-				NvgCanvas.fill(context, Math.min(caretX, other), top,
-					Math.max(caretX, other), top + Controls.FONT_HEIGHT, Palette.SELECTION);
-			}
-			NvgCanvas.text(context, font, value, textX, top, active && editable ? Palette.TEXT : Palette.DISABLED, false);
-			// A solid caret stays recognizable with reduced motion and does not flicker on typing.
-			if (isFocused() && active && editable) {
-				NvgCanvas.fill(context, caretX, top, caretX + 1, top + Controls.FONT_HEIGHT, Palette.TEXT);
-			}
-		} finally {
-			context.disableScissor();
-		}
+		int selOther = !getSelectedText().isEmpty() ? selectionBoundary(value, cursor) : cursor;
+		String hint = placeholder == null ? "" : placeholder.getString();
+		animatedText.draw(context, font, value, hint, x, y, width, height, scroll, cursor, cursor, selOther, isFocused(), active, editable);
 	}
 
 	@Override

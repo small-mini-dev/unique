@@ -7,21 +7,21 @@ import javax.imageio.ImageIO;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.texture.GlTexture;
 import net.minecraft.client.texture.NativeImage;
 import net.minecraft.client.texture.NativeImageBackedTexture;
 import net.minecraft.util.Identifier;
 
 public final class VideoBackground {
 	private static final int WIDTH = 1280, HEIGHT = 720, FPS = 30;
-	private static final int BLUR_W = 160, BLUR_H = 90;
+	public static final int BLUR_W = 160, BLUR_H = 90;
+	private static final int FRAMES = 315;
 	private static final Identifier TEX_ID = Identifier.of("unique", "gui/title_video");
 	private static final Identifier TEX_BLUR_ID = Identifier.of("unique", "gui/title_video_blur");
 	private static final long START_NS = System.nanoTime();
 
 	private static NativeImageBackedTexture texture, blurTexture;
 	private static boolean registered;
-	private static String activeFolder = "";
-	private static int activeFrames;
 	private static int requestedIndex = -1;
 	private static int uploadedIndex = -1;
 	private static int uploadedBlurIndex = -1;
@@ -33,67 +33,56 @@ public final class VideoBackground {
 	private VideoBackground() {}
 
 	public static boolean isVideo(String name) {
-		return "Portal".equals(name) || "Northern Lights".equals(name);
+		return "Northern Lights".equals(name);
+	}
+
+	public static int blurGlId() {
+		if (uploadedBlurIndex < 0 || blurTexture == null) return 0;
+		return blurTexture.getGlTexture() instanceof GlTexture gl ? gl.getGlId() : 0;
 	}
 
 	public static void render(DrawContext ctx, MinecraftClient client, int screenW, int screenH, String name) {
-		renderFrame(ctx, client, screenW, screenH, name, false);
+		renderFrame(ctx, client, screenW, screenH, false);
 	}
 
 	public static void renderBlurred(DrawContext ctx, MinecraftClient client, int screenW, int screenH, String name) {
-		renderFrame(ctx, client, screenW, screenH, name, true);
+		renderFrame(ctx, client, screenW, screenH, true);
 	}
 
-	private static void renderFrame(DrawContext ctx, MinecraftClient client, int screenW, int screenH, String name, boolean blurred) {
-		String folder = "Portal".equals(name) ? "portal" : "aurora";
-		int count = "Portal".equals(name) ? 480 : 315;
-		if (!folder.equals(activeFolder)) {
-			activeFolder = folder;
-			activeFrames = count;
-			requestedIndex = -1;
-			uploadedIndex = -1;
-			uploadedBlurIndex = -1;
-			readyIndex = -1;
-		}
-		int target = (int) (((System.nanoTime() - START_NS) * FPS / 1_000_000_000L) % activeFrames);
+	private static void renderFrame(DrawContext ctx, MinecraftClient client, int screenW, int screenH, boolean blurred) {
+		int target = (int) (((System.nanoTime() - START_NS) * FPS / 1_000_000_000L) % FRAMES);
 		if (target != requestedIndex) {
 			requestedIndex = target;
-			scheduleDecode(folder, target);
+			scheduleDecode(target);
 		}
 		ensureTexture(client);
 		int ready = readyIndex;
+		if (ready != uploadedBlurIndex && readyBlurPixels != null && readyBlurPixels.length == BLUR_W * BLUR_H && blurTexture != null) {
+			NativeImage img = blurTexture.getImage();
+			if (img != null) {
+				for (int y = 0; y < BLUR_H; y++) {
+					int row = y * BLUR_W;
+					for (int x = 0; x < BLUR_W; x++) img.setColorArgb(x, y, readyBlurPixels[row + x]);
+				}
+				blurTexture.upload();
+				uploadedBlurIndex = ready;
+			}
+		}
+		if (!blurred && ready != uploadedIndex && readyPixels != null && readyPixels.length == WIDTH * HEIGHT && texture != null) {
+			NativeImage img = texture.getImage();
+			if (img != null) {
+				for (int y = 0; y < HEIGHT; y++) {
+					int row = y * WIDTH;
+					for (int x = 0; x < WIDTH; x++) img.setColorArgb(x, y, readyPixels[row + x]);
+				}
+				texture.upload();
+				uploadedIndex = ready;
+			}
+		}
 		if (blurred) {
-			int[] pixels = readyBlurPixels;
-			if (ready != uploadedBlurIndex && pixels != null && pixels.length == BLUR_W * BLUR_H && blurTexture != null) {
-				NativeImage img = blurTexture.getImage();
-				if (img != null) {
-					for (int y = 0; y < BLUR_H; y++) {
-						int row = y * BLUR_W;
-						for (int x = 0; x < BLUR_W; x++) img.setColorArgb(x, y, pixels[row + x]);
-					}
-					blurTexture.upload();
-					uploadedBlurIndex = ready;
-				}
-			}
-			if (uploadedBlurIndex >= 0) {
-				drawCover(ctx, TEX_BLUR_ID, screenW, screenH, BLUR_W, BLUR_H);
-			}
+			if (uploadedBlurIndex >= 0) drawCover(ctx, TEX_BLUR_ID, screenW, screenH, BLUR_W, BLUR_H);
 		} else {
-			int[] pixels = readyPixels;
-			if (ready != uploadedIndex && pixels != null && pixels.length == WIDTH * HEIGHT && texture != null) {
-				NativeImage img = texture.getImage();
-				if (img != null) {
-					for (int y = 0; y < HEIGHT; y++) {
-						int row = y * WIDTH;
-						for (int x = 0; x < WIDTH; x++) img.setColorArgb(x, y, pixels[row + x]);
-					}
-					texture.upload();
-					uploadedIndex = ready;
-				}
-			}
-			if (uploadedIndex >= 0) {
-				drawCover(ctx, TEX_ID, screenW, screenH, WIDTH, HEIGHT);
-			}
+			if (uploadedIndex >= 0) drawCover(ctx, TEX_ID, screenW, screenH, WIDTH, HEIGHT);
 		}
 	}
 
@@ -134,7 +123,6 @@ public final class VideoBackground {
 				dst[y * BLUR_W + x] = 0xFF000000 | ((r / count) << 16) | ((g / count) << 8) | (b / count);
 			}
 		}
-		// 3-pass separable box blur at 160x90 produces a smooth frosted backdrop.
 		int[] tmp = new int[BLUR_W * BLUR_H];
 		for (int pass = 0; pass < 3; pass++) {
 			for (int y = 0; y < BLUR_H; y++) {
@@ -170,13 +158,12 @@ public final class VideoBackground {
 		return dst;
 	}
 
-	private static synchronized void scheduleDecode(String folder, int index) {
+	private static synchronized void scheduleDecode(int index) {
 		if (decoder != null && decoder.isAlive()) return;
 		decoder = new Thread(() -> {
-			int curFolderIndex = index;
-			String curFolder = folder;
+			int curIndex = index;
 			while (true) {
-				String path = String.format(Locale.ROOT, "/assets/unique/backgrounds/%s/%03d.jpg", curFolder, curFolderIndex);
+				String path = String.format(Locale.ROOT, "/assets/unique/backgrounds/aurora/%03d.jpg", curIndex);
 				try (InputStream in = VideoBackground.class.getResourceAsStream(path)) {
 					if (in != null) {
 						BufferedImage bi = ImageIO.read(in);
@@ -184,14 +171,13 @@ public final class VideoBackground {
 							int[] argb = bi.getRGB(0, 0, WIDTH, HEIGHT, null, 0, WIDTH);
 							readyPixels = argb;
 							readyBlurPixels = downsampleBlur(argb);
-							readyIndex = curFolderIndex;
+							readyIndex = curIndex;
 						}
 					}
 				} catch (Exception ignored) {}
 				synchronized (VideoBackground.class) {
-					if (requestedIndex == curFolderIndex && activeFolder.equals(curFolder)) break;
-					curFolderIndex = requestedIndex;
-					curFolder = activeFolder;
+					if (requestedIndex == curIndex) break;
+					curIndex = requestedIndex;
 				}
 			}
 		}, "Unique-VideoBg");

@@ -77,7 +77,12 @@ public final class TitleChangelog extends ClickableWidget {
 	@Override
 	protected void renderWidget(DrawContext ctx, int mouseX, int mouseY, float delta) {
 		int x = getX(), y = getY(), width = getWidth(), height = getHeight();
-		NvgCanvas.panel(ctx, x, y, width, height, layout.px(20), InterfaceOptions.titleGlassTint(false));
+		int glId = VideoBackground.blurGlId();
+		if (glId > 0 && InterfaceOptions.titleBlurRadius() > 0) {
+			NvgCanvas.blurredBackdrop(ctx, x, y, width, height, layout.px(20), glId, VideoBackground.BLUR_W, VideoBackground.BLUR_H, InterfaceOptions.titleGlassTint(false), .55f);
+		} else {
+			NvgCanvas.panel(ctx, x, y, width, height, layout.px(20), InterfaceOptions.titleGlassTint(false));
+		}
 		if (isFocused()) {
 			int mark = layout.px(3);
 			NvgCanvas.panel(ctx, x + layout.px(10), y + layout.px(23), mark, layout.px(18), mark, Palette.LAVA);

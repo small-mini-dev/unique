@@ -158,8 +158,12 @@ public final class UniqueTitleScreen extends Screen {
 		ctx.getMatrices().pushMatrix();
 		ctx.getMatrices().translate(m + s / 2f, m + s / 2f).scale(leftScale).translate(-(m + s / 2f), -(m + s / 2f));
 		boolean leftActive = activePanel == CornerPanel.SETTINGS || leftHot;
-		NvgCanvas.panel(ctx, m, m, s, s, s / 2, leftActive ? 0x70262132 : 0x521A1624);
-		NvgCanvas.roundedOutline(ctx, m, m, s, s, s / 2, 1, leftActive ? 0x55FFFFFF : 0x2EFFFFFF);
+		int glId = VideoBackground.blurGlId();
+		if (glId > 0 && InterfaceOptions.titleBlurRadius() > 0) {
+			NvgCanvas.blurredBackdrop(ctx, m, m, s, s, s / 2, glId, VideoBackground.BLUR_W, VideoBackground.BLUR_H, leftActive ? 0x70262132 : 0x521A1624, .55f);
+		} else {
+			NvgCanvas.panel(ctx, m, m, s, s, s / 2, leftActive ? 0x70262132 : 0x521A1624);
+		}
 		CategoryIcon.MISC.draw(ctx, m + s / 2 - 6, m + s / 2 - 6, 12, leftActive ? TEXT : DIM);
 		ctx.getMatrices().popMatrix();
 
@@ -168,8 +172,11 @@ public final class UniqueTitleScreen extends Screen {
 		ctx.getMatrices().pushMatrix();
 		ctx.getMatrices().translate(rx + s / 2f, m + s / 2f).scale(rightScale).translate(-(rx + s / 2f), -(m + s / 2f));
 		boolean rightActive = activePanel == CornerPanel.BACKGROUNDS || rightHot;
-		NvgCanvas.panel(ctx, rx, m, s, s, s / 2, rightActive ? 0x70262132 : 0x521A1624);
-		NvgCanvas.roundedOutline(ctx, rx, m, s, s, s / 2, 1, rightActive ? 0x55FFFFFF : 0x2EFFFFFF);
+		if (glId > 0 && InterfaceOptions.titleBlurRadius() > 0) {
+			NvgCanvas.blurredBackdrop(ctx, rx, m, s, s, s / 2, glId, VideoBackground.BLUR_W, VideoBackground.BLUR_H, rightActive ? 0x70262132 : 0x521A1624, .55f);
+		} else {
+			NvgCanvas.panel(ctx, rx, m, s, s, s / 2, rightActive ? 0x70262132 : 0x521A1624);
+		}
 		NvgCanvas.stroke(ctx, rx + s / 2 - 6, m + s / 2 - 6, 12, 1.4f, rightActive ? TEXT : DIM, BG_ICON);
 		ctx.getMatrices().popMatrix();
 
@@ -204,7 +211,7 @@ public final class UniqueTitleScreen extends Screen {
 		}
 	}
 
-	private static final String[] BACKGROUNDS = {"Default", "Portal", "Northern Lights"};
+	private static final String[] BACKGROUNDS = {"Northern Lights", "Forest"};
 
 	private void renderBackgroundPanel(DrawContext ctx, int mx, int my, int rightEdge, int py, float blur) {
 		int pw = Math.max(138, layout.px(154)), ph = 28 + BACKGROUNDS.length * 22;
@@ -358,7 +365,12 @@ public final class UniqueTitleScreen extends Screen {
 					int ring = Math.max(1, layout.px(2));
 					NvgCanvas.roundedOutline(ctx, x - ring, y - ring, w + ring * 2, h + ring * 2, radius + ring, ring, Palette.LAVA);
 				}
-				NvgCanvas.panel(ctx, x, y, w, h, radius, tint);
+				int glId = VideoBackground.blurGlId();
+				if (glId > 0 && InterfaceOptions.titleBlurRadius() > 0) {
+					NvgCanvas.blurredBackdrop(ctx, x, y, w, h, radius, glId, VideoBackground.BLUR_W, VideoBackground.BLUR_H, tint, .55f);
+				} else {
+					NvgCanvas.panel(ctx, x, y, w, h, radius, tint);
+				}
 				int labelX = x + layout.px(16);
 				if (primary) {
 					int icon = layout.px(20);

@@ -90,6 +90,8 @@ public final class NvgCanvas {
 		return vg;
 	}
 
+	private static int videoGlId, videoImage;
+
 	public static boolean isActive() {
 		return frame != null;
 	}
@@ -533,6 +535,50 @@ public final class NvgCanvas {
 		textCentered(ctx, text, x, y, color);
 	}
 
+	public static void blurredBackdrop(DrawContext ctx, int x, int y, int w, int h, int r, int glId, int texW, int texH, int tintArgb, float brightness) {
+		if (w <= 0 || h <= 0) return;
+		if (glId <= 0) {
+			panel(ctx, x, y, w, h, r, tintArgb);
+			return;
+		}
+		int canvasW = ctx.getScaledWindowWidth(), canvasH = ctx.getScaledWindowHeight();
+		record(ctx, () -> {
+			if (videoGlId != glId) {
+				if (videoImage != 0) NanoVG.nvgDeleteImage(vg, videoImage);
+				videoGlId = glId;
+				videoImage = NanoVGGL3.nvglCreateImageFromHandle(vg, glId, texW, texH, NanoVGGL3.NVG_IMAGE_NODELETE);
+			}
+			try (var stack = MemoryStack.stackPush()) {
+				NanoVG.nvgBeginPath(vg);
+				NanoVG.nvgRoundedRect(vg, x, y, w, h, Math.clamp(r, 0f, Math.min(w, h) / 2f));
+				if (videoImage != 0) {
+					NanoVG.nvgSave(vg);
+					try {
+						NanoVG.nvgResetTransform(vg);
+						double coverScale = Math.max(canvasW / (double) texW, canvasH / (double) texH);
+						float drawW = (float) (texW * coverScale);
+						float drawH = (float) (texH * coverScale);
+						float drawX = (canvasW - drawW) / 2f;
+						float drawY = (canvasH - drawH) / 2f;
+						var paint = NVGPaint.malloc(stack);
+						NanoVG.nvgImagePattern(vg, drawX, drawY, drawW, drawH, 0, videoImage, 1, paint);
+						float b = Math.clamp(brightness, 0, 1);
+						paint.innerColor().r(b).g(b).b(b);
+						paint.outerColor().r(b).g(b).b(b);
+						NanoVG.nvgFillPaint(vg, paint);
+						NanoVG.nvgFill(vg);
+					} finally {
+						NanoVG.nvgRestore(vg);
+					}
+				}
+				if (tintArgb >>> 24 != 0) {
+					NanoVG.nvgFillColor(vg, color(tintArgb, stack));
+					NanoVG.nvgFill(vg);
+				}
+			}
+		});
+	}
+
 	public static void textCentered(DrawContext ctx, String text, float centerX, float top, int argb) {
 		if (text == null || text.isEmpty() || argb >>> 24 == 0) return;
 		record(ctx, () -> {
@@ -548,6 +594,9 @@ public final class NvgCanvas {
 	}
 
 	public static void close() {
+		if (vg != 0 && videoImage != 0) NanoVG.nvgDeleteImage(vg, videoImage);
+		videoImage = 0;
+		videoGlId = 0;
 		if(vg!=0)for(var texture:TEXTURE_IMAGES.values())NanoVG.nvgDeleteImage(vg,texture.image());
 		TEXTURE_IMAGES.clear();
 		if (vg != 0) NanoVGGL3.nvgDelete(vg);
