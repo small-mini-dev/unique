@@ -25,10 +25,10 @@ public final class ChoiceList {
         focus=Math.max(0,setting.modes().indexOf(setting.get()));
         int rows=Math.min(6,setting.modes().size()), height=rows*ROW+INSET*2;
         boolean isTheme = "Theme".equals(setting.name());
-        int textPad = isTheme ? 42 : 30;
+        int textPad = isTheme ? 34 : 22;
         int longest = 0;
         for (String mode : setting.modes()) longest = Math.max(longest, NvgCanvas.width(mode));
-        int width=Math.min(area.w(), Math.min(Math.max(76, longest + textPad), Math.max(100, anchor.w())));
+        int width=Math.min(area.w(), Math.max(48, longest + textPad));
         int y=anchor.bottom()+3;
         if(y+height>area.bottom())y=anchor.y()-height-3;
         bounds=new Box(Math.clamp(anchor.right()-width,area.x(),Math.max(area.x(),area.right()-width)),
@@ -41,11 +41,11 @@ public final class ChoiceList {
     }
     public static void anchor(DrawContext ctx,TextRenderer font,Box box,String label,String value,boolean hover,int indicatorColor) {
         NvgCanvas.glass(ctx,box.x(),box.y(),box.w(),box.h(),10,12.5f,hover?0x78211C2C:0x48211C2C,.5f);
-        int valueWidth=Math.min(box.w()/2-12,NvgCanvas.width(value));
-        NvgCanvas.text(ctx,font,NvgCanvas.trim(label,Math.max(0,box.w()-valueWidth-36)),box.x()+6,box.y()+7,hover?Palette.TEXT:Palette.DIM,false);
-        NvgCanvas.text(ctx,font,NvgCanvas.trim(value,Math.max(0,valueWidth)),box.right()-valueWidth-19,box.y()+7,Palette.TEXT,false);
-        if(indicatorColor!=0)Controls.colorSwatch(ctx,box.right()-valueWidth-29,box.y()+11,7,indicatorColor);
-        NvgCanvas.stroke(ctx,box.right()-14,box.y()+9,8,1.8f,Palette.DIM,new float[][]{{4,7,10,13,16,7}});
+        int valueWidth=Math.min(box.w()/2-10,NvgCanvas.width(value));
+        NvgCanvas.text(ctx,font,NvgCanvas.trim(label,Math.max(0,box.w()-valueWidth-32)),box.x()+6,box.y()+7,hover?Palette.TEXT:Palette.DIM,false);
+        NvgCanvas.text(ctx,font,NvgCanvas.trim(value,Math.max(0,valueWidth)),box.right()-valueWidth-16,box.y()+7,Palette.TEXT,false);
+        if(indicatorColor!=0)Controls.colorSwatch(ctx,box.right()-valueWidth-26,box.y()+11,7,indicatorColor);
+        NvgCanvas.stroke(ctx,box.right()-12,box.y()+9,8,1.8f,Palette.DIM,new float[][]{{4,7,10,13,16,7}});
     }
     public void draw(DrawContext ctx,TextRenderer font,int mx,int my) {
         if(!active())return;
