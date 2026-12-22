@@ -90,6 +90,10 @@ public final class NvgCanvas {
 		return vg;
 	}
 
+	public static boolean isActive() {
+		return frame != null;
+	}
+
 	public static void begin(DrawContext ctx) {
 		if (frame != null) throw new IllegalStateException("Nested Unique render frame");
 		var next = new Frame();

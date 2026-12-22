@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "package": "dev.unique.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "PressableWidgetMixin",
+    "SliderWidgetMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

@@ -158,7 +158,7 @@ public final class UniqueTitleScreen extends Screen {
 		ctx.getMatrices().popMatrix();
 
 		if (activePanel == CornerPanel.SETTINGS) renderSettingsPanel(ctx, mx, my, m, m + s + 6, blur, now, reduced);
-		else if (activePanel == CornerPanel.BACKGROUNDS) renderBackgroundPanel(ctx, rx + s, m + s + 6, blur);
+		else if (activePanel == CornerPanel.BACKGROUNDS) renderBackgroundPanel(ctx, mx, my, rx + s, m + s + 6, blur);
 	}
 
 	private int settingsPanelW() { return Math.max(176, layout.px(200)); }
@@ -188,14 +188,14 @@ public final class UniqueTitleScreen extends Screen {
 		}
 	}
 
-	private void renderBackgroundPanel(DrawContext ctx, int rightEdge, int py, float blur) {
+	private void renderBackgroundPanel(DrawContext ctx, int mx, int my, int rightEdge, int py, float blur) {
 		int pw = Math.max(124, layout.px(138)), ph = 48;
 		int px = rightEdge - pw;
 		NvgCanvas.glass(ctx, px, py, pw, ph, 12, Math.max(12f, blur), 0x7016131E, .45f);
 		NvgCanvas.text(ctx, textRenderer, "Background", px + 12, py + 8, DIM, false);
-		NvgCanvas.glass(ctx, px + 6, py + 22, pw - 12, 20, 7, 10f, 0x551A1622, .45f);
-		NvgCanvas.text(ctx, textRenderer, "Default", px + 12, py + 28, TEXT, false);
-		NvgCanvas.panel(ctx, px + pw - 18, py + 30, 5, 5, 2, Palette.LAVA);
+		boolean hot = mx >= px + 6 && mx <= px + pw - 6 && my >= py + 22 && my <= py + 42;
+		if (hot) NvgCanvas.glass(ctx, px + 6, py + 22, pw - 12, 20, 7, 10f, 0x551A1622, .45f);
+		NvgCanvas.text(ctx, textRenderer, "Default", px + 12, py + 28, hot ? TEXT : DIM, false);
 	}
 
 	private void slideTitleSetting(double mx) {
