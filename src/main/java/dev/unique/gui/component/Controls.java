@@ -184,7 +184,7 @@ public final class Controls {
 	}
 
 	static void field(DrawContext ctx, int x, int y, int w, int h, UiState state) {
-		NvgCanvas.glass(ctx, x, y, w, h, 10, 12.5f, state.focused() ? 0x80211C2C : 0x58211C2C, .5f);
+		NvgCanvas.glass(ctx, x, y, w, h, 8, 12.5f, state.focused() ? 0x80211C2C : 0x58211C2C, .5f);
 		if (state.focused() && !state.disabled()) focus(ctx, x, y, w, h);
 	}
 

@@ -119,7 +119,7 @@ public final class OverlayScreen extends Screen {
 	private int tileHeight() { return Math.clamp(Math.round(layout.w() * (tab.category == Category.HUD ? 88 : 112) / 960f), 38, 112); }
 	private int columns() { return tab.category == Category.HUD ? 4 : 3; }
 	private int shownTileRows() { return Math.max(1, (layout.bottom() - contentY() + GAP) / (tileHeight() + GAP)); }
-	private int collectionStep() { return 33; }
+	private int collectionStep() { return 26; }
 
 	@Override
 	protected void init() {
@@ -128,7 +128,7 @@ public final class OverlayScreen extends Screen {
 		layout = OverlayLayout.of(Math.round(width / viewportScale), Math.round(height / viewportScale));
 		String draft = nameField == null ? "" : nameField.getText();
 		nameField = new RubikTextField(textRenderer, contentX(), footerY(), Math.max(18, listWidth() - saveBox().w() - 3),
-			ROW, Text.literal("Name"));
+			21, Text.literal("Name"));
 		nameField.setMaxLength(32);
 		nameField.setText(draft);
 		addDrawableChild(nameField);
@@ -619,7 +619,7 @@ public final class OverlayScreen extends Screen {
 
 	private Box saveBox() {
 		int w = Math.min(listWidth() - 40, Math.max(58, NvgCanvas.width(saveLabel()) + 22));
-		return new Box(contentX() + listWidth() - w, footerY(), w, ROW);
+		return new Box(contentX() + listWidth() - w, footerY(), w, 21);
 	}
 
 	private void row(DrawContext ctx, Box box, String text, String trailing, boolean selected, boolean hovered, boolean focused) {
