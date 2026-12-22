@@ -24,8 +24,8 @@ public final class KeyboardMap {
             boolean bound=bindings.containsKey(key);
             NvgCanvas.panel(ctx,box.x(),box.y(),box.w(),box.h(),6,bound?(Palette.LAVA&0xFFFFFF)|0x38000000:Palette.GLASS);
             String letter=Character.toString((char)key);
-            NvgCanvas.text(ctx,font,letter,box.x()+(box.w()-NvgCanvas.width(letter))/2,box.y()+(box.h()-9)/2,
-                bound?Palette.TEXT:Palette.DIM,false);
+            NvgCanvas.textCentered(ctx,letter,box.x()+box.w()/2f,box.y()+(box.h()-9)/2f,
+                bound?Palette.TEXT:Palette.DIM);
         }
     }
 }

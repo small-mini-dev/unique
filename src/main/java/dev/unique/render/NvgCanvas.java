@@ -485,7 +485,21 @@ public final class NvgCanvas {
 		text(ctx, font, text, x, y, color, false);
 	}
 	public static void centeredText(DrawContext ctx, TextRenderer font, String text, int x, int y, int color) {
-		text(ctx, font, text, x - width(text) / 2, y, color, false);
+		textCentered(ctx, text, x, y, color);
+	}
+
+	public static void textCentered(DrawContext ctx, String text, float centerX, float top, int argb) {
+		if (text == null || text.isEmpty() || argb >>> 24 == 0) return;
+		record(ctx, () -> {
+			try (var stack = MemoryStack.stackPush()) {
+				NanoVG.nvgFontFaceId(vg, fontId);
+				NanoVG.nvgFontSize(vg, FONT_SIZE);
+				NanoVG.nvgTextAlign(vg, NanoVG.NVG_ALIGN_CENTER | NanoVG.NVG_ALIGN_TOP);
+				NanoVG.nvgFillColor(vg, color(argb, stack));
+				NanoVG.nvgText(vg, centerX, top, text);
+				NanoVG.nvgTextAlign(vg, NanoVG.NVG_ALIGN_LEFT | NanoVG.NVG_ALIGN_TOP);
+			}
+		});
 	}
 
 	public static void close() {
