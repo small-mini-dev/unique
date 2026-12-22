@@ -45,8 +45,25 @@ public final class VideoBackground {
 		renderFrame(ctx, client, screenW, screenH, false);
 	}
 
-	public static void renderBlurred(DrawContext ctx, MinecraftClient client, int screenW, int screenH, String name) {
-		renderFrame(ctx, client, screenW, screenH, true);
+	public static void prepareBlur(MinecraftClient client) {
+		int target = (int) (((System.nanoTime() - START_NS) * FPS / 1_000_000_000L) % FRAMES);
+		if (target != requestedIndex) {
+			requestedIndex = target;
+			scheduleDecode(target);
+		}
+		ensureTexture(client);
+		int ready = readyIndex;
+		if (ready != uploadedBlurIndex && readyBlurPixels != null && readyBlurPixels.length == BLUR_W * BLUR_H && blurTexture != null) {
+			NativeImage img = blurTexture.getImage();
+			if (img != null) {
+				for (int y = 0; y < BLUR_H; y++) {
+					int row = y * BLUR_W;
+					for (int x = 0; x < BLUR_W; x++) img.setColorArgb(x, y, readyBlurPixels[row + x]);
+				}
+				blurTexture.upload();
+				uploadedBlurIndex = ready;
+			}
+		}
 	}
 
 	private static void renderFrame(DrawContext ctx, MinecraftClient client, int screenW, int screenH, boolean blurred) {

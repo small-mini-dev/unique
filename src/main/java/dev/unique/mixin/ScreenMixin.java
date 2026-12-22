@@ -28,15 +28,17 @@ public abstract class ScreenMixin {
 		if (client.world != null) return;
 		String bg = InterfaceOptions.titleBackground();
 		boolean video = VideoBackground.isVideo(bg);
-		if (video) {
-			VideoBackground.renderBlurred(ctx, client, width, height, bg);
-			ctx.createNewRootLayer();
-		}
+		if (video) VideoBackground.prepareBlur(client);
 		boolean ownFrame = !NvgCanvas.isActive();
 		if (ownFrame) NvgCanvas.begin(ctx);
 		try {
-			if (!video) TitleScene.render(ctx, width, height);
-			NvgCanvas.panel(ctx, 0, 0, width, height, 0, video ? 0x58080912 : 0x72080912);
+			int glId = video ? VideoBackground.blurGlId() : 0;
+			if (video && glId > 0) {
+				NvgCanvas.blurredBackdrop(ctx, 0, 0, width, height, 0, glId, VideoBackground.BLUR_W, VideoBackground.BLUR_H, 0x54080912, .75f);
+			} else {
+				TitleScene.render(ctx, width, height);
+				NvgCanvas.panel(ctx, 0, 0, width, height, 0, 0x72080912);
+			}
 		} finally {
 			if (ownFrame) NvgCanvas.end();
 		}

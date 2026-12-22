@@ -14,7 +14,7 @@ public abstract class WorldEntryMixin {
 	@Inject(method = "render", at = @At("HEAD"))
 	private void unique$beforeRender(DrawContext ctx, int mouseX, int mouseY, boolean hovered, float delta, CallbackInfo ci) {
 		Widget self = (Widget) (Object) this;
-		if (hovered) CleanVanillaWidgets.renderEntryHover(ctx, self.getX(), self.getY(), self.getWidth(), self.getHeight());
+		CleanVanillaWidgets.renderEntryCard(this, ctx, self.getX(), self.getY(), self.getWidth(), self.getHeight(), hovered);
 	}
 
 	@Inject(method = "render", at = @At("RETURN"))

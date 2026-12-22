@@ -7,6 +7,7 @@ import dev.unique.render.NvgCanvas;
 import java.util.Map;
 import java.util.WeakHashMap;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.widget.ClickableWidget;
 import net.minecraft.client.gui.widget.PressableWidget;
@@ -61,13 +62,16 @@ public final class CleanVanillaWidgets {
 		withFrame(ctx, () -> drawGlass(ctx, x, y, w, h, 8, 0x60242030));
 	}
 
-	public static void renderEntryHover(DrawContext ctx, int x, int y, int w, int h) {
+	public static void renderEntryCard(Object key, DrawContext ctx, int x, int y, int w, int h, boolean hovered) {
 		if (w <= 0 || h <= 0) return;
-		withFrame(ctx, () -> drawGlass(ctx, x - 3, y - 2, w + 6, h + 4, 8, 0x421E1A28));
+		var client = MinecraftClient.getInstance();
+		boolean pressed = hovered && GLFW.glfwGetMouseButton(client.getWindow().getHandle(), GLFW.GLFW_MOUSE_BUTTON_LEFT) == GLFW.GLFW_PRESS;
+		int tint = pressed ? 0x782C263A : hovered ? 0x62242030 : 0x421A1624;
+		withFrame(ctx, () -> drawGlass(ctx, x - 3, y - 2, w + 6, h + 4, 8, tint));
 	}
 
 	public static void roundEntryIcon(DrawContext ctx, int x, int y, int size) {
-		withFrame(ctx, () -> NvgCanvas.cornerMask(ctx, x, y, size, size, 6, 0xAA14121C));
+		withFrame(ctx, () -> NvgCanvas.cornerMask(ctx, x, y, size, size, 6, 0xF21B1725));
 	}
 
 	public static void renderScrollbar(DrawContext ctx, int x, int trackY, int trackH, int thumbY, int thumbH, boolean hot) {
@@ -78,6 +82,16 @@ public final class CleanVanillaWidgets {
 			NvgCanvas.panel(ctx, rx, trackY, w, trackH, w / 2, 0x28FFFFFF);
 			NvgCanvas.panel(ctx, rx, thumbY, w, thumbH, w / 2, hot ? Palette.LAVA : 0x68FFFFFF);
 		});
+	}
+
+	public static boolean renderRubikText(DrawContext ctx, TextRenderer font, String text, int x, int y, int color, boolean shadow) {
+		var client = MinecraftClient.getInstance();
+		if (client.currentScreen == null || client.currentScreen instanceof dev.unique.gui.OverlayScreen
+			|| client.currentScreen instanceof dev.unique.gui.UniqueTitleScreen) return false;
+		if (text == null || text.isEmpty()) return true;
+		int argb = (color >>> 24) == 0 ? (0xFF000000 | color) : color;
+		withFrame(ctx, () -> NvgCanvas.text(ctx, font, text, x, y, argb, false));
+		return true;
 	}
 
 	private static void drawGlass(DrawContext ctx, int x, int y, int w, int h, int r, int tint) {
