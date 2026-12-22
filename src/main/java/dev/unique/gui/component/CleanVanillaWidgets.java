@@ -84,6 +84,20 @@ public final class CleanVanillaWidgets {
 		});
 	}
 
+	public static boolean renderTextWidget(net.minecraft.client.gui.widget.AbstractTextWidget widget, DrawContext ctx) {
+		var client = MinecraftClient.getInstance();
+		if (client.currentScreen == null || client.currentScreen instanceof dev.unique.gui.OverlayScreen
+			|| client.currentScreen instanceof dev.unique.gui.UniqueTitleScreen) return false;
+		String text = widget.getMessage().getString();
+		if (text == null || text.isEmpty()) return true;
+		int x = widget.getX(), y = widget.getY(), w = widget.getWidth(), h = widget.getHeight();
+		int tw = NvgCanvas.width(text);
+		int drawX = x + Math.max(0, (w - tw) / 2);
+		int drawY = y + Math.max(0, (h - 9) / 2);
+		withFrame(ctx, () -> NvgCanvas.text(ctx, client.textRenderer, text, drawX, drawY, Palette.TEXT, false));
+		return true;
+	}
+
 	public static boolean renderRubikText(DrawContext ctx, TextRenderer font, String text, int x, int y, int color, boolean shadow) {
 		var client = MinecraftClient.getInstance();
 		if (client.currentScreen == null || client.currentScreen instanceof dev.unique.gui.OverlayScreen
